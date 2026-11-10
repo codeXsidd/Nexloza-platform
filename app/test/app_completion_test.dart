@@ -8,6 +8,25 @@ import 'package:nexloza/features/automations/domain/entities/action_entity.dart'
 import 'package:nexloza/features/ai_assistant/data/ai_repository.dart';
 import 'package:nexloza/features/ai_assistant/presentation/providers/ai_provider.dart';
 import 'package:nexloza/features/notifications/domain/entities/notification_entity.dart';
+import 'package:nexloza/core/ai/ai_provider_config.dart';
+import 'package:nexloza/core/ai/byok_key_service.dart';
+import 'package:nexloza/core/ai/ai_gateway_service.dart';
+import 'package:nexloza/core/ai/ai_usage_service.dart';
+import 'package:nexloza/core/ai/ai_query_engine.dart';
+import 'package:nexloza/core/ai/telemetry_analyzer.dart';
+import 'package:nexloza/core/ai/ai_context_service.dart';
+import 'package:nexloza/core/ai/alarm_intelligence_service.dart';
+import 'package:nexloza/core/ai/twin_intelligence_service.dart';
+import 'package:nexloza/core/ai/rule_suggestion_service.dart';
+import 'package:nexloza/features/devices/domain/entities/device_entity.dart';
+import 'package:nexloza/features/devices/domain/entities/telemetry_entity.dart';
+import 'package:nexloza/features/devices/domain/entities/device_command_entity.dart';
+import 'package:nexloza/features/alarms/domain/entities/alarm_entity.dart';
+import 'package:nexloza/features/alarms/domain/entities/alarm_severity.dart';
+import 'package:nexloza/features/alarms/domain/entities/alarm_status.dart';
+import 'package:nexloza/features/alarms/domain/entities/alarm_source.dart';
+import 'package:nexloza/features/virtual_devices/domain/entities/digital_twin_state.dart';
+import 'package:nexloza/features/rule_engine/domain/entities/rule_node_type.dart';
 import 'package:nexloza/features/scenes/domain/entities/scene_entity.dart';
 import 'package:nexloza/features/device_studio/domain/board_definitions.dart';
 import 'package:nexloza/features/device_studio/domain/code_generator.dart';
@@ -244,15 +263,15 @@ void main() {
       const state = AiChatState();
       expect(state.messages, isEmpty);
       expect(state.conversationId, isNull);
-      expect(state.provider, AiProvider.claude);
+      expect(state.provider, AiProviderType.grok);
       expect(state.isSending, false);
       expect(state.error, isNull);
     });
 
     test('copyWith preserves unchanged fields', () {
-      const state = AiChatState(provider: AiProvider.grok);
+      const state = AiChatState(provider: AiProviderType.grok);
       final updated = state.copyWith(isSending: true);
-      expect(updated.provider, AiProvider.grok);
+      expect(updated.provider, AiProviderType.grok);
       expect(updated.isSending, true);
     });
 
@@ -264,16 +283,15 @@ void main() {
     });
   });
 
-  group('AiProvider enum', () {
+  group('AiProviderType enum', () {
     test('all providers have display names', () {
-      for (final p in AiProvider.values) {
+      for (final p in AiProviderType.values) {
         expect(p.displayName, isNotEmpty);
       }
     });
 
-    test('all providers have keys', () {
-      expect(AiProvider.claude.key, 'claude');
-      expect(AiProvider.grok.key, 'grok');
+    test('grok provider has correct key', () {
+      expect(AiProviderType.grok.key, 'grok');
     });
   });
 
@@ -654,6 +672,1424 @@ void main() {
 
     test('6 widget categories defined', () {
       expect(WidgetCategory.values.length, 6);
+    });
+  });
+
+  // ════════════════════════════════════════════════════════════════════════
+  // Phase 11 — Grok AI Assistant, Intelligent IoT Analytics and
+  //            Natural-Language Device Intelligence
+  // ════════════════════════════════════════════════════════════════════════
+
+  group('Phase 11: AI Provider Config', () {
+    test('GrokModelConfig defaults', () {
+      const config = GrokModelConfig();
+      expect(config.modelId, 'grok-3');
+      expect(config.displayName, 'Grok 3');
+      expect(config.maxContextTokens, 131072);
+      expect(config.maxOutputTokens, 131072);
+      expect(config.supportsStreaming, true);
+      expect(config.supportsFunctionCalling, true);
+    });
+
+    test('GrokModelConfig toJson', () {
+      const config = GrokModelConfig();
+      final json = config.toJson();
+      expect(json['model_id'], 'grok-3');
+      expect(json['max_context_tokens'], 131072);
+      expect(json['supports_streaming'], true);
+    });
+
+    test('AiProviderConfig defaults', () {
+      const config = AiProviderConfig();
+      expect(config.provider, AiProviderType.grok);
+      expect(config.apiEndpoint, 'https://api.x.ai/v1');
+      expect(config.requestTimeoutSeconds, 60);
+      expect(config.maxRetries, 3);
+      expect(config.retryDelayMs, 1000);
+    });
+
+    test('AiProviderConfig.defaultGrok factory', () {
+      final config = AiProviderConfig.defaultGrok();
+      expect(config.provider, AiProviderType.grok);
+      expect(config.model.modelId, 'grok-3');
+    });
+
+    test('AiProviderConfig toJson', () {
+      const config = AiProviderConfig();
+      final json = config.toJson();
+      expect(json['provider'], 'grok');
+      expect(json['api_endpoint'], 'https://api.x.ai/v1');
+      expect(json['model'], isA<Map<String, dynamic>>());
+      expect(json['request_timeout_seconds'], 60);
+    });
+
+    test('AiProviderType enum values', () {
+      expect(AiProviderType.values.length, 1);
+      expect(AiProviderType.grok.displayName, 'Grok (xAI)');
+      expect(AiProviderType.grok.key, 'grok');
+    });
+
+    test('AiProviderStatus enum values', () {
+      expect(AiProviderStatus.values.length, 7);
+      expect(AiProviderStatus.notConfigured.displayName, 'Not Configured');
+      expect(AiProviderStatus.active.displayName, 'Active');
+      expect(AiProviderStatus.rateLimited.displayName, 'Rate Limited');
+    });
+
+    test('AiProviderStatus.isUsable', () {
+      expect(AiProviderStatus.active.isUsable, true);
+      expect(AiProviderStatus.notConfigured.isUsable, false);
+      expect(AiProviderStatus.error.isUsable, false);
+      expect(AiProviderStatus.rateLimited.isUsable, false);
+      expect(AiProviderStatus.invalid.isUsable, false);
+      expect(AiProviderStatus.validating.isUsable, false);
+      expect(AiProviderStatus.unavailable.isUsable, false);
+    });
+  });
+
+  group('Phase 11: BYOK Key Service', () {
+    test('ByokKeyInfo.notConfigured factory', () {
+      final info = ByokKeyInfo.notConfigured('org-1');
+      expect(info.organizationId, 'org-1');
+      expect(info.provider, 'grok');
+      expect(info.isConfigured, false);
+      expect(info.status, AiProviderStatus.notConfigured);
+      expect(info.maskedKey, isNull);
+      expect(info.lastValidatedAt, isNull);
+    });
+
+    test('ByokKeyInfo.fromJson with active key', () {
+      final json = {
+        'organization_id': 'org-1',
+        'provider': 'grok',
+        'is_configured': true,
+        'validated_at': '2026-11-10T12:00:00Z',
+        'status': 'active',
+        'key_hint': 'xai-****1234',
+      };
+      final info = ByokKeyInfo.fromJson(json);
+      expect(info.isConfigured, true);
+      expect(info.status, AiProviderStatus.active);
+      expect(info.maskedKey, 'xai-****1234');
+      expect(info.lastValidatedAt, isNotNull);
+    });
+
+    test('ByokKeyInfo.fromJson with invalid status', () {
+      final json = {
+        'organization_id': 'org-1',
+        'provider': 'grok',
+        'is_configured': true,
+        'status': 'invalid',
+      };
+      final info = ByokKeyInfo.fromJson(json);
+      expect(info.status, AiProviderStatus.invalid);
+    });
+
+    test('ByokKeyInfo.fromJson status mapping completeness', () {
+      for (final status in [
+        'not_configured',
+        'validating',
+        'active',
+        'invalid',
+        'rate_limited',
+        'unavailable',
+        'error',
+      ]) {
+        final json = {'organization_id': 'org-1', 'status': status};
+        final info = ByokKeyInfo.fromJson(json);
+        expect(info.status, isNot(isNull));
+      }
+    });
+
+    test('ByokKeyInfo.fromJson unknown status defaults to notConfigured', () {
+      final json = {'organization_id': 'org-1', 'status': 'some_future_status'};
+      final info = ByokKeyInfo.fromJson(json);
+      expect(info.status, AiProviderStatus.notConfigured);
+    });
+  });
+
+  group('Phase 11: AI Gateway Service — Response Blocks', () {
+    test('TextBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({'type': 'text', 'text': 'Hello'});
+      expect(block, isA<TextBlock>());
+      expect((block as TextBlock).text, 'Hello');
+    });
+
+    test('MetricBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'metric',
+        'label': 'Temperature',
+        'value': '23.5',
+        'unit': '°C',
+        'trend': 'rising',
+      });
+      expect(block, isA<MetricBlock>());
+      final metric = block as MetricBlock;
+      expect(metric.label, 'Temperature');
+      expect(metric.value, '23.5');
+      expect(metric.unit, '°C');
+      expect(metric.trend, 'rising');
+    });
+
+    test('DeviceRefBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'device_ref',
+        'device_id': 'dev-1',
+        'name': 'Sensor A',
+        'status': 'online',
+      });
+      expect(block, isA<DeviceRefBlock>());
+      final ref = block as DeviceRefBlock;
+      expect(ref.deviceId, 'dev-1');
+      expect(ref.name, 'Sensor A');
+      expect(ref.status, 'online');
+    });
+
+    test('AlarmRefBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'alarm_ref',
+        'alarm_id': 'alarm-1',
+        'severity': 'critical',
+        'title': 'Overheating',
+      });
+      expect(block, isA<AlarmRefBlock>());
+      final ref = block as AlarmRefBlock;
+      expect(ref.alarmId, 'alarm-1');
+      expect(ref.severity, 'critical');
+    });
+
+    test('ChartDataBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'chart_data',
+        'title': 'Temperature History',
+        'data_points': [
+          {'x': 1, 'y': 23.5},
+          {'x': 2, 'y': 24.0},
+        ],
+        'unit': '°C',
+      });
+      expect(block, isA<ChartDataBlock>());
+      final chart = block as ChartDataBlock;
+      expect(chart.title, 'Temperature History');
+      expect(chart.dataPoints.length, 2);
+    });
+
+    test('WarningBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'warning',
+        'message': 'Device offline',
+      });
+      expect(block, isA<WarningBlock>());
+      expect((block as WarningBlock).message, 'Device offline');
+    });
+
+    test('SuggestedActionBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'suggested_action',
+        'action': 'navigate',
+        'description': 'View device',
+        'route_name': 'deviceDetail',
+        'params': {'id': 'dev-1'},
+      });
+      expect(block, isA<SuggestedActionBlock>());
+      final action = block as SuggestedActionBlock;
+      expect(action.action, 'navigate');
+      expect(action.routeName, 'deviceDetail');
+    });
+
+    test('RulePreviewBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'rule_preview',
+        'nodes': [
+          {'id': 'n1', 'type': 'telemetryTrigger'},
+        ],
+        'edges': [],
+        'description': 'Temperature alert rule',
+      });
+      expect(block, isA<RulePreviewBlock>());
+    });
+
+    test('DataSourceBlock from JSON', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'data_source',
+        'source': 'telemetry_readings',
+        'time_range': 'last 24h',
+        'count': 100,
+      });
+      expect(block, isA<DataSourceBlock>());
+      final ds = block as DataSourceBlock;
+      expect(ds.source, 'telemetry_readings');
+      expect(ds.count, 100);
+    });
+
+    test('Unknown type falls back to TextBlock', () {
+      final block = AiResponseBlock.fromJson({
+        'type': 'future_block_type',
+        'text': 'Some content',
+      });
+      expect(block, isA<TextBlock>());
+    });
+
+    test('AiContextType enum', () {
+      expect(AiContextType.values.length, 6);
+      expect(AiContextType.general.displayName, 'General');
+      expect(AiContextType.device.displayName, 'Device');
+      expect(AiContextType.alarm.displayName, 'Alarm');
+      expect(AiContextType.telemetry.displayName, 'Telemetry');
+      expect(AiContextType.automation.displayName, 'Automation');
+      expect(AiContextType.digitalTwin.displayName, 'Digital Twin');
+    });
+
+    test('AiRequest toJson', () {
+      const req = AiRequest(
+        message: 'What is the temperature?',
+        organizationId: 'org-1',
+        projectId: 'proj-1',
+        deviceId: 'dev-1',
+        contextType: AiContextType.device,
+      );
+      final json = req.toJson();
+      expect(json['message'], 'What is the temperature?');
+      expect(json['organization_id'], 'org-1');
+      expect(json['project_id'], 'proj-1');
+      expect(json['device_id'], 'dev-1');
+      expect(json['context_type'], 'device');
+    });
+
+    test('AiRequest toJson omits null fields', () {
+      const req = AiRequest(
+        message: 'Hello',
+        organizationId: 'org-1',
+        projectId: 'proj-1',
+      );
+      final json = req.toJson();
+      expect(json.containsKey('device_id'), false);
+      expect(json.containsKey('conversation_id'), false);
+      expect(json.containsKey('metadata'), false);
+    });
+  });
+
+  group('Phase 11: AI Usage Service', () {
+    test('AiUsageRecord toInsertJson', () {
+      final record = AiUsageRecord(
+        organizationId: 'org-1',
+        projectId: 'proj-1',
+        userId: 'user-1',
+        provider: 'grok',
+        model: 'grok-3',
+        inputTokens: 500,
+        outputTokens: 200,
+        successful: true,
+        latencyMs: 1200,
+        timestamp: DateTime.parse('2026-11-10T12:00:00Z'),
+      );
+      final json = record.toInsertJson();
+      expect(json['organization_id'], 'org-1');
+      expect(json['provider'], 'grok');
+      expect(json['input_tokens'], 500);
+      expect(json['output_tokens'], 200);
+      expect(json['successful'], true);
+      expect(json['latency_ms'], 1200);
+    });
+
+    test('AiUsageLimits defaults', () {
+      const limits = AiUsageLimits();
+      expect(limits.maxRequestsPerHour, 100);
+      expect(limits.maxRequestsPerDay, 1000);
+      expect(limits.maxContextTokens, 131072);
+      expect(limits.maxResponseTokens, 131072);
+      expect(limits.enabled, true);
+    });
+
+    test('AiUsageLimits fromJson', () {
+      final limits = AiUsageLimits.fromJson({
+        'max_requests_per_hour': 50,
+        'max_requests_per_day': 500,
+        'max_context_tokens': 65536,
+        'max_response_tokens': 32768,
+        'ai_enabled': false,
+      });
+      expect(limits.maxRequestsPerHour, 50);
+      expect(limits.maxRequestsPerDay, 500);
+      expect(limits.maxContextTokens, 65536);
+      expect(limits.enabled, false);
+    });
+
+    test('AiUsageLimits fromJson with missing fields uses defaults', () {
+      final limits = AiUsageLimits.fromJson({});
+      expect(limits.maxRequestsPerHour, 100);
+      expect(limits.maxRequestsPerDay, 1000);
+      expect(limits.enabled, true);
+    });
+
+    test('AiUsageLimits toJson round-trip', () {
+      const original = AiUsageLimits(
+        maxRequestsPerHour: 42,
+        maxRequestsPerDay: 420,
+        enabled: false,
+      );
+      final json = original.toJson();
+      final restored = AiUsageLimits.fromJson(json);
+      expect(restored.maxRequestsPerHour, 42);
+      expect(restored.maxRequestsPerDay, 420);
+      expect(restored.enabled, false);
+    });
+
+    test('AiUsageSummary.empty', () {
+      final summary = AiUsageSummary.empty('2026-11');
+      expect(summary.totalRequests, 0);
+      expect(summary.successfulRequests, 0);
+      expect(summary.failedRequests, 0);
+      expect(summary.totalInputTokens, 0);
+      expect(summary.totalOutputTokens, 0);
+      expect(summary.averageLatencyMs, 0);
+      expect(summary.period, '2026-11');
+    });
+  });
+
+  group('Phase 11: Natural-Language Query Engine', () {
+    test('AiQueryOperation enum count', () {
+      expect(AiQueryOperation.values.length, 19);
+    });
+
+    test('AiQueryOperation enum values', () {
+      expect(AiQueryOperation.deviceCount.name, 'deviceCount');
+      expect(AiQueryOperation.telemetryLatest.name, 'telemetryLatest');
+      expect(AiQueryOperation.alarmCount.name, 'alarmCount');
+      expect(AiQueryOperation.ruleList.name, 'ruleList');
+      expect(AiQueryOperation.digitalTwinStatus.name, 'digitalTwinStatus');
+      expect(AiQueryOperation.projectSummary.name, 'projectSummary');
+    });
+
+    test('AiQueryPlan.parsePlanFromAi with valid JSON', () {
+      final json = {
+        'operation': 'deviceCount',
+        'project_id': 'proj-1',
+        'limit': 10,
+      };
+      final plan = AiQueryPlan.parsePlanFromAi(json);
+      expect(plan, isNotNull);
+      expect(plan!.operation, AiQueryOperation.deviceCount);
+      expect(plan.projectId, 'proj-1');
+      expect(plan.limit, 10);
+    });
+
+    test('AiQueryPlan.parsePlanFromAi returns null for missing operation', () {
+      final plan = AiQueryPlan.parsePlanFromAi({'project_id': 'proj-1'});
+      expect(plan, isNull);
+    });
+
+    test('AiQueryPlan.parsePlanFromAi returns null for invalid operation', () {
+      final plan = AiQueryPlan.parsePlanFromAi({
+        'operation': 'nonExistentOp',
+        'project_id': 'proj-1',
+      });
+      expect(plan, isNull);
+    });
+
+    test('AiQueryPlan.parsePlanFromAi clamps limit to max 500', () {
+      final plan = AiQueryPlan.parsePlanFromAi({
+        'operation': 'deviceList',
+        'project_id': 'proj-1',
+        'limit': 9999,
+      });
+      expect(plan!.limit, 500);
+    });
+
+    test('AiQueryPlan.parsePlanFromAi clamps limit to min 1', () {
+      final plan = AiQueryPlan.parsePlanFromAi({
+        'operation': 'deviceList',
+        'project_id': 'proj-1',
+        'limit': -5,
+      });
+      expect(plan!.limit, 1);
+    });
+
+    test('AiQueryPlan.parsePlanFromAi clamps time range to 30 days', () {
+      final plan = AiQueryPlan.parsePlanFromAi({
+        'operation': 'telemetryHistory',
+        'project_id': 'proj-1',
+        'from_time': '2026-01-01T00:00:00Z',
+        'to_time': '2026-12-31T23:59:59Z',
+      });
+      expect(plan, isNotNull);
+      final diff = plan!.toTime!.difference(plan.fromTime!);
+      expect(diff.inDays, 30);
+    });
+
+    test('AiQueryPlan.parsePlanFromAi parses time fields', () {
+      final plan = AiQueryPlan.parsePlanFromAi({
+        'operation': 'telemetryHistory',
+        'project_id': 'proj-1',
+        'from_time': '2026-11-01T00:00:00Z',
+        'to_time': '2026-11-10T00:00:00Z',
+        'device_id': 'dev-1',
+        'sensor_key': 'temperature',
+      });
+      expect(plan!.fromTime, DateTime.utc(2026, 11, 1));
+      expect(plan.toTime, DateTime.utc(2026, 11, 10));
+      expect(plan.deviceId, 'dev-1');
+      expect(plan.sensorKey, 'temperature');
+    });
+
+    test('AiQueryResult toJson', () {
+      const result = AiQueryResult(
+        operation: AiQueryOperation.deviceCount,
+        data: 5,
+        recordCount: 1,
+        deviceScope: 'project',
+        message: '5 devices found',
+      );
+      final json = result.toJson();
+      expect(json['operation'], 'deviceCount');
+      expect(json['data'], 5);
+      expect(json['record_count'], 1);
+      expect(json['partial'], false);
+    });
+
+    test('AiQueryPlan default limit is 50', () {
+      final plan = AiQueryPlan.parsePlanFromAi({
+        'operation': 'deviceList',
+        'project_id': 'proj-1',
+      });
+      expect(plan!.limit, 50);
+    });
+
+    test('No arbitrary SQL or write operations in AiQueryOperation', () {
+      for (final op in AiQueryOperation.values) {
+        final name = op.name.toLowerCase();
+        expect(name.contains('sql'), false);
+        expect(name.contains('raw'), false);
+        expect(name.contains('delete'), false);
+        expect(name.contains('drop'), false);
+        expect(name.contains('truncate'), false);
+        expect(name.contains('insert'), false);
+        expect(name.contains('update'), false);
+        expect(name.contains('mutation'), false);
+      }
+    });
+  });
+
+  group('Phase 11: Telemetry Analyzer', () {
+    const analyzer = TelemetryAnalyzer();
+    final now = DateTime(2026, 11, 10, 12, 0, 0);
+
+    List<TelemetryReading> generateReadings({
+      required int count,
+      required double Function(int index) valueFn,
+      Duration interval = const Duration(minutes: 5),
+    }) {
+      return List.generate(count, (i) {
+        return TelemetryReading(
+          id: i,
+          deviceId: 'dev-1',
+          sensorKey: 'temperature',
+          valueNumeric: valueFn(i),
+          recordedAt: now.subtract(interval * (count - 1 - i)),
+          receivedAt: now.subtract(interval * (count - 1 - i)),
+        );
+      });
+    }
+
+    test('analyzeTrend — rising values', () {
+      final readings = generateReadings(
+        count: 20,
+        valueFn: (i) => 20.0 + i * 0.5,
+      );
+      final trend = analyzer.analyzeTrend(readings);
+      expect(trend.direction, TrendDirection.rising);
+      expect(trend.slope, greaterThan(0));
+      expect(trend.rSquared, greaterThan(0.9));
+      expect(trend.sensorKey, 'temperature');
+    });
+
+    test('analyzeTrend — falling values', () {
+      final readings = generateReadings(
+        count: 20,
+        valueFn: (i) => 30.0 - i * 0.5,
+      );
+      final trend = analyzer.analyzeTrend(readings);
+      expect(trend.direction, TrendDirection.falling);
+      expect(trend.slope, lessThan(0));
+    });
+
+    test('analyzeTrend — stable values', () {
+      final readings = generateReadings(count: 20, valueFn: (i) => 25.0);
+      final trend = analyzer.analyzeTrend(readings);
+      expect(trend.direction, TrendDirection.stable);
+      expect(trend.slope, closeTo(0, 0.01));
+    });
+
+    test('analyzeTrend — insufficient data', () {
+      final readings = generateReadings(count: 3, valueFn: (i) => 20.0 + i);
+      final trend = analyzer.analyzeTrend(readings);
+      expect(trend.direction, TrendDirection.insufficientData);
+    });
+
+    test('analyzeTrend — toJson produces correct keys', () {
+      final readings = generateReadings(
+        count: 20,
+        valueFn: (i) => 20.0 + i * 0.5,
+      );
+      final json = analyzer.analyzeTrend(readings, unit: '°C').toJson();
+      expect(json.containsKey('direction'), true);
+      expect(json.containsKey('slope'), true);
+      expect(json.containsKey('r_squared'), true);
+      expect(json.containsKey('change_percent'), true);
+      expect(json['unit'], '°C');
+      expect(json['sensor_key'], 'temperature');
+    });
+
+    test('detectAnomalies — no anomalies in uniform data', () {
+      final readings = generateReadings(count: 30, valueFn: (i) => 25.0);
+      final anomalies = analyzer.detectAnomalies(readings);
+      expect(anomalies, isEmpty);
+    });
+
+    test('detectAnomalies — detects spike', () {
+      final readings = generateReadings(
+        count: 30,
+        valueFn: (i) => i == 15 ? 100.0 : 25.0 + (i % 3) * 0.1,
+      );
+      final anomalies = analyzer.detectAnomalies(readings);
+      expect(anomalies, isNotEmpty);
+      final spike = anomalies.where((a) => a.type == AnomalyType.spike);
+      expect(spike, isNotEmpty);
+    });
+
+    test('detectAnomalies — detects drop', () {
+      final readings = generateReadings(
+        count: 30,
+        valueFn: (i) => i == 15 ? -50.0 : 25.0 + (i % 3) * 0.1,
+      );
+      final anomalies = analyzer.detectAnomalies(readings);
+      final drops = anomalies.where((a) => a.type == AnomalyType.drop);
+      expect(drops, isNotEmpty);
+    });
+
+    test('detectAnomalies — insufficient data returns empty', () {
+      final readings = generateReadings(count: 3, valueFn: (i) => 25.0);
+      final anomalies = analyzer.detectAnomalies(readings);
+      expect(anomalies, isEmpty);
+    });
+
+    test('detectAnomalies — result toJson', () {
+      final readings = generateReadings(
+        count: 30,
+        valueFn: (i) => i == 15 ? 100.0 : 25.0 + (i % 3) * 0.1,
+      );
+      final anomalies = analyzer.detectAnomalies(readings);
+      if (anomalies.isNotEmpty) {
+        final json = anomalies.first.toJson();
+        expect(json.containsKey('type'), true);
+        expect(json.containsKey('value'), true);
+        expect(json.containsKey('expected_range'), true);
+        expect(json.containsKey('timestamp'), true);
+        expect(json.containsKey('severity'), true);
+      }
+    });
+
+    test('computeDeviceHealth — healthy device scores high', () {
+      final device = Device(
+        id: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Sensor A',
+        deviceType: 'sensor',
+        isOnline: true,
+        lastSeenAt: now,
+        createdAt: now.subtract(const Duration(days: 30)),
+        updatedAt: now,
+      );
+      final readings = generateReadings(
+        count: 10,
+        valueFn: (i) => 25.0 + i * 0.1,
+      );
+      final health = analyzer.computeDeviceHealth(
+        device: device,
+        readings: readings,
+        activeAlarms: [],
+        recentCommands: [],
+        twinState: DigitalTwinState(
+          id: 'twin-1',
+          deviceId: 'dev-1',
+          syncStatus: TwinSyncStatus.synced,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      expect(health.healthScore, greaterThan(70));
+      expect(health.deviceId, 'dev-1');
+      expect(health.deviceName, 'Sensor A');
+      expect(health.components.length, 5);
+      expect(health.components.containsKey('connection'), true);
+      expect(health.components.containsKey('telemetry'), true);
+      expect(health.components.containsKey('alarms'), true);
+      expect(health.components.containsKey('commands'), true);
+      expect(health.components.containsKey('twin_sync'), true);
+    });
+
+    test('computeDeviceHealth — offline device scores lower', () {
+      final device = Device(
+        id: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Sensor B',
+        deviceType: 'sensor',
+        isOnline: false,
+        lastSeenAt: now.subtract(const Duration(hours: 5)),
+        createdAt: now.subtract(const Duration(days: 30)),
+        updatedAt: now,
+      );
+      final health = analyzer.computeDeviceHealth(
+        device: device,
+        readings: [],
+        activeAlarms: [],
+        recentCommands: [],
+      );
+      expect(health.healthScore, lessThan(50));
+      expect(health.components['connection'], 0.0);
+    });
+
+    test('computeDeviceHealth — critical alarm reduces score', () {
+      final device = Device(
+        id: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Sensor C',
+        deviceType: 'sensor',
+        isOnline: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final alarm = Alarm(
+        id: 'a1',
+        alarmKey: 'temp_high',
+        projectId: 'proj-1',
+        deviceId: 'dev-1',
+        organizationId: 'org-1',
+        severity: AlarmSeverity.critical,
+        status: AlarmStatus.active,
+        source: AlarmSource.sensorThreshold,
+        title: 'Overheating',
+        category: 'temperature',
+        occurrenceCount: 1,
+        firstOccurredAt: now,
+        lastOccurredAt: now,
+        data: const {},
+        createdAt: now,
+        updatedAt: now,
+      );
+      final healthWithAlarm = analyzer.computeDeviceHealth(
+        device: device,
+        readings: [],
+        activeAlarms: [alarm],
+        recentCommands: [],
+      );
+      final healthWithout = analyzer.computeDeviceHealth(
+        device: device,
+        readings: [],
+        activeAlarms: [],
+        recentCommands: [],
+      );
+      expect(healthWithAlarm.healthScore, lessThan(healthWithout.healthScore));
+    });
+
+    test('computeDeviceHealth — failed commands reduce score', () {
+      final device = Device(
+        id: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Sensor D',
+        deviceType: 'sensor',
+        isOnline: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final failedCmd = DeviceCommand(
+        id: 'cmd-1',
+        deviceId: 'dev-1',
+        commandType: 'reboot',
+        payload: const {},
+        status: CommandStatus.failed,
+        errorMessage: 'Timeout',
+        createdAt: now,
+      );
+      final healthWithFailed = analyzer.computeDeviceHealth(
+        device: device,
+        readings: [],
+        activeAlarms: [],
+        recentCommands: [failedCmd],
+      );
+      expect(healthWithFailed.components['commands'], lessThan(15));
+    });
+
+    test('computeDeviceHealth — twin sync status affects score', () {
+      final device = Device(
+        id: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Sensor E',
+        deviceType: 'sensor',
+        isOnline: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final syncedHealth = analyzer.computeDeviceHealth(
+        device: device,
+        readings: [],
+        activeAlarms: [],
+        recentCommands: [],
+        twinState: DigitalTwinState(
+          id: 't1',
+          deviceId: 'dev-1',
+          syncStatus: TwinSyncStatus.synced,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      final failedHealth = analyzer.computeDeviceHealth(
+        device: device,
+        readings: [],
+        activeAlarms: [],
+        recentCommands: [],
+        twinState: DigitalTwinState(
+          id: 't1',
+          deviceId: 'dev-1',
+          syncStatus: TwinSyncStatus.failed,
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
+      expect(syncedHealth.components['twin_sync'], 10.0);
+      expect(failedHealth.components['twin_sync'], 0.0);
+    });
+
+    test('computeDeviceHealth — health score is clamped 0-100', () {
+      final device = Device(
+        id: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Sensor F',
+        deviceType: 'sensor',
+        isOnline: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final health = analyzer.computeDeviceHealth(
+        device: device,
+        readings: [],
+        activeAlarms: [],
+        recentCommands: [],
+      );
+      expect(health.healthScore, greaterThanOrEqualTo(0));
+      expect(health.healthScore, lessThanOrEqualTo(100));
+    });
+
+    test('computeDeviceHealth — toJson has all keys', () {
+      final device = Device(
+        id: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Sensor G',
+        deviceType: 'sensor',
+        isOnline: true,
+        createdAt: now,
+        updatedAt: now,
+      );
+      final json = analyzer
+          .computeDeviceHealth(
+            device: device,
+            readings: [],
+            activeAlarms: [],
+            recentCommands: [],
+          )
+          .toJson();
+      expect(json.containsKey('device_id'), true);
+      expect(json.containsKey('health_score'), true);
+      expect(json.containsKey('components'), true);
+      expect(json.containsKey('active_alarm_count'), true);
+      expect(json.containsKey('failed_command_count'), true);
+    });
+
+    test('simpleForecast — insufficient data', () {
+      final readings = generateReadings(count: 5, valueFn: (i) => 25.0 + i);
+      final forecast = analyzer.simpleForecast(readings);
+      expect(forecast.predictions, isEmpty);
+      expect(forecast.method, 'insufficient_data');
+      expect(forecast.confidence, 0);
+    });
+
+    test('simpleForecast — generates predictions', () {
+      final readings = generateReadings(
+        count: 30,
+        valueFn: (i) => 20.0 + i * 0.3,
+      );
+      final forecast = analyzer.simpleForecast(readings, horizonPoints: 6);
+      expect(forecast.predictions.length, 6);
+      expect(forecast.method, 'linear_extrapolation');
+      expect(forecast.confidence, greaterThan(0));
+      expect(forecast.confidence, lessThanOrEqualTo(1.0));
+      expect(forecast.historical.length, 30);
+    });
+
+    test('simpleForecast — predictions are in the future', () {
+      final readings = generateReadings(
+        count: 30,
+        valueFn: (i) => 20.0 + i * 0.3,
+      );
+      final forecast = analyzer.simpleForecast(readings);
+      final lastReading = readings.last.recordedAt;
+      for (final (time, _) in forecast.predictions) {
+        expect(time.isAfter(lastReading), true);
+      }
+    });
+
+    test('simpleForecast — limitations string is populated', () {
+      final readings = generateReadings(
+        count: 30,
+        valueFn: (i) => 20.0 + i * 0.3,
+      );
+      final forecast = analyzer.simpleForecast(readings);
+      expect(forecast.limitations, contains('Linear extrapolation'));
+      expect(forecast.limitations, contains('R²'));
+    });
+  });
+
+  group('Phase 11: AI Context Service', () {
+    test('AiContextPayload toJson with all fields', () {
+      const payload = AiContextPayload(
+        summary: 'Test context',
+        devices: [
+          {'id': 'dev-1', 'name': 'Sensor A'},
+        ],
+        telemetry: [
+          {'sensor_key': 'temp', 'value': 23.5},
+        ],
+        alarms: [
+          {'id': 'alarm-1', 'severity': 'high'},
+        ],
+        twinState: {'sync_status': 'synced'},
+        rules: [
+          {'id': 'rule-1', 'name': 'Temp Alert'},
+        ],
+        metadata: {'total_devices': 5},
+      );
+      final json = payload.toJson();
+      expect(json['summary'], 'Test context');
+      expect(json['devices'], isA<List>());
+      expect(json['telemetry'], isA<List>());
+      expect(json['alarms'], isA<List>());
+      expect(json['twin_state'], isA<Map>());
+      expect(json['rules'], isA<List>());
+      expect(json['metadata'], isA<Map>());
+    });
+
+    test('AiContextPayload toJson omits null fields', () {
+      const payload = AiContextPayload(summary: 'Minimal context');
+      final json = payload.toJson();
+      expect(json['summary'], 'Minimal context');
+      expect(json.containsKey('devices'), false);
+      expect(json.containsKey('telemetry'), false);
+      expect(json.containsKey('alarms'), false);
+      expect(json.containsKey('twin_state'), false);
+      expect(json.containsKey('rules'), false);
+      expect(json.containsKey('metadata'), false);
+    });
+  });
+
+  group('Phase 11: Alarm Intelligence Service', () {
+    final now = DateTime(2026, 11, 10, 12, 0, 0);
+
+    test('AlarmExplanationContext toContextMap', () {
+      final alarm = Alarm(
+        id: 'alarm-1',
+        alarmKey: 'temp_high',
+        projectId: 'proj-1',
+        deviceId: 'dev-1',
+        organizationId: 'org-1',
+        severity: AlarmSeverity.critical,
+        status: AlarmStatus.active,
+        source: AlarmSource.sensorThreshold,
+        title: 'Overheating',
+        message: 'Temperature exceeds 40°C',
+        category: 'temperature',
+        conditionValue: 42.5,
+        thresholdValue: 40.0,
+        occurrenceCount: 3,
+        firstOccurredAt: now.subtract(const Duration(hours: 2)),
+        lastOccurredAt: now,
+        data: const {},
+        createdAt: now.subtract(const Duration(hours: 2)),
+        updatedAt: now,
+      );
+
+      final context = AlarmExplanationContext(
+        alarm: alarm,
+        relatedTelemetry: [],
+        deviceName: 'Sensor A',
+        recentAlarmHistory: [],
+        occurrencePattern: 'Recurring: 3 times over 2h',
+        escalationInfo: null,
+      );
+
+      final map = context.toContextMap();
+      expect(map['alarm']['id'], 'alarm-1');
+      expect(map['alarm']['severity'], 'critical');
+      expect(map['alarm']['condition_value'], 42.5);
+      expect(map['alarm']['threshold_value'], 40.0);
+      expect(map['device_name'], 'Sensor A');
+      expect(map['occurrence_pattern'], contains('Recurring'));
+    });
+
+    test('AlarmPatternSummary fields', () {
+      const summary = AlarmPatternSummary(
+        projectId: 'proj-1',
+        totalActiveAlarms: 5,
+        bySeverity: {'critical': 1, 'high': 2, 'medium': 2},
+        topDevices: [
+          {'device_id': 'dev-1', 'count': 3},
+        ],
+        recurringAlarms: [],
+        unacknowledgedCount: 3,
+      );
+      expect(summary.totalActiveAlarms, 5);
+      expect(summary.bySeverity['critical'], 1);
+      expect(summary.unacknowledgedCount, 3);
+    });
+
+    test('IncidentSummary fields', () {
+      const summary = IncidentSummary(
+        projectId: 'proj-1',
+        timeRange: '2026-11-01 to 2026-11-10',
+        alarmsRaised: 20,
+        alarmsCleared: 15,
+        escalations: 2,
+        topCategories: [
+          {'category': 'temperature', 'count': 8},
+        ],
+        criticalEvents: [],
+      );
+      expect(summary.alarmsRaised, 20);
+      expect(summary.alarmsCleared, 15);
+      expect(summary.escalations, 2);
+    });
+  });
+
+  group('Phase 11: Twin Intelligence Service', () {
+    test('TwinMismatchDetail toJson', () {
+      final detail = TwinMismatchDetail(
+        attributeKey: 'fan_speed',
+        desiredValue: 100,
+        reportedValue: 0,
+        lastDesiredUpdate: DateTime(2026, 11, 10, 11, 0, 0),
+        lastReportedUpdate: DateTime(2026, 11, 10, 10, 0, 0),
+        ageOfMismatch: const Duration(minutes: 60),
+      );
+      final json = detail.toJson();
+      expect(json['attribute'], 'fan_speed');
+      expect(json['desired'], 100);
+      expect(json['reported'], 0);
+      expect(json['age_minutes'], 60);
+    });
+
+    test('TwinDiagnosticContext toContextMap', () {
+      final now = DateTime(2026, 11, 10, 12, 0, 0);
+      final context = TwinDiagnosticContext(
+        twin: DigitalTwinState(
+          id: 't1',
+          deviceId: 'dev-1',
+          reportedState: {'fan': 0},
+          desiredState: {'fan': 100},
+          reportedVersion: 1,
+          desiredVersion: 2,
+          syncStatus: TwinSyncStatus.pending,
+          createdAt: now,
+          updatedAt: now,
+        ),
+        mismatches: [
+          TwinMismatchDetail(
+            attributeKey: 'fan',
+            desiredValue: 100,
+            reportedValue: 0,
+          ),
+        ],
+        pendingCommands: [],
+        failedCommands: [],
+        recentTelemetry: [],
+        deviceName: 'Controller A',
+        suggestedDiagnostics: ['Check device connection'],
+      );
+      final map = context.toContextMap();
+      expect(map['device_id'], 'dev-1');
+      expect(map['device_name'], 'Controller A');
+      expect(map['sync_status'], 'pending');
+      expect(map['mismatches'], isA<List>());
+      expect(map['suggested_diagnostics'], contains('Check device connection'));
+    });
+
+    test('TwinMismatchDetail with age in minutes', () {
+      final detail = TwinMismatchDetail(
+        attributeKey: 'led_brightness',
+        desiredValue: 80,
+        reportedValue: 0,
+        ageOfMismatch: const Duration(minutes: 45),
+      );
+      expect(detail.attributeKey, 'led_brightness');
+      expect(detail.desiredValue, 80);
+      expect(detail.reportedValue, 0);
+      expect(detail.ageOfMismatch!.inMinutes, 45);
+    });
+
+    test('TwinMismatchDetail with age in hours', () {
+      final detail = TwinMismatchDetail(
+        attributeKey: 'mode',
+        desiredValue: 'auto',
+        reportedValue: 'manual',
+        ageOfMismatch: const Duration(hours: 3),
+      );
+      expect(detail.ageOfMismatch!.inHours, 3);
+    });
+
+    test('TwinMismatchDetail with null age', () {
+      const detail = TwinMismatchDetail(
+        attributeKey: 'valve',
+        desiredValue: 'open',
+        reportedValue: 'closed',
+      );
+      expect(detail.ageOfMismatch, isNull);
+      final json = detail.toJson();
+      expect(json['age_minutes'], isNull);
+    });
+
+    test('DigitalTwinState getMismatches detects differences', () {
+      final twin = DigitalTwinState(
+        id: 't1',
+        deviceId: 'dev-1',
+        reportedState: {'fan': 0, 'led': 100, 'mode': 'auto'},
+        desiredState: {'fan': 100, 'led': 100, 'mode': 'manual'},
+        createdAt: DateTime(2026, 11, 10),
+        updatedAt: DateTime(2026, 11, 10),
+      );
+      final mismatches = twin.getMismatches();
+      expect(mismatches, contains('fan'));
+      expect(mismatches, contains('mode'));
+      expect(mismatches, isNot(contains('led')));
+    });
+  });
+
+  group('Phase 11: Rule Suggestion Service', () {
+    const service = RuleSuggestionService();
+
+    test('getNodeTypeCatalog contains all categories', () {
+      final catalog = service.getNodeTypeCatalog();
+      for (final category in RuleNodeCategory.values) {
+        expect(catalog, contains(category.displayName));
+      }
+    });
+
+    test('getNodeTypeCatalog contains all node types', () {
+      final catalog = service.getNodeTypeCatalog();
+      for (final nodeType in RuleNodeType.values) {
+        expect(catalog, contains(nodeType.displayName));
+      }
+    });
+
+    test('parseSuggestionFromAi creates valid RuleSuggestion', () {
+      final json = {
+        'description': 'Temperature alert rule',
+        'nodes': [
+          {
+            'id': 'n1',
+            'type': 'telemetryTrigger',
+            'label': 'Temp Trigger',
+            'config': {'sensor_key': 'temperature'},
+          },
+          {
+            'id': 'n2',
+            'type': 'thresholdCondition',
+            'label': 'Above 40',
+            'config': {'operator': 'greater_than', 'threshold': 40.0},
+          },
+          {
+            'id': 'n3',
+            'type': 'raiseAlarmAction',
+            'label': 'Raise Alarm',
+            'config': {
+              'alarm_key': 'temp_high',
+              'severity': 'high',
+              'title': 'High temperature',
+            },
+          },
+        ],
+        'edges': [
+          {
+            'id': 'e1',
+            'source_node_id': 'n1',
+            'source_port': 'output',
+            'target_node_id': 'n2',
+            'target_port': 'input',
+          },
+          {
+            'id': 'e2',
+            'source_node_id': 'n2',
+            'source_port': 'true',
+            'target_node_id': 'n3',
+            'target_port': 'input',
+          },
+        ],
+        'explanation': 'Triggers when temperature exceeds 40°C',
+        'warnings': ['Consider adding hysteresis'],
+      };
+      final suggestion = service.parseSuggestionFromAi(json);
+      expect(suggestion.description, 'Temperature alert rule');
+      expect(suggestion.nodes.length, 3);
+      expect(suggestion.edges.length, 2);
+      expect(suggestion.explanation, contains('temperature'));
+      expect(suggestion.warnings, ['Consider adding hysteresis']);
+    });
+
+    test('parseSuggestionFromAi handles empty JSON gracefully', () {
+      final suggestion = service.parseSuggestionFromAi({});
+      expect(suggestion.description, '');
+      expect(suggestion.nodes, isEmpty);
+      expect(suggestion.edges, isEmpty);
+      expect(suggestion.explanation, '');
+      expect(suggestion.warnings, isEmpty);
+    });
+
+    test('validateSuggestion catches unknown node type', () {
+      final suggestion = RuleSuggestion(
+        description: 'Bad rule',
+        nodes: [
+          const SuggestedNode(
+            id: 'n1',
+            type: 'nonExistentType',
+            label: 'Bad Node',
+          ),
+        ],
+        edges: [],
+        explanation: '',
+      );
+      final errors = service.validateSuggestion(suggestion);
+      expect(errors, isNotEmpty);
+      expect(errors.first, contains('Unknown node type'));
+    });
+
+    test('validateSuggestion catches invalid edge references', () {
+      final suggestion = RuleSuggestion(
+        description: 'Bad edges',
+        nodes: [
+          const SuggestedNode(
+            id: 'n1',
+            type: 'telemetryTrigger',
+            label: 'Trigger',
+            config: {'sensor_key': 'temp'},
+          ),
+        ],
+        edges: [
+          const SuggestedEdge(
+            id: 'e1',
+            sourceNodeId: 'n1',
+            sourcePort: 'output',
+            targetNodeId: 'n99',
+            targetPort: 'input',
+          ),
+        ],
+        explanation: '',
+      );
+      final errors = service.validateSuggestion(suggestion);
+      expect(errors, isNotEmpty);
+      expect(errors.any((e) => e.contains('n99')), true);
+    });
+
+    test('suggestionToGraph creates valid RuleGraph', () {
+      final suggestion = RuleSuggestion(
+        description: 'Simple rule',
+        nodes: [
+          const SuggestedNode(
+            id: 'n1',
+            type: 'telemetryReceived',
+            label: 'Trigger',
+            config: {'sensor_key': 'temp'},
+          ),
+          const SuggestedNode(
+            id: 'n2',
+            type: 'sendCommand',
+            label: 'Send Cmd',
+            config: {'command_type': 'reboot', 'device_id': 'dev-1'},
+          ),
+        ],
+        edges: [
+          const SuggestedEdge(
+            id: 'e1',
+            sourceNodeId: 'n1',
+            sourcePort: 'output',
+            targetNodeId: 'n2',
+            targetPort: 'input',
+          ),
+        ],
+        explanation: '',
+      );
+      final graph = service.suggestionToGraph(suggestion);
+      expect(graph.nodes.length, 2);
+      expect(graph.edges.length, 1);
+    });
+
+    test('getExamplePrompts returns non-empty list', () {
+      final prompts = service.getExamplePrompts();
+      expect(prompts.length, 5);
+      for (final prompt in prompts) {
+        expect(prompt, isNotEmpty);
+      }
+    });
+
+    test('SuggestedNode fromJson/toJson round-trip', () {
+      const node = SuggestedNode(
+        id: 'n1',
+        type: 'telemetryTrigger',
+        label: 'Trigger',
+        config: {'sensor_key': 'temp'},
+      );
+      final json = node.toJson();
+      final restored = SuggestedNode.fromJson(json);
+      expect(restored.id, 'n1');
+      expect(restored.type, 'telemetryTrigger');
+      expect(restored.label, 'Trigger');
+      expect(restored.config['sensor_key'], 'temp');
+    });
+
+    test('SuggestedEdge fromJson/toJson round-trip', () {
+      const edge = SuggestedEdge(
+        id: 'e1',
+        sourceNodeId: 'n1',
+        sourcePort: 'output',
+        targetNodeId: 'n2',
+        targetPort: 'input',
+      );
+      final json = edge.toJson();
+      final restored = SuggestedEdge.fromJson(json);
+      expect(restored.sourceNodeId, 'n1');
+      expect(restored.targetNodeId, 'n2');
+    });
+
+    test('RuleSuggestion toJson', () {
+      const suggestion = RuleSuggestion(
+        description: 'Test',
+        nodes: [],
+        edges: [],
+        explanation: 'Explanation',
+        warnings: ['w1'],
+      );
+      final json = suggestion.toJson();
+      expect(json['description'], 'Test');
+      expect(json['nodes'], isEmpty);
+      expect(json['edges'], isEmpty);
+      expect(json['explanation'], 'Explanation');
+      expect(json['warnings'], ['w1']);
+    });
+  });
+
+  group('Phase 11: Chat Message & State', () {
+    test('ChatMessage creation', () {
+      final msg = ChatMessage(text: 'Hello AI', isUser: true);
+      expect(msg.text, 'Hello AI');
+      expect(msg.isUser, true);
+      expect(msg.timestamp, isNotNull);
+      expect(msg.blocks, isNull);
+    });
+
+    test('ChatMessage with blocks', () {
+      final msg = ChatMessage(
+        text: 'Response',
+        isUser: false,
+        blocks: [
+          {'type': 'text', 'text': 'Hello'},
+          {'type': 'metric', 'label': 'Temperature', 'value': '23'},
+        ],
+      );
+      expect(msg.blocks, isNotNull);
+      expect(msg.blocks!.length, 2);
+    });
+
+    test('AiChatState defaults', () {
+      const state = AiChatState();
+      expect(state.messages, isEmpty);
+      expect(state.isSending, false);
+      expect(state.error, isNull);
+      expect(state.contextType, 'general');
+      expect(state.provider, AiProviderType.grok);
+      expect(state.providerStatus, AiProviderStatus.notConfigured);
+      expect(state.suggestedPrompts, isEmpty);
+    });
+  });
+
+  group('Phase 11: Security Constraints', () {
+    test('Only grok provider type exists (no claude runtime)', () {
+      expect(AiProviderType.values, [AiProviderType.grok]);
+      expect(AiProviderType.values.any((e) => e.name == 'claude'), false);
+    });
+
+    test('Query engine has no raw SQL operations', () {
+      for (final op in AiQueryOperation.values) {
+        expect(op.name.contains('Sql'), false);
+        expect(op.name.contains('Raw'), false);
+        expect(op.name.contains('Delete'), false);
+        expect(op.name.contains('Drop'), false);
+        expect(op.name.contains('Truncate'), false);
+        expect(op.name.contains('Insert'), false);
+        expect(op.name.contains('Update'), false);
+      }
+    });
+
+    test('Query plan limit is bounded', () {
+      final hugeLimit = AiQueryPlan.parsePlanFromAi({
+        'operation': 'deviceList',
+        'project_id': 'proj-1',
+        'limit': 100000,
+      });
+      expect(hugeLimit!.limit, lessThanOrEqualTo(500));
+    });
+
+    test('Query plan time range is bounded to 30 days', () {
+      final plan = AiQueryPlan.parsePlanFromAi({
+        'operation': 'telemetryHistory',
+        'project_id': 'proj-1',
+        'from_time': '2020-01-01T00:00:00Z',
+        'to_time': '2026-12-31T23:59:59Z',
+      });
+      final range = plan!.toTime!.difference(plan.fromTime!);
+      expect(range.inDays, lessThanOrEqualTo(30));
+    });
+
+    test('BYOK key info does not expose raw key', () {
+      final json = {
+        'organization_id': 'org-1',
+        'provider': 'grok',
+        'is_configured': true,
+        'status': 'active',
+        'key_hint': 'xai-****5678',
+      };
+      final info = ByokKeyInfo.fromJson(json);
+      expect(info.maskedKey, 'xai-****5678');
+    });
+
+    test('Usage limits have reasonable defaults', () {
+      const limits = AiUsageLimits();
+      expect(limits.maxRequestsPerHour, lessThanOrEqualTo(200));
+      expect(limits.maxRequestsPerDay, lessThanOrEqualTo(2000));
+    });
+
+    test('AiRequest requires organization and project IDs', () {
+      const request = AiRequest(
+        message: 'test',
+        organizationId: 'org-1',
+        projectId: 'proj-1',
+      );
+      final json = request.toJson();
+      expect(json['organization_id'], isNotNull);
+      expect(json['project_id'], isNotNull);
+    });
+  });
+
+  group('Phase 11: Route Registration', () {
+    test('Phase 11 route names are defined', () {
+      expect(RouteNames.aiSettings, 'aiSettings');
+      expect(RouteNames.ruleAiAssistant, 'ruleAiAssistant');
+      expect(RouteNames.aiAssistant, 'aiAssistant');
     });
   });
 }

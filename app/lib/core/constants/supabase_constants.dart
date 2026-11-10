@@ -31,6 +31,9 @@ abstract final class SupabaseConstants {
   static const String firmwareVersionsTable = 'firmware_versions';
   static const String otaDeploymentsTable = 'ota_deployments';
   static const String auditLogsTable = 'audit_logs';
+  static const String aiApiKeysTable = 'ai_api_keys';
+  static const String aiUsageLogsTable = 'ai_usage_logs';
+  static const String aiUsageLimitsTable = 'ai_usage_limits';
 
   static const String avatarsBucket = 'avatars';
   static const String projectImagesBucket = 'project-images';

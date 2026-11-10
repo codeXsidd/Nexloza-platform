@@ -60,13 +60,13 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       appBar: AppBar(
         title: const Text(AppStrings.aiAssistant),
         actions: [
-          PopupMenuButton<AiProvider>(
+          PopupMenuButton<AiProviderType>(
             icon: const Icon(Icons.smart_toy_outlined),
             tooltip: 'AI Provider',
             onSelected: (provider) {
               ref.read(aiChatProvider.notifier).setProvider(provider);
             },
-            itemBuilder: (_) => AiProvider.values
+            itemBuilder: (_) => AiProviderType.values
                 .map(
                   (p) => PopupMenuItem(
                     value: p,
@@ -102,19 +102,18 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
       ),
       body: Column(
         children: [
-          if (chatState.provider != AiProvider.claude)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              color: theme.colorScheme.tertiaryContainer,
-              child: Text(
-                'Using ${chatState.provider.displayName}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onTertiaryContainer,
-                ),
-                textAlign: TextAlign.center,
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            color: theme.colorScheme.tertiaryContainer,
+            child: Text(
+              'Using ${chatState.provider.displayName}',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onTertiaryContainer,
               ),
+              textAlign: TextAlign.center,
             ),
+          ),
           Expanded(
             child: chatState.messages.isEmpty
                 ? _buildWelcome(theme)

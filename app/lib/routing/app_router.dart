@@ -24,6 +24,8 @@ import '../features/automations/presentation/screens/automations_screen.dart';
 import '../features/automations/presentation/screens/create_automation_screen.dart';
 import '../features/automations/presentation/screens/automation_detail_screen.dart';
 import '../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
+import '../features/ai_assistant/presentation/screens/ai_settings_screen.dart';
+import '../features/ai_assistant/presentation/screens/rule_ai_screen.dart';
 import '../features/notifications/presentation/screens/notifications_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/settings/presentation/screens/profile_screen.dart';
@@ -572,6 +574,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: RouteNames.developerTools,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const DeveloperToolsScreen(),
+      ),
+      // Phase 11: AI Intelligence routes
+      GoRoute(
+        path: '/ai-settings',
+        name: RouteNames.aiSettings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AiSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/rule-ai',
+        name: RouteNames.ruleAiAssistant,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            RuleAiScreen(projectId: state.uri.queryParameters['projectId']),
       ),
     ],
   );

@@ -97,4 +97,8 @@ abstract final class RouteNames {
   static const String deviceTemplateDetail = 'deviceTemplateDetail';
   static const String firmware = 'firmware';
   static const String developerTools = 'developerTools';
+
+  // Phase 11: AI Intelligence
+  static const String aiSettings = 'aiSettings';
+  static const String ruleAiAssistant = 'ruleAiAssistant';
 }

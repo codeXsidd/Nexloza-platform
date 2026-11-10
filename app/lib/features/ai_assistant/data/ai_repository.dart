@@ -63,16 +63,17 @@ class AiRepository {
     required String message,
     String? conversationId,
     String? projectId,
-    String provider = 'claude',
+    String provider = 'grok',
   }) async {
     try {
       final response = await _client.functions.invoke(
-        'ai-assistant',
+        'ai-gateway',
         body: {
           'message': message,
           'conversation_id': conversationId,
           'project_id': projectId,
           'provider': provider,
+          'context_type': 'general',
         },
       );
 
@@ -80,6 +81,39 @@ class AiRepository {
         return Result.failure(
           ServerFailure(response.data?['error'] ?? 'AI request failed'),
         );
+      }
+
+      return Result.success(response.data as Map<String, dynamic>);
+    } catch (e) {
+      return Result.failure(ServerFailure(e.toString()));
+    }
+  }
+
+  Future<Result<Map<String, dynamic>>> sendGrokMessage({
+    required String message,
+    String? conversationId,
+    String? projectId,
+    String? deviceId,
+    String? contextType,
+    Map<String, dynamic>? context,
+  }) async {
+    try {
+      final body = <String, dynamic>{
+        'message': message,
+        'conversation_id': conversationId,
+        'project_id': projectId,
+        'device_id': deviceId,
+        'context_type': contextType ?? 'general',
+      };
+      if (context != null) body['context'] = context;
+
+      final response = await _client.functions.invoke('ai-gateway', body: body);
+
+      if (response.status != 200) {
+        final errorMsg = response.data is Map
+            ? response.data['error']
+            : 'AI request failed';
+        return Result.failure(ServerFailure(errorMsg ?? 'AI request failed'));
       }
 
       return Result.success(response.data as Map<String, dynamic>);
@@ -132,6 +166,17 @@ class AiRepository {
   Future<Result<void>> deleteConversation(String id) async {
     try {
       await _client.from('ai_conversations').delete().eq('id', id);
+      return Result.success(null);
+    } on PostgrestException catch (e) {
+      return Result.failure(ServerFailure(e.message));
+    } catch (e) {
+      return Result.failure(ServerFailure(e.toString()));
+    }
+  }
+
+  Future<Result<void>> clearConversation(String id) async {
+    try {
+      await _client.from('ai_messages').delete().eq('conversation_id', id);
       return Result.success(null);
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
