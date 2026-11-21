@@ -69,14 +69,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(
-                      Icons.sensors,
-                      size: 72,
-                      color: theme.colorScheme.primary,
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.asset(
+                        'assets/images/nexloza_logo.png',
+                        width: 100,
+                        height: 100,
+                      ),
                     ),
                     AppSpacing.verticalSm,
                     Text(
-                      'Nexloza',
+                      'NexIoza',
                       style: theme.textTheme.headlineLarge,
                       textAlign: TextAlign.center,
                     ),

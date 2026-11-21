@@ -13,18 +13,17 @@ class SplashScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                color: AppColors.primary,
-                borderRadius: BorderRadius.circular(24),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(24),
+              child: Image.asset(
+                'assets/images/nexloza_logo.png',
+                width: 96,
+                height: 96,
               ),
-              child: const Icon(Icons.sensors, size: 48, color: Colors.white),
             ),
             const SizedBox(height: 24),
             Text(
-              'Nexloza',
+              'NexIoza',
               style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.primary,

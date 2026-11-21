@@ -51,6 +51,21 @@ dev_dependencies:
   freezed: ^2.5.7
   json_serializable: ^6.9.3
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/nexloza_icon.png"
+  adaptive_icon_background: "#0D0F2B"
+  adaptive_icon_foreground: "assets/icons/nexloza_icon.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/icons/nexloza_icon.png"
+  windows:
+    generate: true
+    image_path: "assets/icons/nexloza_icon.png"
 
 flutter:
   uses-material-design: true
