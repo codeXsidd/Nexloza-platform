@@ -34,8 +34,11 @@ class FleetMapScreen extends ConsumerWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.map_outlined,
-                      size: 64, color: theme.colorScheme.outline),
+                  Icon(
+                    Icons.map_outlined,
+                    size: 64,
+                    color: theme.colorScheme.outline,
+                  ),
                   AppSpacing.verticalMd,
                   Text(
                     'No device locations available',
@@ -56,10 +59,7 @@ class FleetMapScreen extends ConsumerWidget {
             )
           : Column(
               children: [
-                _MapPlaceholder(
-                  locations: locations,
-                  zones: zones,
-                ),
+                _MapPlaceholder(locations: locations, zones: zones),
                 Expanded(
                   child: _DeviceLocationList(
                     locations: locations,
@@ -72,7 +72,9 @@ class FleetMapScreen extends ConsumerWidget {
   }
 
   Future<void> _showCreateGeofenceDialog(
-      BuildContext context, WidgetRef ref) async {
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
     final nameCtrl = TextEditingController();
     final latCtrl = TextEditingController();
     final lngCtrl = TextEditingController();
@@ -88,31 +90,33 @@ class FleetMapScreen extends ConsumerWidget {
             children: [
               TextField(
                 controller: nameCtrl,
-                decoration:
-                    const InputDecoration(labelText: 'Zone Name'),
+                decoration: const InputDecoration(labelText: 'Zone Name'),
                 autofocus: true,
               ),
               AppSpacing.verticalSm,
               TextField(
                 controller: latCtrl,
-                decoration:
-                    const InputDecoration(labelText: 'Center Latitude'),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true, signed: true),
+                decoration: const InputDecoration(labelText: 'Center Latitude'),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
               ),
               AppSpacing.verticalSm,
               TextField(
                 controller: lngCtrl,
-                decoration:
-                    const InputDecoration(labelText: 'Center Longitude'),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true, signed: true),
+                decoration: const InputDecoration(
+                  labelText: 'Center Longitude',
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                  signed: true,
+                ),
               ),
               AppSpacing.verticalSm,
               TextField(
                 controller: radiusCtrl,
-                decoration:
-                    const InputDecoration(labelText: 'Radius (meters)'),
+                decoration: const InputDecoration(labelText: 'Radius (meters)'),
                 keyboardType: TextInputType.number,
               ),
             ],
@@ -136,7 +140,9 @@ class FleetMapScreen extends ConsumerWidget {
       final lng = double.tryParse(lngCtrl.text);
       final radius = double.tryParse(radiusCtrl.text);
       if (lat != null && lng != null && radius != null) {
-        await ref.read(fleetProvider.notifier).createGeofenceZone(
+        await ref
+            .read(fleetProvider.notifier)
+            .createGeofenceZone(
               name: nameCtrl.text.trim(),
               centerLatitude: lat,
               centerLongitude: lng,
@@ -200,7 +206,9 @@ class _MapPlaceholder extends StatelessWidget {
             child: Card(
               child: Padding(
                 padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -208,21 +216,26 @@ class _MapPlaceholder extends StatelessWidget {
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                          color: AppColors.online, shape: BoxShape.circle),
+                        color: AppColors.online,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 4),
-                    Text('$online',
-                        style: theme.textTheme.labelSmall),
+                    Text('$online', style: theme.textTheme.labelSmall),
                     const SizedBox(width: 8),
                     Container(
                       width: 8,
                       height: 8,
                       decoration: const BoxDecoration(
-                          color: AppColors.offline, shape: BoxShape.circle),
+                        color: AppColors.offline,
+                        shape: BoxShape.circle,
+                      ),
                     ),
                     const SizedBox(width: 4),
-                    Text('${locations.length - online}',
-                        style: theme.textTheme.labelSmall),
+                    Text(
+                      '${locations.length - online}',
+                      style: theme.textTheme.labelSmall,
+                    ),
                   ],
                 ),
               ),
@@ -235,7 +248,9 @@ class _MapPlaceholder extends StatelessWidget {
               child: Card(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
                   child: Text(
                     '${zones.length} geofence zone${zones.length == 1 ? '' : 's'}',
                     style: theme.textTheme.labelSmall,
@@ -277,8 +292,9 @@ class _DeviceLocationList extends StatelessWidget {
                   itemBuilder: (_, i) {
                     final loc = locations[i];
                     final insideZones = zones
-                        .where((z) =>
-                            z.containsPoint(loc.latitude, loc.longitude))
+                        .where(
+                          (z) => z.containsPoint(loc.latitude, loc.longitude),
+                        )
                         .toList();
 
                     return ListTile(
@@ -295,10 +311,16 @@ class _DeviceLocationList extends StatelessWidget {
                         '${insideZones.isNotEmpty ? ' · In: ${insideZones.map((z) => z.name).join(', ')}' : ''}',
                       ),
                       trailing: loc.isOnline
-                          ? const Icon(Icons.circle, color: AppColors.online,
-                              size: 10)
-                          : const Icon(Icons.circle, color: AppColors.offline,
-                              size: 10),
+                          ? const Icon(
+                              Icons.circle,
+                              color: AppColors.online,
+                              size: 10,
+                            )
+                          : const Icon(
+                              Icons.circle,
+                              color: AppColors.offline,
+                              size: 10,
+                            ),
                     );
                   },
                 ),
@@ -308,15 +330,18 @@ class _DeviceLocationList extends StatelessWidget {
                   itemBuilder: (_, i) {
                     final zone = zones[i];
                     final devicesInside = locations
-                        .where((l) =>
-                            zone.containsPoint(l.latitude, l.longitude))
+                        .where(
+                          (l) => zone.containsPoint(l.latitude, l.longitude),
+                        )
                         .length;
 
                     return ListTile(
-                      leading: Icon(Icons.fence,
-                          color: zone.isActive
-                              ? AppColors.primary
-                              : theme.colorScheme.outline),
+                      leading: Icon(
+                        Icons.fence,
+                        color: zone.isActive
+                            ? AppColors.primary
+                            : theme.colorScheme.outline,
+                      ),
                       title: Text(zone.name),
                       subtitle: Text(
                         '${zone.radiusMeters.toStringAsFixed(0)}m radius · '

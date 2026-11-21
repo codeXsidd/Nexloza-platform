@@ -41,13 +41,17 @@ class RbacRepository {
     required String resourceId,
   }) async {
     try {
-      final response = await _client.from('role_assignments').insert({
-        'user_id': userId,
-        'role': role.name,
-        'resource_type': resourceType,
-        'resource_id': resourceId,
-        'granted_by': _client.auth.currentUser?.id,
-      }).select('*, profiles(full_name, email)').single();
+      final response = await _client
+          .from('role_assignments')
+          .insert({
+            'user_id': userId,
+            'role': role.name,
+            'resource_type': resourceType,
+            'resource_id': resourceId,
+            'granted_by': _client.auth.currentUser?.id,
+          })
+          .select('*, profiles(full_name, email)')
+          .single();
       return Result.success(RoleAssignment.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
@@ -67,7 +71,10 @@ class RbacRepository {
     }
   }
 
-  Future<Result<void>> updateRole(String assignmentId, PlatformRole newRole) async {
+  Future<Result<void>> updateRole(
+    String assignmentId,
+    PlatformRole newRole,
+  ) async {
     try {
       await _client
           .from('role_assignments')

@@ -18,11 +18,7 @@ class LocalDatabaseService {
 
   Future<Database> _initDb() async {
     final path = join(await getDatabasesPath(), _dbName);
-    return openDatabase(
-      path,
-      version: _dbVersion,
-      onCreate: _onCreate,
-    );
+    return openDatabase(path, version: _dbVersion, onCreate: _onCreate);
   }
 
   Future<void> _onCreate(Database db, int version) async {
@@ -85,19 +81,34 @@ class LocalDatabaseService {
       )
     ''');
 
-    await db.execute('CREATE INDEX idx_devices_project ON cached_devices(project_id)');
-    await db.execute('CREATE INDEX idx_dashboards_project ON cached_dashboards(project_id)');
-    await db.execute('CREATE INDEX idx_telemetry_device ON cached_telemetry(device_id, sensor_key)');
-    await db.execute('CREATE INDEX idx_pending_status ON pending_commands(status)');
+    await db.execute(
+      'CREATE INDEX idx_devices_project ON cached_devices(project_id)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_dashboards_project ON cached_dashboards(project_id)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_telemetry_device ON cached_telemetry(device_id, sensor_key)',
+    );
+    await db.execute(
+      'CREATE INDEX idx_pending_status ON pending_commands(status)',
+    );
   }
 
   // ── Projects ──
 
-  Future<void> cacheProjects(String orgId, List<Map<String, dynamic>> projects) async {
+  Future<void> cacheProjects(
+    String orgId,
+    List<Map<String, dynamic>> projects,
+  ) async {
     final db = await database;
     final batch = db.batch();
     final now = DateTime.now().millisecondsSinceEpoch;
-    batch.delete('cached_projects', where: 'organization_id = ?', whereArgs: [orgId]);
+    batch.delete(
+      'cached_projects',
+      where: 'organization_id = ?',
+      whereArgs: [orgId],
+    );
     for (final p in projects) {
       batch.insert('cached_projects', {
         'id': p['id'],
@@ -112,17 +123,28 @@ class LocalDatabaseService {
 
   Future<List<Map<String, dynamic>>> getCachedProjects(String orgId) async {
     final db = await database;
-    final rows = await db.query('cached_projects', where: 'organization_id = ?', whereArgs: [orgId]);
+    final rows = await db.query(
+      'cached_projects',
+      where: 'organization_id = ?',
+      whereArgs: [orgId],
+    );
     return rows.map((r) => _decode(r['data'] as String)).toList();
   }
 
   // ── Devices ──
 
-  Future<void> cacheDevices(String projectId, List<Map<String, dynamic>> devices) async {
+  Future<void> cacheDevices(
+    String projectId,
+    List<Map<String, dynamic>> devices,
+  ) async {
     final db = await database;
     final batch = db.batch();
     final now = DateTime.now().millisecondsSinceEpoch;
-    batch.delete('cached_devices', where: 'project_id = ?', whereArgs: [projectId]);
+    batch.delete(
+      'cached_devices',
+      where: 'project_id = ?',
+      whereArgs: [projectId],
+    );
     for (final d in devices) {
       batch.insert('cached_devices', {
         'id': d['id'],
@@ -137,17 +159,28 @@ class LocalDatabaseService {
 
   Future<List<Map<String, dynamic>>> getCachedDevices(String projectId) async {
     final db = await database;
-    final rows = await db.query('cached_devices', where: 'project_id = ?', whereArgs: [projectId]);
+    final rows = await db.query(
+      'cached_devices',
+      where: 'project_id = ?',
+      whereArgs: [projectId],
+    );
     return rows.map((r) => _decode(r['data'] as String)).toList();
   }
 
   // ── Dashboards ──
 
-  Future<void> cacheDashboards(String projectId, List<Map<String, dynamic>> dashboards) async {
+  Future<void> cacheDashboards(
+    String projectId,
+    List<Map<String, dynamic>> dashboards,
+  ) async {
     final db = await database;
     final batch = db.batch();
     final now = DateTime.now().millisecondsSinceEpoch;
-    batch.delete('cached_dashboards', where: 'project_id = ?', whereArgs: [projectId]);
+    batch.delete(
+      'cached_dashboards',
+      where: 'project_id = ?',
+      whereArgs: [projectId],
+    );
     for (final d in dashboards) {
       batch.insert('cached_dashboards', {
         'id': d['id'],
@@ -160,15 +193,26 @@ class LocalDatabaseService {
     await _updateSyncMeta(db, 'cached_dashboards', dashboards.length);
   }
 
-  Future<List<Map<String, dynamic>>> getCachedDashboards(String projectId) async {
+  Future<List<Map<String, dynamic>>> getCachedDashboards(
+    String projectId,
+  ) async {
     final db = await database;
-    final rows = await db.query('cached_dashboards', where: 'project_id = ?', whereArgs: [projectId]);
+    final rows = await db.query(
+      'cached_dashboards',
+      where: 'project_id = ?',
+      whereArgs: [projectId],
+    );
     return rows.map((r) => _decode(r['data'] as String)).toList();
   }
 
   // ── Telemetry ──
 
-  Future<void> cacheTelemetry(String deviceId, String sensorKey, double? numericValue, String? textValue) async {
+  Future<void> cacheTelemetry(
+    String deviceId,
+    String sensorKey,
+    double? numericValue,
+    String? textValue,
+  ) async {
     final db = await database;
     await db.insert('cached_telemetry', {
       'device_id': deviceId,
@@ -181,7 +225,11 @@ class LocalDatabaseService {
     await _pruneOldTelemetry(db, deviceId, sensorKey);
   }
 
-  Future<List<Map<String, dynamic>>> getCachedTelemetry(String deviceId, String sensorKey, {int limit = 100}) async {
+  Future<List<Map<String, dynamic>>> getCachedTelemetry(
+    String deviceId,
+    String sensorKey, {
+    int limit = 100,
+  }) async {
     final db = await database;
     return db.query(
       'cached_telemetry',
@@ -192,25 +240,41 @@ class LocalDatabaseService {
     );
   }
 
-  Future<void> _pruneOldTelemetry(Database db, String deviceId, String sensorKey) async {
-    final count = Sqflite.firstIntValue(await db.rawQuery(
-      'SELECT COUNT(*) FROM cached_telemetry WHERE device_id = ? AND sensor_key = ?',
-      [deviceId, sensorKey],
-    )) ?? 0;
+  Future<void> _pruneOldTelemetry(
+    Database db,
+    String deviceId,
+    String sensorKey,
+  ) async {
+    final count =
+        Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM cached_telemetry WHERE device_id = ? AND sensor_key = ?',
+            [deviceId, sensorKey],
+          ),
+        ) ??
+        0;
     if (count > 500) {
-      await db.rawDelete('''
+      await db.rawDelete(
+        '''
         DELETE FROM cached_telemetry WHERE id IN (
           SELECT id FROM cached_telemetry
           WHERE device_id = ? AND sensor_key = ?
           ORDER BY recorded_at ASC LIMIT ?
         )
-      ''', [deviceId, sensorKey, count - 500]);
+      ''',
+        [deviceId, sensorKey, count - 500],
+      );
     }
   }
 
   // ── Pending Commands ──
 
-  Future<void> enqueuePendingCommand(String id, String deviceId, String commandType, String payload) async {
+  Future<void> enqueuePendingCommand(
+    String id,
+    String deviceId,
+    String commandType,
+    String payload,
+  ) async {
     final db = await database;
     await db.insert('pending_commands', {
       'id': id,
@@ -224,17 +288,29 @@ class LocalDatabaseService {
 
   Future<List<Map<String, dynamic>>> getPendingCommands() async {
     final db = await database;
-    return db.query('pending_commands', where: "status = 'pending'", orderBy: 'created_at ASC');
+    return db.query(
+      'pending_commands',
+      where: "status = 'pending'",
+      orderBy: 'created_at ASC',
+    );
   }
 
   Future<void> markCommandSent(String id) async {
     final db = await database;
-    await db.update('pending_commands', {'status': 'sent'}, where: 'id = ?', whereArgs: [id]);
+    await db.update(
+      'pending_commands',
+      {'status': 'sent'},
+      where: 'id = ?',
+      whereArgs: [id],
+    );
   }
 
   Future<void> markCommandFailed(String id) async {
     final db = await database;
-    await db.rawUpdate('UPDATE pending_commands SET retry_count = retry_count + 1, status = CASE WHEN retry_count >= 4 THEN \'failed\' ELSE \'pending\' END WHERE id = ?', [id]);
+    await db.rawUpdate(
+      'UPDATE pending_commands SET retry_count = retry_count + 1, status = CASE WHEN retry_count >= 4 THEN \'failed\' ELSE \'pending\' END WHERE id = ?',
+      [id],
+    );
   }
 
   Future<void> clearCompletedCommands() async {
@@ -246,15 +322,26 @@ class LocalDatabaseService {
 
   Future<DateTime?> lastSyncTime(String tableName) async {
     final db = await database;
-    final rows = await db.query('sync_metadata', where: 'table_name = ?', whereArgs: [tableName]);
+    final rows = await db.query(
+      'sync_metadata',
+      where: 'table_name = ?',
+      whereArgs: [tableName],
+    );
     if (rows.isEmpty) return null;
-    return DateTime.fromMillisecondsSinceEpoch(rows.first['last_synced_at'] as int);
+    return DateTime.fromMillisecondsSinceEpoch(
+      rows.first['last_synced_at'] as int,
+    );
   }
 
   Future<Map<String, DateTime>> allSyncTimes() async {
     final db = await database;
     final rows = await db.query('sync_metadata');
-    return {for (final r in rows) r['table_name'] as String: DateTime.fromMillisecondsSinceEpoch(r['last_synced_at'] as int)};
+    return {
+      for (final r in rows)
+        r['table_name'] as String: DateTime.fromMillisecondsSinceEpoch(
+          r['last_synced_at'] as int,
+        ),
+    };
   }
 
   Future<void> _updateSyncMeta(Database db, String tableName, int count) async {
@@ -279,11 +366,33 @@ class LocalDatabaseService {
   Future<Map<String, int>> cacheStats() async {
     final db = await database;
     return {
-      'projects': Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM cached_projects')) ?? 0,
-      'devices': Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM cached_devices')) ?? 0,
-      'dashboards': Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM cached_dashboards')) ?? 0,
-      'telemetry': Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM cached_telemetry')) ?? 0,
-      'pending_commands': Sqflite.firstIntValue(await db.rawQuery("SELECT COUNT(*) FROM pending_commands WHERE status = 'pending'")) ?? 0,
+      'projects':
+          Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM cached_projects'),
+          ) ??
+          0,
+      'devices':
+          Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM cached_devices'),
+          ) ??
+          0,
+      'dashboards':
+          Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM cached_dashboards'),
+          ) ??
+          0,
+      'telemetry':
+          Sqflite.firstIntValue(
+            await db.rawQuery('SELECT COUNT(*) FROM cached_telemetry'),
+          ) ??
+          0,
+      'pending_commands':
+          Sqflite.firstIntValue(
+            await db.rawQuery(
+              "SELECT COUNT(*) FROM pending_commands WHERE status = 'pending'",
+            ),
+          ) ??
+          0,
     };
   }
 

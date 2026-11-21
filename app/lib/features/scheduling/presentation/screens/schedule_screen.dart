@@ -39,43 +39,47 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.schedules.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.schedule,
-                          size: 64, color: theme.colorScheme.outline),
-                      AppSpacing.verticalMd,
-                      Text('No scheduled tasks',
-                          style: theme.textTheme.titleMedium),
-                      AppSpacing.verticalSm,
-                      Text(
-                        'Create recurring tasks for automations, commands, and exports',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.schedule,
+                    size: 64,
+                    color: theme.colorScheme.outline,
                   ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  itemCount: state.schedules.length,
-                  itemBuilder: (context, index) {
-                    final task = state.schedules[index];
-                    return _ScheduleTaskCard(
-                      task: task,
-                      onToggle: (active) => ref
-                          .read(scheduleProvider.notifier)
-                          .toggleStatus(task.id, active),
-                      onTap: () => _showExecutionHistory(task),
-                      onDelete: () => ref
-                          .read(scheduleProvider.notifier)
-                          .delete(task.id),
-                    );
-                  },
-                ),
+                  AppSpacing.verticalMd,
+                  Text(
+                    'No scheduled tasks',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  AppSpacing.verticalSm,
+                  Text(
+                    'Create recurring tasks for automations, commands, and exports',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              itemCount: state.schedules.length,
+              itemBuilder: (context, index) {
+                final task = state.schedules[index];
+                return _ScheduleTaskCard(
+                  task: task,
+                  onToggle: (active) => ref
+                      .read(scheduleProvider.notifier)
+                      .toggleStatus(task.id, active),
+                  onTap: () => _showExecutionHistory(task),
+                  onDelete: () =>
+                      ref.read(scheduleProvider.notifier).delete(task.id),
+                );
+              },
+            ),
     );
   }
 
@@ -102,8 +106,12 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                   initialValue: frequency,
                   decoration: const InputDecoration(labelText: 'Frequency'),
                   items: ScheduleFrequency.values
-                      .map((f) => DropdownMenuItem(
-                          value: f, child: Text(f.displayName)))
+                      .map(
+                        (f) => DropdownMenuItem(
+                          value: f,
+                          child: Text(f.displayName),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) setDialogState(() => frequency = v);
@@ -116,9 +124,13 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                   items: const [
                     DropdownMenuItem(value: 'command', child: Text('Command')),
                     DropdownMenuItem(
-                        value: 'automation', child: Text('Automation')),
+                      value: 'automation',
+                      child: Text('Automation'),
+                    ),
                     DropdownMenuItem(
-                        value: 'notification', child: Text('Notification')),
+                      value: 'notification',
+                      child: Text('Notification'),
+                    ),
                     DropdownMenuItem(value: 'export', child: Text('Export')),
                   ],
                   onChanged: (v) {
@@ -137,7 +149,9 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               onPressed: () async {
                 if (nameCtl.text.trim().isEmpty) return;
                 Navigator.pop(ctx);
-                await ref.read(scheduleProvider.notifier).create(
+                await ref
+                    .read(scheduleProvider.notifier)
+                    .create(
                       name: nameCtl.text.trim(),
                       frequency: frequency,
                       taskType: taskType,
@@ -164,8 +178,10 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Execution History — ${task.name}',
-                    style: Theme.of(ctx).textTheme.titleMedium),
+                Text(
+                  'Execution History — ${task.name}',
+                  style: Theme.of(ctx).textTheme.titleMedium,
+                ),
                 AppSpacing.verticalMd,
                 if (executions.isEmpty)
                   const Center(
@@ -175,7 +191,9 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                     ),
                   )
                 else
-                  ...executions.take(10).map(
+                  ...executions
+                      .take(10)
+                      .map(
                         (e) => ListTile(
                           dense: true,
                           leading: Icon(
@@ -190,9 +208,11 @@ class _ScheduleScreenState extends ConsumerState<ScheduleScreen> {
                           ),
                           trailing: Text(e.durationDisplay),
                           subtitle: e.errorMessage != null
-                              ? Text(e.errorMessage!,
+                              ? Text(
+                                  e.errorMessage!,
                                   maxLines: 1,
-                                  overflow: TextOverflow.ellipsis)
+                                  overflow: TextOverflow.ellipsis,
+                                )
                               : null,
                         ),
                       ),
@@ -246,21 +266,27 @@ class _ScheduleTaskCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(task.name,
-                        style: theme.textTheme.bodyMedium
-                            ?.copyWith(fontWeight: FontWeight.w500)),
+                    Text(
+                      task.name,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                     Row(
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 1),
+                            horizontal: 6,
+                            vertical: 1,
+                          ),
                           decoration: BoxDecoration(
-                            color:
-                                theme.colorScheme.surfaceContainerHighest,
+                            color: theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(task.frequency.displayName,
-                              style: theme.textTheme.labelSmall),
+                          child: Text(
+                            task.frequency.displayName,
+                            style: theme.textTheme.labelSmall,
+                          ),
                         ),
                         AppSpacing.horizontalSm,
                         Text(
@@ -281,13 +307,13 @@ class _ScheduleTaskCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch(
-                value: task.status.isRunnable,
-                onChanged: onToggle,
-              ),
+              Switch(value: task.status.isRunnable, onChanged: onToggle),
               IconButton(
-                icon: Icon(Icons.delete_outline,
-                    size: 20, color: theme.colorScheme.error),
+                icon: Icon(
+                  Icons.delete_outline,
+                  size: 20,
+                  color: theme.colorScheme.error,
+                ),
                 onPressed: onDelete,
               ),
             ],

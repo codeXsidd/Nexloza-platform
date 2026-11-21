@@ -19,9 +19,7 @@ class AuditRepository {
     int pageSize = 50,
   }) async {
     try {
-      var query = _client
-          .from('audit_logs')
-          .select('*, profiles(full_name)');
+      var query = _client.from('audit_logs').select('*, profiles(full_name)');
 
       if (projectId != null) {
         query = query.eq('project_id', projectId);

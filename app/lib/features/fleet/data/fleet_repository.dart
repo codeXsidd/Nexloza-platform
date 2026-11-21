@@ -55,11 +55,15 @@ class FleetRepository {
     String? description,
   }) async {
     try {
-      final response = await _client.from('device_groups').insert({
-        'project_id': projectId,
-        'name': name,
-        'description': description,
-      }).select('*, device_group_members(devices(*))').single();
+      final response = await _client
+          .from('device_groups')
+          .insert({
+            'project_id': projectId,
+            'name': name,
+            'description': description,
+          })
+          .select('*, device_group_members(devices(*))')
+          .single();
       return Result.success(DeviceGroup.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
@@ -200,14 +204,16 @@ class FleetRepository {
         final lat = device.metadata['latitude'];
         final lng = device.metadata['longitude'];
         if (lat != null && lng != null) {
-          locations.add(DeviceLocation(
-            deviceId: device.id,
-            deviceName: device.name,
-            latitude: (lat as num).toDouble(),
-            longitude: (lng as num).toDouble(),
-            isOnline: device.isOnline,
-            lastUpdated: device.lastSeenAt,
-          ));
+          locations.add(
+            DeviceLocation(
+              deviceId: device.id,
+              deviceName: device.name,
+              latitude: (lat as num).toDouble(),
+              longitude: (lng as num).toDouble(),
+              isOnline: device.isOnline,
+              lastUpdated: device.lastSeenAt,
+            ),
+          );
         }
       }
 
@@ -249,13 +255,17 @@ class FleetRepository {
     required double radiusMeters,
   }) async {
     try {
-      final response = await _client.from('geofence_zones').insert({
-        'project_id': projectId,
-        'name': name,
-        'center_latitude': centerLatitude,
-        'center_longitude': centerLongitude,
-        'radius_meters': radiusMeters,
-      }).select().single();
+      final response = await _client
+          .from('geofence_zones')
+          .insert({
+            'project_id': projectId,
+            'name': name,
+            'center_latitude': centerLatitude,
+            'center_longitude': centerLongitude,
+            'radius_meters': radiusMeters,
+          })
+          .select()
+          .single();
       return Result.success(GeofenceZone.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
@@ -285,9 +295,9 @@ class FleetRepository {
     int limit = 10000,
   }) async {
     try {
-      var query = _client.from('telemetry').select(
-        '*, devices!inner(project_id, name)',
-      );
+      var query = _client
+          .from('telemetry')
+          .select('*, devices!inner(project_id, name)');
 
       if (deviceId != null) {
         query = query.eq('device_id', deviceId);
@@ -306,9 +316,7 @@ class FleetRepository {
           .order('recorded_at', ascending: false)
           .limit(limit);
 
-      return Result.success(
-        (response as List).cast<Map<String, dynamic>>(),
-      );
+      return Result.success((response as List).cast<Map<String, dynamic>>());
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
     } catch (e) {

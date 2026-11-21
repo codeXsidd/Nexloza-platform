@@ -7,13 +7,13 @@ enum ScheduleFrequency {
   cron;
 
   String get displayName => switch (this) {
-        once => 'Once',
-        hourly => 'Hourly',
-        daily => 'Daily',
-        weekly => 'Weekly',
-        monthly => 'Monthly',
-        cron => 'Cron Expression',
-      };
+    once => 'Once',
+    hourly => 'Hourly',
+    daily => 'Daily',
+    weekly => 'Weekly',
+    monthly => 'Monthly',
+    cron => 'Cron Expression',
+  };
 
   static ScheduleFrequency fromString(String value) {
     return ScheduleFrequency.values.firstWhere(
@@ -30,11 +30,11 @@ enum ScheduleStatus {
   expired;
 
   String get displayName => switch (this) {
-        active => 'Active',
-        paused => 'Paused',
-        completed => 'Completed',
-        expired => 'Expired',
-      };
+    active => 'Active',
+    paused => 'Paused',
+    completed => 'Completed',
+    expired => 'Expired',
+  };
 
   bool get isRunnable => this == active;
 
@@ -81,8 +81,9 @@ class ScheduledTask {
       projectId: json['project_id'] as String,
       name: json['name'] as String,
       description: json['description'] as String?,
-      frequency:
-          ScheduleFrequency.fromString(json['frequency'] as String? ?? 'once'),
+      frequency: ScheduleFrequency.fromString(
+        json['frequency'] as String? ?? 'once',
+      ),
       cronExpression: json['cron_expression'] as String?,
       nextRunAt: json['next_run_at'] != null
           ? DateTime.parse(json['next_run_at'] as String)
@@ -90,8 +91,7 @@ class ScheduledTask {
       lastRunAt: json['last_run_at'] != null
           ? DateTime.parse(json['last_run_at'] as String)
           : null,
-      status:
-          ScheduleStatus.fromString(json['status'] as String? ?? 'active'),
+      status: ScheduleStatus.fromString(json['status'] as String? ?? 'active'),
       taskType: json['task_type'] as String,
       taskConfig: json['task_config'] as Map<String, dynamic>? ?? {},
       createdAt: DateTime.parse(json['created_at'] as String),
@@ -99,16 +99,16 @@ class ScheduledTask {
   }
 
   Map<String, dynamic> toJson() => {
-        'project_id': projectId,
-        'name': name,
-        if (description != null) 'description': description,
-        'frequency': frequency.name,
-        if (cronExpression != null) 'cron_expression': cronExpression,
-        if (nextRunAt != null) 'next_run_at': nextRunAt!.toIso8601String(),
-        'status': status.name,
-        'task_type': taskType,
-        'task_config': taskConfig,
-      };
+    'project_id': projectId,
+    'name': name,
+    if (description != null) 'description': description,
+    'frequency': frequency.name,
+    if (cronExpression != null) 'cron_expression': cronExpression,
+    if (nextRunAt != null) 'next_run_at': nextRunAt!.toIso8601String(),
+    'status': status.name,
+    'task_type': taskType,
+    'task_config': taskConfig,
+  };
 }
 
 class ScheduleExecution {

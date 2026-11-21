@@ -17,17 +17,16 @@ class AppHealthState {
     AppHealthReport? report,
     List<ErrorReport>? recentErrors,
     bool? isLoading,
-  }) =>
-      AppHealthState(
-        report: report ?? this.report,
-        recentErrors: recentErrors ?? this.recentErrors,
-        isLoading: isLoading ?? this.isLoading,
-      );
+  }) => AppHealthState(
+    report: report ?? this.report,
+    recentErrors: recentErrors ?? this.recentErrors,
+    isLoading: isLoading ?? this.isLoading,
+  );
 }
 
 class AppHealthNotifier extends StateNotifier<AppHealthState> {
   AppHealthNotifier()
-      : super(AppHealthState(report: AppHealthReport.defaultReport()));
+    : super(AppHealthState(report: AppHealthReport.defaultReport()));
 
   Future<void> refresh() async {
     state = state.copyWith(isLoading: true);
@@ -38,7 +37,12 @@ class AppHealthNotifier extends StateNotifier<AppHealthState> {
     );
   }
 
-  void reportError(String message, {String? stackTrace, String? screen, bool isFatal = false}) {
+  void reportError(
+    String message, {
+    String? stackTrace,
+    String? screen,
+    bool isFatal = false,
+  }) {
     final error = ErrorReport(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       message: message,
@@ -59,5 +63,5 @@ class AppHealthNotifier extends StateNotifier<AppHealthState> {
 
 final appHealthProvider =
     StateNotifierProvider<AppHealthNotifier, AppHealthState>((ref) {
-  return AppHealthNotifier();
-});
+      return AppHealthNotifier();
+    });

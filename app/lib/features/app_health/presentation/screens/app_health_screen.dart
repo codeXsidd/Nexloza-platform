@@ -34,9 +34,7 @@ class AppHealthScreen extends ConsumerWidget {
                 AppSpacing.verticalMd,
                 Text('Services', style: theme.textTheme.titleMedium),
                 AppSpacing.verticalSm,
-                ...report.services.map(
-                  (s) => _ServiceHealthTile(service: s),
-                ),
+                ...report.services.map((s) => _ServiceHealthTile(service: s)),
                 AppSpacing.verticalMd,
                 Row(
                   children: [
@@ -57,19 +55,23 @@ class AppHealthScreen extends ConsumerWidget {
                       padding: AppSpacing.cardPadding,
                       child: Row(
                         children: [
-                          const Icon(Icons.check_circle,
-                              color: AppColors.success),
+                          const Icon(
+                            Icons.check_circle,
+                            color: AppColors.success,
+                          ),
                           AppSpacing.horizontalSm,
-                          Text('No recent errors',
-                              style: theme.textTheme.bodyMedium),
+                          Text(
+                            'No recent errors',
+                            style: theme.textTheme.bodyMedium,
+                          ),
                         ],
                       ),
                     ),
                   )
                 else
-                  ...state.recentErrors.take(20).map(
-                        (e) => _ErrorTile(error: e),
-                      ),
+                  ...state.recentErrors
+                      .take(20)
+                      .map((e) => _ErrorTile(error: e)),
                 AppSpacing.verticalMd,
                 Text('App Info', style: theme.textTheme.titleMedium),
                 AppSpacing.verticalSm,
@@ -81,7 +83,10 @@ class AppHealthScreen extends ConsumerWidget {
                         _InfoRow('Version', report.appVersion),
                         _InfoRow('Build', report.buildNumber),
                         _InfoRow('Platform', Theme.of(context).platform.name),
-                        _InfoRow('Health', '${report.healthPercent.toStringAsFixed(0)}%'),
+                        _InfoRow(
+                          'Health',
+                          '${report.healthPercent.toStringAsFixed(0)}%',
+                        ),
                       ],
                     ),
                   ),
@@ -115,9 +120,7 @@ class _OverallStatusCard extends StatelessWidget {
         child: Row(
           children: [
             Icon(
-              report.overall.isOk
-                  ? Icons.check_circle
-                  : Icons.warning_amber,
+              report.overall.isOk ? Icons.check_circle : Icons.warning_amber,
               color: color,
               size: 48,
             ),
@@ -233,9 +236,11 @@ class _InfoRow extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          Text(value, style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            fontWeight: FontWeight.w600,
-          )),
+          Text(
+            value,
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );

@@ -8,24 +8,24 @@ enum PlatformRole {
   deviceOperator;
 
   String get displayName => switch (this) {
-        superAdmin => 'Super Admin',
-        orgOwner => 'Organization Owner',
-        orgAdmin => 'Organization Admin',
-        projectAdmin => 'Project Admin',
-        projectEditor => 'Project Editor',
-        projectViewer => 'Project Viewer',
-        deviceOperator => 'Device Operator',
-      };
+    superAdmin => 'Super Admin',
+    orgOwner => 'Organization Owner',
+    orgAdmin => 'Organization Admin',
+    projectAdmin => 'Project Admin',
+    projectEditor => 'Project Editor',
+    projectViewer => 'Project Viewer',
+    deviceOperator => 'Device Operator',
+  };
 
   int get level => switch (this) {
-        superAdmin => 100,
-        orgOwner => 90,
-        orgAdmin => 80,
-        projectAdmin => 70,
-        projectEditor => 50,
-        projectViewer => 20,
-        deviceOperator => 30,
-      };
+    superAdmin => 100,
+    orgOwner => 90,
+    orgAdmin => 80,
+    projectAdmin => 70,
+    projectEditor => 50,
+    projectViewer => 20,
+    deviceOperator => 30,
+  };
 
   bool outranks(PlatformRole other) => level > other.level;
 
@@ -52,19 +52,19 @@ enum Permission {
   manageFleet;
 
   String get displayName => switch (this) {
-        readDevices => 'Read Devices',
-        writeDevices => 'Write Devices',
-        readTelemetry => 'Read Telemetry',
-        manageRules => 'Manage Rules',
-        manageAlarms => 'Manage Alarms',
-        manageUsers => 'Manage Users',
-        manageBilling => 'Manage Billing',
-        manageIntegrations => 'Manage Integrations',
-        deployFirmware => 'Deploy Firmware',
-        exportData => 'Export Data',
-        viewAudit => 'View Audit Log',
-        manageFleet => 'Manage Fleet',
-      };
+    readDevices => 'Read Devices',
+    writeDevices => 'Write Devices',
+    readTelemetry => 'Read Telemetry',
+    manageRules => 'Manage Rules',
+    manageAlarms => 'Manage Alarms',
+    manageUsers => 'Manage Users',
+    manageBilling => 'Manage Billing',
+    manageIntegrations => 'Manage Integrations',
+    deployFirmware => 'Deploy Firmware',
+    exportData => 'Export Data',
+    viewAudit => 'View Audit Log',
+    manageFleet => 'Manage Fleet',
+  };
 }
 
 class RoleAssignment {
@@ -108,52 +108,52 @@ class RoleAssignment {
 
 abstract final class RolePermissionMatrix {
   static Set<Permission> permissionsFor(PlatformRole role) => switch (role) {
-        PlatformRole.superAdmin => Permission.values.toSet(),
-        PlatformRole.orgOwner => Permission.values.toSet()
-          ..remove(Permission.manageBilling),
-        PlatformRole.orgAdmin => {
-            Permission.readDevices,
-            Permission.writeDevices,
-            Permission.readTelemetry,
-            Permission.manageRules,
-            Permission.manageAlarms,
-            Permission.manageUsers,
-            Permission.manageIntegrations,
-            Permission.deployFirmware,
-            Permission.exportData,
-            Permission.viewAudit,
-            Permission.manageFleet,
-          },
-        PlatformRole.projectAdmin => {
-            Permission.readDevices,
-            Permission.writeDevices,
-            Permission.readTelemetry,
-            Permission.manageRules,
-            Permission.manageAlarms,
-            Permission.manageIntegrations,
-            Permission.deployFirmware,
-            Permission.exportData,
-            Permission.viewAudit,
-            Permission.manageFleet,
-          },
-        PlatformRole.projectEditor => {
-            Permission.readDevices,
-            Permission.writeDevices,
-            Permission.readTelemetry,
-            Permission.manageRules,
-            Permission.manageAlarms,
-            Permission.exportData,
-          },
-        PlatformRole.deviceOperator => {
-            Permission.readDevices,
-            Permission.writeDevices,
-            Permission.readTelemetry,
-          },
-        PlatformRole.projectViewer => {
-            Permission.readDevices,
-            Permission.readTelemetry,
-          },
-      };
+    PlatformRole.superAdmin => Permission.values.toSet(),
+    PlatformRole.orgOwner =>
+      Permission.values.toSet()..remove(Permission.manageBilling),
+    PlatformRole.orgAdmin => {
+      Permission.readDevices,
+      Permission.writeDevices,
+      Permission.readTelemetry,
+      Permission.manageRules,
+      Permission.manageAlarms,
+      Permission.manageUsers,
+      Permission.manageIntegrations,
+      Permission.deployFirmware,
+      Permission.exportData,
+      Permission.viewAudit,
+      Permission.manageFleet,
+    },
+    PlatformRole.projectAdmin => {
+      Permission.readDevices,
+      Permission.writeDevices,
+      Permission.readTelemetry,
+      Permission.manageRules,
+      Permission.manageAlarms,
+      Permission.manageIntegrations,
+      Permission.deployFirmware,
+      Permission.exportData,
+      Permission.viewAudit,
+      Permission.manageFleet,
+    },
+    PlatformRole.projectEditor => {
+      Permission.readDevices,
+      Permission.writeDevices,
+      Permission.readTelemetry,
+      Permission.manageRules,
+      Permission.manageAlarms,
+      Permission.exportData,
+    },
+    PlatformRole.deviceOperator => {
+      Permission.readDevices,
+      Permission.writeDevices,
+      Permission.readTelemetry,
+    },
+    PlatformRole.projectViewer => {
+      Permission.readDevices,
+      Permission.readTelemetry,
+    },
+  };
 
   static bool hasPermission(PlatformRole role, Permission permission) =>
       permissionsFor(role).contains(permission);

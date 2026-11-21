@@ -48,16 +48,20 @@ class FirmwareRepository {
     bool isStable = false,
   }) async {
     try {
-      final response = await _client.from('firmware_versions').insert({
-        'project_id': projectId,
-        'device_type': deviceType,
-        'version': version,
-        'description': description,
-        'file_url': fileUrl,
-        'file_hash': fileHash,
-        'file_size': fileSize,
-        'is_stable': isStable,
-      }).select().single();
+      final response = await _client
+          .from('firmware_versions')
+          .insert({
+            'project_id': projectId,
+            'device_type': deviceType,
+            'version': version,
+            'description': description,
+            'file_url': fileUrl,
+            'file_hash': fileHash,
+            'file_size': fileSize,
+            'is_stable': isStable,
+          })
+          .select()
+          .single();
       return Result.success(FirmwareVersion.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
@@ -118,12 +122,16 @@ class FirmwareRepository {
     String? deviceGroupId,
   }) async {
     try {
-      final response = await _client.from('ota_deployments').insert({
-        'firmware_version_id': firmwareVersionId,
-        'device_id': deviceId,
-        'device_group_id': deviceGroupId,
-        'status': 'pending',
-      }).select('*, firmware_versions(*)').single();
+      final response = await _client
+          .from('ota_deployments')
+          .insert({
+            'firmware_version_id': firmwareVersionId,
+            'device_id': deviceId,
+            'device_group_id': deviceGroupId,
+            'status': 'pending',
+          })
+          .select('*, firmware_versions(*)')
+          .single();
       return Result.success(OtaDeployment.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));

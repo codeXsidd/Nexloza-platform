@@ -45,16 +45,20 @@ class PushRepository {
     Map<String, dynamic>? data,
   }) async {
     try {
-      final response = await _client.from('push_notifications').insert({
-        'project_id': projectId,
-        'title': title,
-        'body': body,
-        'channel': channel.name,
-        'priority': priority.name,
-        'target_topic': targetTopic,
-        'data': data ?? {},
-        'sent_at': DateTime.now().toIso8601String(),
-      }).select().single();
+      final response = await _client
+          .from('push_notifications')
+          .insert({
+            'project_id': projectId,
+            'title': title,
+            'body': body,
+            'channel': channel.name,
+            'priority': priority.name,
+            'target_topic': targetTopic,
+            'data': data ?? {},
+            'sent_at': DateTime.now().toIso8601String(),
+          })
+          .select()
+          .single();
       return Result.success(PushNotification.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));

@@ -20,8 +20,21 @@ class UsageState {
     this.error,
   });
 
-  UsageState copyWith({UsageSummary? summary, List<UsageRecord>? history, bool? isLoading, UsageMetric? selectedMetric, UsagePeriod? selectedPeriod, String? error}) =>
-      UsageState(summary: summary ?? this.summary, history: history ?? this.history, isLoading: isLoading ?? this.isLoading, selectedMetric: selectedMetric ?? this.selectedMetric, selectedPeriod: selectedPeriod ?? this.selectedPeriod, error: error);
+  UsageState copyWith({
+    UsageSummary? summary,
+    List<UsageRecord>? history,
+    bool? isLoading,
+    UsageMetric? selectedMetric,
+    UsagePeriod? selectedPeriod,
+    String? error,
+  }) => UsageState(
+    summary: summary ?? this.summary,
+    history: history ?? this.history,
+    isLoading: isLoading ?? this.isLoading,
+    selectedMetric: selectedMetric ?? this.selectedMetric,
+    selectedPeriod: selectedPeriod ?? this.selectedPeriod,
+    error: error,
+  );
 }
 
 class UsageNotifier extends StateNotifier<UsageState> {
@@ -34,10 +47,17 @@ class UsageNotifier extends StateNotifier<UsageState> {
     state = state.copyWith(isLoading: true);
     final now = DateTime.now();
     final from = now.subtract(const Duration(days: 30));
-    final result = await _repo.getUsageSummary(organizationId: organizationId, period: state.selectedPeriod, from: from, to: now);
+    final result = await _repo.getUsageSummary(
+      organizationId: organizationId,
+      period: state.selectedPeriod,
+      from: from,
+      to: now,
+    );
     result.when(
-      success: (summary) => state = state.copyWith(summary: summary, isLoading: false),
-      failure: (f) => state = state.copyWith(isLoading: false, error: f.message),
+      success: (summary) =>
+          state = state.copyWith(summary: summary, isLoading: false),
+      failure: (f) =>
+          state = state.copyWith(isLoading: false, error: f.message),
     );
   }
 

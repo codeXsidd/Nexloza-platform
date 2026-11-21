@@ -48,8 +48,9 @@ class ApiGatewayRepository {
         query = query.lte('created_at', to.toIso8601String());
       }
 
-      final response =
-          await query.order('created_at', ascending: false).limit(limit);
+      final response = await query
+          .order('created_at', ascending: false)
+          .limit(limit);
       final logs = (response as List)
           .map((e) => ApiUsageLog.fromJson(e as Map<String, dynamic>))
           .toList();

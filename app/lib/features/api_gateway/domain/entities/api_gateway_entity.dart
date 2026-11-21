@@ -21,10 +21,10 @@ enum ApiEndpointStatus {
   disabled;
 
   String get displayName => switch (this) {
-        active => 'Active',
-        deprecated => 'Deprecated',
-        disabled => 'Disabled',
-      };
+    active => 'Active',
+    deprecated => 'Deprecated',
+    disabled => 'Disabled',
+  };
 
   static ApiEndpointStatus fromString(String value) {
     return ApiEndpointStatus.values.firstWhere(
@@ -64,7 +64,9 @@ class ApiEndpoint {
       method: ApiEndpointMethod.fromString(json['method'] as String),
       description: json['description'] as String?,
       version: json['version'] as String? ?? 'v1',
-      status: ApiEndpointStatus.fromString(json['status'] as String? ?? 'active'),
+      status: ApiEndpointStatus.fromString(
+        json['status'] as String? ?? 'active',
+      ),
       requiresAuth: json['requires_auth'] as bool? ?? true,
       rateLimit: json['rate_limit'] as int?,
       createdAt: DateTime.parse(json['created_at'] as String),
@@ -84,11 +86,11 @@ enum RateLimitTier {
   const RateLimitTier(this.requestsPerMinute, this.requestsPerDay);
 
   String get displayName => switch (this) {
-        free => 'Free',
-        basic => 'Basic',
-        pro => 'Pro',
-        unlimited => 'Unlimited',
-      };
+    free => 'Free',
+    basic => 'Basic',
+    pro => 'Pro',
+    unlimited => 'Unlimited',
+  };
 
   bool get isUnlimited => this == unlimited;
 }

@@ -49,40 +49,37 @@ class _ApiGatewayScreenState extends ConsumerState<ApiGatewayScreen> {
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.endpoints.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.api,
-                          size: 64, color: theme.colorScheme.outline),
-                      AppSpacing.verticalMd,
-                      Text('No API endpoints',
-                          style: theme.textTheme.titleMedium),
-                      AppSpacing.verticalSm,
-                      Text(
-                        'API endpoints will appear here once configured',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                )
-              : Column(
-                  children: [
-                    _RateLimitCard(),
-                    Expanded(
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(AppSpacing.sm),
-                        itemCount: state.endpoints.length,
-                        itemBuilder: (context, index) {
-                          return _EndpointTile(
-                              endpoint: state.endpoints[index]);
-                        },
-                      ),
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.api, size: 64, color: theme.colorScheme.outline),
+                  AppSpacing.verticalMd,
+                  Text('No API endpoints', style: theme.textTheme.titleMedium),
+                  AppSpacing.verticalSm,
+                  Text(
+                    'API endpoints will appear here once configured',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            )
+          : Column(
+              children: [
+                _RateLimitCard(),
+                Expanded(
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    itemCount: state.endpoints.length,
+                    itemBuilder: (context, index) {
+                      return _EndpointTile(endpoint: state.endpoints[index]);
+                    },
+                  ),
                 ),
+              ],
+            ),
     );
   }
 }
@@ -93,15 +90,18 @@ class _RateLimitCard extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
-          AppSpacing.sm, AppSpacing.sm, AppSpacing.sm, 0),
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        0,
+      ),
       child: Card(
         color: theme.colorScheme.primaryContainer,
         child: Padding(
           padding: AppSpacing.cardPadding,
           child: Row(
             children: [
-              Icon(Icons.speed,
-                  color: theme.colorScheme.onPrimaryContainer),
+              Icon(Icons.speed, color: theme.colorScheme.onPrimaryContainer),
               AppSpacing.horizontalMd,
               Expanded(
                 child: Column(
@@ -116,8 +116,9 @@ class _RateLimitCard extends StatelessWidget {
                     Text(
                       'Requests are throttled per API key tier',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onPrimaryContainer
-                            .withAlpha(180),
+                        color: theme.colorScheme.onPrimaryContainer.withAlpha(
+                          180,
+                        ),
                       ),
                     ),
                   ],
@@ -212,8 +213,7 @@ class _EndpointTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
               decoration: BoxDecoration(
                 color: statusColor.withAlpha(25),
                 borderRadius: BorderRadius.circular(8),
@@ -225,8 +225,11 @@ class _EndpointTile extends StatelessWidget {
             ),
             if (endpoint.requiresAuth) ...[
               const SizedBox(width: 4),
-              Icon(Icons.lock_outline,
-                  size: 14, color: theme.colorScheme.outline),
+              Icon(
+                Icons.lock_outline,
+                size: 14,
+                color: theme.colorScheme.outline,
+              ),
             ],
           ],
         ),

@@ -1,31 +1,41 @@
 enum ProvisioningStatus {
-  pending, approved, provisioned, rejected, revoked;
+  pending,
+  approved,
+  provisioned,
+  rejected,
+  revoked;
 
   String get displayName => switch (this) {
-        pending => 'Pending',
-        approved => 'Approved',
-        provisioned => 'Provisioned',
-        rejected => 'Rejected',
-        revoked => 'Revoked',
-      };
+    pending => 'Pending',
+    approved => 'Approved',
+    provisioned => 'Provisioned',
+    rejected => 'Rejected',
+    revoked => 'Revoked',
+  };
 
-  static ProvisioningStatus fromString(String value) =>
-      ProvisioningStatus.values.firstWhere((s) => s.name == value, orElse: () => pending);
+  static ProvisioningStatus fromString(String value) => ProvisioningStatus
+      .values
+      .firstWhere((s) => s.name == value, orElse: () => pending);
 }
 
 enum ProvisioningMethod {
-  manual, qrCode, certificate, token, bulkImport;
+  manual,
+  qrCode,
+  certificate,
+  token,
+  bulkImport;
 
   String get displayName => switch (this) {
-        manual => 'Manual',
-        qrCode => 'QR Code',
-        certificate => 'Certificate',
-        token => 'Token',
-        bulkImport => 'Bulk Import',
-      };
+    manual => 'Manual',
+    qrCode => 'QR Code',
+    certificate => 'Certificate',
+    token => 'Token',
+    bulkImport => 'Bulk Import',
+  };
 
-  static ProvisioningMethod fromString(String value) =>
-      ProvisioningMethod.values.firstWhere((m) => m.name == value, orElse: () => manual);
+  static ProvisioningMethod fromString(String value) => ProvisioningMethod
+      .values
+      .firstWhere((m) => m.name == value, orElse: () => manual);
 }
 
 class ProvisioningRequest {
@@ -53,16 +63,23 @@ class ProvisioningRequest {
     this.approvedBy,
   });
 
-  factory ProvisioningRequest.fromJson(Map<String, dynamic> json) => ProvisioningRequest(
+  factory ProvisioningRequest.fromJson(Map<String, dynamic> json) =>
+      ProvisioningRequest(
         id: json['id'] as String,
         projectId: json['project_id'] as String,
         deviceName: json['device_name'] as String,
         deviceType: json['device_type'] as String,
-        method: ProvisioningMethod.fromString(json['method'] as String? ?? 'manual'),
-        status: ProvisioningStatus.fromString(json['status'] as String? ?? 'pending'),
+        method: ProvisioningMethod.fromString(
+          json['method'] as String? ?? 'manual',
+        ),
+        status: ProvisioningStatus.fromString(
+          json['status'] as String? ?? 'pending',
+        ),
         metadata: json['metadata'] as Map<String, dynamic>? ?? {},
         createdAt: DateTime.parse(json['created_at'] as String),
-        approvedAt: json['approved_at'] != null ? DateTime.parse(json['approved_at'] as String) : null,
+        approvedAt: json['approved_at'] != null
+            ? DateTime.parse(json['approved_at'] as String)
+            : null,
         approvedBy: json['approved_by'] as String?,
       );
 }
@@ -86,12 +103,14 @@ class ProvisioningTemplate {
     required this.createdAt,
   });
 
-  factory ProvisioningTemplate.fromJson(Map<String, dynamic> json) => ProvisioningTemplate(
+  factory ProvisioningTemplate.fromJson(Map<String, dynamic> json) =>
+      ProvisioningTemplate(
         id: json['id'] as String,
         projectId: json['project_id'] as String,
         name: json['name'] as String,
         deviceType: json['device_type'] as String,
-        defaultMetadata: json['default_metadata'] as Map<String, dynamic>? ?? {},
+        defaultMetadata:
+            json['default_metadata'] as Map<String, dynamic>? ?? {},
         autoApprove: json['auto_approve'] as bool? ?? false,
         createdAt: DateTime.parse(json['created_at'] as String),
       );

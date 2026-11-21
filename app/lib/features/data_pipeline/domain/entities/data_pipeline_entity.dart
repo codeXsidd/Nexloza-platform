@@ -8,14 +8,14 @@ enum PipelineStageType {
   webhook;
 
   String get displayName => switch (this) {
-        ingest => 'Ingest',
-        transform => 'Transform',
-        filter => 'Filter',
-        enrich => 'Enrich',
-        route => 'Route',
-        store => 'Store',
-        webhook => 'Webhook',
-      };
+    ingest => 'Ingest',
+    transform => 'Transform',
+    filter => 'Filter',
+    enrich => 'Enrich',
+    route => 'Route',
+    store => 'Store',
+    webhook => 'Webhook',
+  };
 
   static PipelineStageType fromString(String value) {
     return PipelineStageType.values.firstWhere(
@@ -32,11 +32,11 @@ enum PipelineStatus {
   draft;
 
   String get displayName => switch (this) {
-        active => 'Active',
-        paused => 'Paused',
-        error => 'Error',
-        draft => 'Draft',
-      };
+    active => 'Active',
+    paused => 'Paused',
+    error => 'Error',
+    draft => 'Draft',
+  };
 
   bool get isRunning => this == active;
 
@@ -73,11 +73,11 @@ class PipelineStage {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'type': type.name,
-        'config': config,
-        'position': position,
-      };
+    'id': id,
+    'type': type.name,
+    'config': config,
+    'position': position,
+  };
 }
 
 class DataPipeline {
@@ -118,11 +118,11 @@ class DataPipeline {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'project_id': projectId,
-        'name': name,
-        'description': description,
-        'stages': stages.map((s) => s.toJson()).toList(),
-        'status': status.name,
-      };
+    'id': id,
+    'project_id': projectId,
+    'name': name,
+    'description': description,
+    'stages': stages.map((s) => s.toJson()).toList(),
+    'status': status.name,
+  };
 }

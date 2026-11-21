@@ -30,10 +30,9 @@ class UsageRepository {
       final records = (response as List)
           .map((e) => UsageRecord.fromJson(e as Map<String, dynamic>))
           .toList();
-      return Result.success(UsageSummary(
-        organizationId: organizationId,
-        records: records,
-      ));
+      return Result.success(
+        UsageSummary(organizationId: organizationId, records: records),
+      );
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
     } catch (e) {

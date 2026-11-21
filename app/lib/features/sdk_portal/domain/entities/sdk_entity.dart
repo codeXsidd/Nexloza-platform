@@ -26,59 +26,66 @@ enum SdkLanguage {
   }
 
   String get installCommand => switch (this) {
-        dart => 'dart pub add nexloza_sdk',
-        python => 'pip install nexloza-sdk',
-        javascript || typescript => 'npm install nexloza-sdk',
-        go => 'go get github.com/nexloza/sdk-go',
-        rust => 'cargo add nexloza-sdk',
-        csharp => 'dotnet add package NexLoza.Sdk',
-        java => 'implementation "com.nexloza:sdk:1.0.0"',
-      };
+    dart => 'dart pub add nexloza_sdk',
+    python => 'pip install nexloza-sdk',
+    javascript || typescript => 'npm install nexloza-sdk',
+    go => 'go get github.com/nexloza/sdk-go',
+    rust => 'cargo add nexloza-sdk',
+    csharp => 'dotnet add package NexLoza.Sdk',
+    java => 'implementation "com.nexloza:sdk:1.0.0"',
+  };
 
   String get quickStartSnippet => switch (this) {
-        dart => '''
+    dart =>
+      '''
 import 'package:nexloza_sdk/nexloza_sdk.dart';
 
 final client = NexLozaClient(apiKey: 'YOUR_KEY');
 final devices = await client.devices.list();
 print('Found \${devices.length} devices');''',
-        python => '''
+    python =>
+      '''
 from nexloza import NexLozaClient
 
 client = NexLozaClient(api_key="YOUR_KEY")
 devices = client.devices.list()
 print(f"Found {len(devices)} devices")''',
-        javascript || typescript => '''
+    javascript || typescript =>
+      '''
 import { NexLozaClient } from 'nexloza-sdk';
 
 const client = new NexLozaClient({ apiKey: 'YOUR_KEY' });
 const devices = await client.devices.list();
 console.log(`Found \${devices.length} devices`);''',
-        go => '''
+    go =>
+      '''
 import "github.com/nexloza/sdk-go"
 
 client := nexloza.NewClient("YOUR_KEY")
 devices, _ := client.Devices.List()
 fmt.Printf("Found %d devices\\n", len(devices))''',
-        rust => '''
+    rust =>
+      '''
 use nexloza_sdk::NexLozaClient;
 
 let client = NexLozaClient::new("YOUR_KEY");
 let devices = client.devices().list().await?;
 println!("Found {} devices", devices.len());''',
-        csharp => '''
+    csharp =>
+      '''
 using NexLoza.Sdk;
 
 var client = new NexLozaClient("YOUR_KEY");
 var devices = await client.Devices.ListAsync();
 Console.WriteLine(\$"Found {devices.Count} devices");''',
-        java => '''
+    java =>
+      '''
 import com.nexloza.sdk.NexLozaClient;
 
 var client = new NexLozaClient("YOUR_KEY");
 var devices = client.devices().list();
 System.out.printf("Found %d devices%n", devices.size());''',
-      };
+  };
 }
 
 class SdkExample {

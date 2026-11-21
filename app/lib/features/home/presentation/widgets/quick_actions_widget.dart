@@ -75,8 +75,10 @@ class QuickActionsWidget extends StatelessWidget {
                 _ActionChip(
                   icon: Icons.devices_other,
                   label: 'Fleet',
-                  onTap: () => context.pushNamed(RouteNames.fleetDashboard,
-                      pathParameters: {'projectId': ''}),
+                  onTap: () => context.pushNamed(
+                    RouteNames.fleetDashboard,
+                    pathParameters: {'projectId': ''},
+                  ),
                 ),
                 _ActionChip(
                   icon: Icons.mic,
@@ -91,8 +93,10 @@ class QuickActionsWidget extends StatelessWidget {
                 _ActionChip(
                   icon: Icons.history,
                   label: 'Audit Log',
-                  onTap: () => context.pushNamed(RouteNames.auditLogs,
-                      pathParameters: {'projectId': ''}),
+                  onTap: () => context.pushNamed(
+                    RouteNames.auditLogs,
+                    pathParameters: {'projectId': ''},
+                  ),
                 ),
                 _ActionChip(
                   icon: Icons.api,

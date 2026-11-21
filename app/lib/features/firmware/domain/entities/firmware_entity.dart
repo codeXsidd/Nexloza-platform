@@ -7,29 +7,29 @@ enum OtaStatus {
   rolledBack;
 
   String get displayName => switch (this) {
-        pending => 'Pending',
-        downloading => 'Downloading',
-        installing => 'Installing',
-        completed => 'Completed',
-        failed => 'Failed',
-        rolledBack => 'Rolled Back',
-      };
+    pending => 'Pending',
+    downloading => 'Downloading',
+    installing => 'Installing',
+    completed => 'Completed',
+    failed => 'Failed',
+    rolledBack => 'Rolled Back',
+  };
 
-  bool get isTerminal => this == completed || this == failed || this == rolledBack;
+  bool get isTerminal =>
+      this == completed || this == failed || this == rolledBack;
 
   static OtaStatus fromString(String value) {
     final v = value.replaceAll('_', '');
     return OtaStatus.values.firstWhere(
-      (s) => s.name.toLowerCase() == v.toLowerCase() ||
+      (s) =>
+          s.name.toLowerCase() == v.toLowerCase() ||
           s.name == value ||
           _snakeMap[value] == s,
       orElse: () => OtaStatus.pending,
     );
   }
 
-  static const _snakeMap = {
-    'rolled_back': OtaStatus.rolledBack,
-  };
+  static const _snakeMap = {'rolled_back': OtaStatus.rolledBack};
 }
 
 class FirmwareVersion {
@@ -75,7 +75,9 @@ class FirmwareVersion {
   String get fileSizeDisplay {
     if (fileSize == null) return '--';
     if (fileSize! < 1024) return '$fileSize B';
-    if (fileSize! < 1024 * 1024) return '${(fileSize! / 1024).toStringAsFixed(1)} KB';
+    if (fileSize! < 1024 * 1024) {
+      return '${(fileSize! / 1024).toStringAsFixed(1)} KB';
+    }
     return '${(fileSize! / (1024 * 1024)).toStringAsFixed(1)} MB';
   }
 }
@@ -121,8 +123,7 @@ class OtaDeployment {
           : null,
       errorMessage: json['error_message'] as String?,
       createdAt: DateTime.parse(json['created_at'] as String),
-      firmwareVersion:
-          fwJson != null ? FirmwareVersion.fromJson(fwJson) : null,
+      firmwareVersion: fwJson != null ? FirmwareVersion.fromJson(fwJson) : null,
     );
   }
 

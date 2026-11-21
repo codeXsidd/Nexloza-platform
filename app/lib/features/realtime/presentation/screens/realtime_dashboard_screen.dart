@@ -23,9 +23,9 @@ class _RealtimeDashboardScreenState
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(realtimeProvider.notifier).loadDevicesForProject(
-            widget.projectId,
-          );
+      ref
+          .read(realtimeProvider.notifier)
+          .loadDevicesForProject(widget.projectId);
     });
   }
 
@@ -47,50 +47,53 @@ class _RealtimeDashboardScreenState
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.widgets.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.sensors_off,
-                          size: 64, color: theme.colorScheme.outline),
-                      AppSpacing.verticalMd,
-                      Text(
-                        'No sensors discovered',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      AppSpacing.verticalSm,
-                      Text(
-                        'Add devices with sensors to see live data',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.sensors_off,
+                    size: 64,
+                    color: theme.colorScheme.outline,
                   ),
-                )
-              : RefreshIndicator(
-                  onRefresh: () => ref
-                      .read(realtimeProvider.notifier)
-                      .loadDevicesForProject(widget.projectId),
-                  child: GridView.builder(
-                    padding: const EdgeInsets.all(AppSpacing.sm),
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: columns,
-                      mainAxisSpacing: AppSpacing.sm,
-                      crossAxisSpacing: AppSpacing.sm,
-                      childAspectRatio: 1.1,
+                  AppSpacing.verticalMd,
+                  Text(
+                    'No sensors discovered',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
                     ),
-                    itemCount: state.widgets.length,
-                    itemBuilder: (context, index) {
-                      final config = state.widgets[index];
-                      final key = '${config.deviceId}:${config.sensorKey}';
-                      final value = state.values[key];
-                      return _LiveSensorCard(config: config, value: value);
-                    },
                   ),
+                  AppSpacing.verticalSm,
+                  Text(
+                    'Add devices with sensors to see live data',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : RefreshIndicator(
+              onRefresh: () => ref
+                  .read(realtimeProvider.notifier)
+                  .loadDevicesForProject(widget.projectId),
+              child: GridView.builder(
+                padding: const EdgeInsets.all(AppSpacing.sm),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: AppSpacing.sm,
+                  crossAxisSpacing: AppSpacing.sm,
+                  childAspectRatio: 1.1,
                 ),
+                itemCount: state.widgets.length,
+                itemBuilder: (context, index) {
+                  final config = state.widgets[index];
+                  final key = '${config.deviceId}:${config.sensorKey}';
+                  final value = state.values[key];
+                  return _LiveSensorCard(config: config, value: value);
+                },
+              ),
+            ),
     );
   }
 }
@@ -128,8 +131,9 @@ class _LiveSensorCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final numVal = value?.numericValue;
-    final displayVal =
-        numVal != null ? numVal.toStringAsFixed(1) : (value?.value?.toString() ?? '--');
+    final displayVal = numVal != null
+        ? numVal.toStringAsFixed(1)
+        : (value?.value?.toString() ?? '--');
     final hasData = value != null;
 
     return Card(
@@ -249,7 +253,8 @@ class _SparklinePainter extends CustomPainter {
     final path = Path();
     for (var i = 0; i < values.length; i++) {
       final x = i / (values.length - 1) * size.width;
-      final y = size.height - ((values[i] - min) / effectiveRange * size.height);
+      final y =
+          size.height - ((values[i] - min) / effectiveRange * size.height);
       if (i == 0) {
         path.moveTo(x, y);
       } else {
@@ -276,5 +281,7 @@ class _SparklinePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SparklinePainter old) =>
       values.length != old.values.length ||
-      (values.isNotEmpty && old.values.isNotEmpty && values.last != old.values.last);
+      (values.isNotEmpty &&
+          old.values.isNotEmpty &&
+          values.last != old.values.last);
 }

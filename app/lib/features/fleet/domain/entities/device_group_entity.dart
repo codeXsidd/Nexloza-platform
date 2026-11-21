@@ -27,10 +27,13 @@ class DeviceGroup {
 
   factory DeviceGroup.fromJson(Map<String, dynamic> json) {
     final members = json['device_group_members'] as List?;
-    final devices = members
+    final devices =
+        members
             ?.map((m) {
               final d = m['devices'];
-              return d != null ? Device.fromJson(d as Map<String, dynamic>) : null;
+              return d != null
+                  ? Device.fromJson(d as Map<String, dynamic>)
+                  : null;
             })
             .whereType<Device>()
             .toList() ??
@@ -50,11 +53,11 @@ class DeviceGroup {
   }
 
   Map<String, dynamic> toJson() => {
-        'project_id': projectId,
-        'name': name,
-        'description': description,
-        'metadata': metadata,
-      };
+    'project_id': projectId,
+    'name': name,
+    'description': description,
+    'metadata': metadata,
+  };
 
   int get onlineCount => devices.where((d) => d.isOnline).length;
   int get offlineCount => devices.where((d) => !d.isOnline).length;
@@ -123,15 +126,15 @@ class DeviceLocation {
   }
 
   Map<String, dynamic> toJson() => {
-        'device_id': deviceId,
-        'device_name': deviceName,
-        'latitude': latitude,
-        'longitude': longitude,
-        if (altitude != null) 'altitude': altitude,
-        if (accuracy != null) 'accuracy': accuracy,
-        'is_online': isOnline,
-        if (lastUpdated != null) 'last_updated': lastUpdated!.toIso8601String(),
-      };
+    'device_id': deviceId,
+    'device_name': deviceName,
+    'latitude': latitude,
+    'longitude': longitude,
+    if (altitude != null) 'altitude': altitude,
+    if (accuracy != null) 'accuracy': accuracy,
+    'is_online': isOnline,
+    if (lastUpdated != null) 'last_updated': lastUpdated!.toIso8601String(),
+  };
 }
 
 class GeofenceZone {
@@ -172,19 +175,20 @@ class GeofenceZone {
   }
 
   Map<String, dynamic> toJson() => {
-        'project_id': projectId,
-        'name': name,
-        'center_latitude': centerLatitude,
-        'center_longitude': centerLongitude,
-        'radius_meters': radiusMeters,
-        'is_active': isActive,
-      };
+    'project_id': projectId,
+    'name': name,
+    'center_latitude': centerLatitude,
+    'center_longitude': centerLongitude,
+    'radius_meters': radiusMeters,
+    'is_active': isActive,
+  };
 
   bool containsPoint(double lat, double lng) {
     const earthRadius = 6371000.0;
     final dLat = _toRadians(lat - centerLatitude);
     final dLng = _toRadians(lng - centerLongitude);
-    final a = math.sin(dLat / 2) * math.sin(dLat / 2) +
+    final a =
+        math.sin(dLat / 2) * math.sin(dLat / 2) +
         math.cos(_toRadians(centerLatitude)) *
             math.cos(_toRadians(lat)) *
             math.sin(dLng / 2) *
@@ -202,10 +206,10 @@ enum FleetHealthStatus {
   critical;
 
   String get displayName => switch (this) {
-        healthy => 'Healthy',
-        degraded => 'Degraded',
-        critical => 'Critical',
-      };
+    healthy => 'Healthy',
+    degraded => 'Degraded',
+    critical => 'Critical',
+  };
 }
 
 class FleetHealthSummary {
@@ -232,10 +236,7 @@ class FleetHealthSummary {
   double get uptimePercent =>
       totalDevices == 0 ? 0 : (onlineDevices / totalDevices) * 100;
 
-  factory FleetHealthSummary.fromDevices(
-    List<Device> devices,
-    int groupCount,
-  ) {
+  factory FleetHealthSummary.fromDevices(List<Device> devices, int groupCount) {
     final online = devices.where((d) => d.isOnline).length;
     final offline = devices.length - online;
     final byType = <String, int>{};
@@ -254,8 +255,8 @@ class FleetHealthSummary {
     final status = percent >= 90
         ? FleetHealthStatus.healthy
         : percent >= 50
-            ? FleetHealthStatus.degraded
-            : FleetHealthStatus.critical;
+        ? FleetHealthStatus.degraded
+        : FleetHealthStatus.critical;
 
     return FleetHealthSummary(
       totalDevices: devices.length,

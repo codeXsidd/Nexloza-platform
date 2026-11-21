@@ -43,8 +43,9 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   title: 'Active Sessions',
                   trailing: state.sessions.length > 1
                       ? TextButton(
-                          onPressed: () =>
-                              ref.read(securityProvider.notifier).revokeAllOther(),
+                          onPressed: () => ref
+                              .read(securityProvider.notifier)
+                              .revokeAllOther(),
                           child: const Text('Revoke All Others'),
                         )
                       : null,
@@ -107,9 +108,11 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(success
-                        ? 'Request submitted'
-                        : 'Failed to submit request'),
+                    content: Text(
+                      success
+                          ? 'Request submitted'
+                          : 'Failed to submit request',
+                    ),
                   ),
                 );
               }
@@ -133,8 +136,8 @@ class _SecurityScoreCard extends StatelessWidget {
     final color = score.score >= 75
         ? AppColors.success
         : score.score >= 50
-            ? AppColors.warning
-            : AppColors.error;
+        ? AppColors.warning
+        : AppColors.error;
 
     return Card(
       child: Padding(
@@ -168,8 +171,7 @@ class _SecurityScoreCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Security Score',
-                      style: theme.textTheme.titleMedium),
+                  Text('Security Score', style: theme.textTheme.titleMedium),
                   Text(
                     '${score.score}/100 — ${_recommendation(score)}',
                     style: theme.textTheme.bodySmall?.copyWith(
@@ -291,7 +293,9 @@ class _SessionTile extends StatelessWidget {
       return Icons.phone_iphone;
     }
     if (device.contains('Windows')) return Icons.desktop_windows;
-    if (device.contains('Mac') || device.contains('macOS')) return Icons.laptop_mac;
+    if (device.contains('Mac') || device.contains('macOS')) {
+      return Icons.laptop_mac;
+    }
     if (device.contains('Linux')) return Icons.computer;
     return Icons.devices;
   }
@@ -323,9 +327,7 @@ class _GdprActionTile extends StatelessWidget {
         ),
         title: Text(
           action.displayName,
-          style: isDestructive
-              ? TextStyle(color: AppColors.error)
-              : null,
+          style: isDestructive ? TextStyle(color: AppColors.error) : null,
         ),
         subtitle: Text(action.description),
         trailing: const Icon(Icons.chevron_right),
@@ -335,11 +337,11 @@ class _GdprActionTile extends StatelessWidget {
   }
 
   IconData _iconFor(GdprAction a) => switch (a) {
-        GdprAction.export => Icons.download,
-        GdprAction.delete => Icons.delete_forever,
-        GdprAction.anonymize => Icons.person_off,
-        GdprAction.consent => Icons.policy,
-      };
+    GdprAction.export => Icons.download,
+    GdprAction.delete => Icons.delete_forever,
+    GdprAction.anonymize => Icons.person_off,
+    GdprAction.consent => Icons.policy,
+  };
 }
 
 class _GdprRequestTile extends StatelessWidget {

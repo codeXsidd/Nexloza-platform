@@ -16,13 +16,17 @@ class OfflineCacheState {
     this.isInitialized = false,
   });
 
-  OfflineCacheState copyWith({bool? isOnline, Map<String, int>? stats, Map<String, DateTime>? syncTimes, bool? isInitialized}) =>
-      OfflineCacheState(
-        isOnline: isOnline ?? this.isOnline,
-        stats: stats ?? this.stats,
-        syncTimes: syncTimes ?? this.syncTimes,
-        isInitialized: isInitialized ?? this.isInitialized,
-      );
+  OfflineCacheState copyWith({
+    bool? isOnline,
+    Map<String, int>? stats,
+    Map<String, DateTime>? syncTimes,
+    bool? isInitialized,
+  }) => OfflineCacheState(
+    isOnline: isOnline ?? this.isOnline,
+    stats: stats ?? this.stats,
+    syncTimes: syncTimes ?? this.syncTimes,
+    isInitialized: isInitialized ?? this.isInitialized,
+  );
 
   int get totalCached => stats.values.fold(0, (a, b) => a + b);
   int get pendingCommands => stats['pending_commands'] ?? 0;
@@ -45,7 +49,11 @@ class OfflineCacheNotifier extends StateNotifier<OfflineCacheState> {
   Future<void> initialize() async {
     final stats = await _db.cacheStats();
     final syncTimes = await _db.allSyncTimes();
-    state = state.copyWith(stats: stats, syncTimes: syncTimes, isInitialized: true);
+    state = state.copyWith(
+      stats: stats,
+      syncTimes: syncTimes,
+      isInitialized: true,
+    );
   }
 
   void setOnline(bool online) {
@@ -64,12 +72,13 @@ class OfflineCacheNotifier extends StateNotifier<OfflineCacheState> {
   }
 }
 
-final offlineCacheProvider = StateNotifierProvider<OfflineCacheNotifier, OfflineCacheState>((ref) {
-  final db = ref.watch(localDatabaseProvider);
-  final notifier = OfflineCacheNotifier(db);
+final offlineCacheProvider =
+    StateNotifierProvider<OfflineCacheNotifier, OfflineCacheState>((ref) {
+      final db = ref.watch(localDatabaseProvider);
+      final notifier = OfflineCacheNotifier(db);
 
-  final isOnline = ref.watch(isOnlineProvider);
-  notifier.setOnline(isOnline);
+      final isOnline = ref.watch(isOnlineProvider);
+      notifier.setOnline(isOnline);
 
-  return notifier;
-});
+      return notifier;
+    });

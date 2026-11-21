@@ -8,20 +8,20 @@ enum PushChannel {
   sms;
 
   String get displayName => switch (this) {
-        fcm => 'Firebase Cloud Messaging',
-        apns => 'Apple Push Notification',
-        webPush => 'Web Push',
-        email => 'Email',
-        sms => 'SMS',
-      };
+    fcm => 'Firebase Cloud Messaging',
+    apns => 'Apple Push Notification',
+    webPush => 'Web Push',
+    email => 'Email',
+    sms => 'SMS',
+  };
 
   IconData get icon => switch (this) {
-        fcm => Icons.android,
-        apns => Icons.apple,
-        webPush => Icons.web,
-        email => Icons.email,
-        sms => Icons.sms,
-      };
+    fcm => Icons.android,
+    apns => Icons.apple,
+    webPush => Icons.web,
+    email => Icons.email,
+    sms => Icons.sms,
+  };
 
   static PushChannel fromString(String value) {
     return PushChannel.values.firstWhere(
@@ -38,11 +38,11 @@ enum PushPriority {
   critical;
 
   String get displayName => switch (this) {
-        low => 'Low',
-        normal => 'Normal',
-        high => 'High',
-        critical => 'Critical',
-      };
+    low => 'Low',
+    normal => 'Normal',
+    high => 'High',
+    critical => 'Critical',
+  };
 
   static PushPriority fromString(String value) {
     return PushPriority.values.firstWhere(
@@ -90,9 +90,11 @@ class PushNotification {
       title: json['title'] as String,
       body: json['body'] as String?,
       channel: PushChannel.fromString(json['channel'] as String? ?? 'fcm'),
-      priority:
-          PushPriority.fromString(json['priority'] as String? ?? 'normal'),
-      targetDeviceTokens: (json['target_device_tokens'] as List?)
+      priority: PushPriority.fromString(
+        json['priority'] as String? ?? 'normal',
+      ),
+      targetDeviceTokens:
+          (json['target_device_tokens'] as List?)
               ?.map((e) => e as String)
               .toList() ??
           [],

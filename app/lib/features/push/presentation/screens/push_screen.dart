@@ -39,33 +39,38 @@ class _PushScreenState extends ConsumerState<PushScreen> {
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.notifications.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.notifications_off,
-                          size: 64, color: theme.colorScheme.outline),
-                      AppSpacing.verticalMd,
-                      Text('No notifications sent',
-                          style: theme.textTheme.titleMedium),
-                      AppSpacing.verticalSm,
-                      Text(
-                        'Send push notifications to devices and users',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.notifications_off,
+                    size: 64,
+                    color: theme.colorScheme.outline,
                   ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  itemCount: state.notifications.length,
-                  itemBuilder: (context, index) {
-                    final n = state.notifications[index];
-                    return _NotificationTile(notification: n);
-                  },
-                ),
+                  AppSpacing.verticalMd,
+                  Text(
+                    'No notifications sent',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  AppSpacing.verticalSm,
+                  Text(
+                    'Send push notifications to devices and users',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              itemCount: state.notifications.length,
+              itemBuilder: (context, index) {
+                final n = state.notifications[index];
+                return _NotificationTile(notification: n);
+              },
+            ),
     );
   }
 
@@ -99,8 +104,12 @@ class _PushScreenState extends ConsumerState<PushScreen> {
                   initialValue: channel,
                   decoration: const InputDecoration(labelText: 'Channel'),
                   items: PushChannel.values
-                      .map((c) => DropdownMenuItem(
-                          value: c, child: Text(c.displayName)))
+                      .map(
+                        (c) => DropdownMenuItem(
+                          value: c,
+                          child: Text(c.displayName),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) setDialogState(() => channel = v);
@@ -111,8 +120,12 @@ class _PushScreenState extends ConsumerState<PushScreen> {
                   initialValue: priority,
                   decoration: const InputDecoration(labelText: 'Priority'),
                   items: PushPriority.values
-                      .map((p) => DropdownMenuItem(
-                          value: p, child: Text(p.displayName)))
+                      .map(
+                        (p) => DropdownMenuItem(
+                          value: p,
+                          child: Text(p.displayName),
+                        ),
+                      )
                       .toList(),
                   onChanged: (v) {
                     if (v != null) setDialogState(() => priority = v);
@@ -130,7 +143,9 @@ class _PushScreenState extends ConsumerState<PushScreen> {
               onPressed: () async {
                 if (titleCtl.text.trim().isEmpty) return;
                 Navigator.pop(ctx);
-                final success = await ref.read(pushProvider.notifier).send(
+                final success = await ref
+                    .read(pushProvider.notifier)
+                    .send(
                       title: titleCtl.text.trim(),
                       body: bodyCtl.text.trim().isEmpty
                           ? null
@@ -141,8 +156,9 @@ class _PushScreenState extends ConsumerState<PushScreen> {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content:
-                          Text(success ? 'Notification sent' : 'Send failed'),
+                      content: Text(
+                        success ? 'Notification sent' : 'Send failed',
+                      ),
                     ),
                   );
                 }
@@ -176,13 +192,17 @@ class _NotificationTile extends StatelessWidget {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: priorityColor.withAlpha(25),
-          child: Icon(notification.channel.icon,
-              color: priorityColor, size: 20),
+          child: Icon(
+            notification.channel.icon,
+            color: priorityColor,
+            size: 20,
+          ),
         ),
         title: Text(
           notification.title,
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(fontWeight: FontWeight.w500),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w500,
+          ),
         ),
         subtitle: Text(
           '${notification.channel.displayName} · '

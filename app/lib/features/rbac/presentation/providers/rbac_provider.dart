@@ -18,12 +18,11 @@ class RbacState {
     List<RoleAssignment>? assignments,
     bool? isLoading,
     String? error,
-  }) =>
-      RbacState(
-        assignments: assignments ?? this.assignments,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => RbacState(
+    assignments: assignments ?? this.assignments,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 class RbacNotifier extends StateNotifier<RbacState> {
@@ -67,9 +66,7 @@ class RbacNotifier extends StateNotifier<RbacState> {
     );
     return result.when(
       success: (assignment) {
-        state = state.copyWith(
-          assignments: [assignment, ...state.assignments],
-        );
+        state = state.copyWith(assignments: [assignment, ...state.assignments]);
         return true;
       },
       failure: (_) => false,
@@ -81,8 +78,9 @@ class RbacNotifier extends StateNotifier<RbacState> {
     result.when(
       success: (_) {
         state = state.copyWith(
-          assignments:
-              state.assignments.where((a) => a.id != assignmentId).toList(),
+          assignments: state.assignments
+              .where((a) => a.id != assignmentId)
+              .toList(),
         );
       },
       failure: (_) {},
@@ -102,7 +100,6 @@ class RbacNotifier extends StateNotifier<RbacState> {
   }
 }
 
-final rbacProvider =
-    StateNotifierProvider<RbacNotifier, RbacState>((ref) {
+final rbacProvider = StateNotifierProvider<RbacNotifier, RbacState>((ref) {
   return RbacNotifier(ref.watch(rbacRepositoryProvider));
 });

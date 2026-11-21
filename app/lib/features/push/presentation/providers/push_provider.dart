@@ -18,12 +18,11 @@ class PushState {
     List<PushNotification>? notifications,
     bool? isLoading,
     String? error,
-  }) =>
-      PushState(
-        notifications: notifications ?? this.notifications,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => PushState(
+    notifications: notifications ?? this.notifications,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 class PushNotifier extends StateNotifier<PushState> {
@@ -38,8 +37,10 @@ class PushNotifier extends StateNotifier<PushState> {
 
     final result = await _repo.getNotifications(projectId: projectId);
     result.when(
-      success: (notifications) =>
-          state = state.copyWith(notifications: notifications, isLoading: false),
+      success: (notifications) => state = state.copyWith(
+        notifications: notifications,
+        isLoading: false,
+      ),
       failure: (f) =>
           state = state.copyWith(isLoading: false, error: f.message),
     );
@@ -88,7 +89,6 @@ class PushNotifier extends StateNotifier<PushState> {
   }
 }
 
-final pushProvider =
-    StateNotifierProvider<PushNotifier, PushState>((ref) {
+final pushProvider = StateNotifierProvider<PushNotifier, PushState>((ref) {
   return PushNotifier(ref.watch(pushRepositoryProvider));
 });

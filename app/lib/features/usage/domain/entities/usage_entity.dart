@@ -8,24 +8,24 @@ enum UsageMetric {
   aiQueries;
 
   String get displayName => switch (this) {
-        apiCalls => 'API Calls',
-        mqttMessages => 'MQTT Messages',
-        storageBytes => 'Storage',
-        telemetryPoints => 'Telemetry Points',
-        deviceCount => 'Devices',
-        automationRuns => 'Automation Runs',
-        aiQueries => 'AI Queries',
-      };
+    apiCalls => 'API Calls',
+    mqttMessages => 'MQTT Messages',
+    storageBytes => 'Storage',
+    telemetryPoints => 'Telemetry Points',
+    deviceCount => 'Devices',
+    automationRuns => 'Automation Runs',
+    aiQueries => 'AI Queries',
+  };
 
   String get unit => switch (this) {
-        apiCalls => 'calls',
-        mqttMessages => 'msgs',
-        storageBytes => 'bytes',
-        telemetryPoints => 'points',
-        deviceCount => 'devices',
-        automationRuns => 'runs',
-        aiQueries => 'queries',
-      };
+    apiCalls => 'calls',
+    mqttMessages => 'msgs',
+    storageBytes => 'bytes',
+    telemetryPoints => 'points',
+    deviceCount => 'devices',
+    automationRuns => 'runs',
+    aiQueries => 'queries',
+  };
 
   static UsageMetric fromString(String value) {
     return UsageMetric.values.firstWhere(
@@ -41,10 +41,10 @@ enum UsagePeriod {
   monthly;
 
   String get displayName => switch (this) {
-        daily => 'Daily',
-        weekly => 'Weekly',
-        monthly => 'Monthly',
-      };
+    daily => 'Daily',
+    weekly => 'Weekly',
+    monthly => 'Monthly',
+  };
 }
 
 class UsageRecord {
@@ -102,10 +102,7 @@ class UsageSummary {
   final String organizationId;
   final List<UsageRecord> records;
 
-  const UsageSummary({
-    required this.organizationId,
-    this.records = const [],
-  });
+  const UsageSummary({required this.organizationId, this.records = const []});
 
   double _sumFor(UsageMetric metric) =>
       records.where((r) => r.metric == metric).fold(0.0, (s, r) => s + r.value);

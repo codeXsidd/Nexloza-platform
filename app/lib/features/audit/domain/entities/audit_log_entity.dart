@@ -11,17 +11,17 @@ enum AuditAction {
   configChange;
 
   String get displayName => switch (this) {
-        create => 'Created',
-        update => 'Updated',
-        delete => 'Deleted',
-        login => 'Logged In',
-        logout => 'Logged Out',
-        invite => 'Invited',
-        deploy => 'Deployed',
-        command => 'Sent Command',
-        export => 'Exported',
-        configChange => 'Config Changed',
-      };
+    create => 'Created',
+    update => 'Updated',
+    delete => 'Deleted',
+    login => 'Logged In',
+    logout => 'Logged Out',
+    invite => 'Invited',
+    deploy => 'Deployed',
+    command => 'Sent Command',
+    export => 'Exported',
+    configChange => 'Config Changed',
+  };
 
   static AuditAction fromString(String value) {
     return AuditAction.values.firstWhere(
@@ -46,19 +46,19 @@ enum AuditResourceType {
   geofence;
 
   String get displayName => switch (this) {
-        device => 'Device',
-        project => 'Project',
-        automation => 'Automation',
-        rule => 'Rule',
-        alarm => 'Alarm',
-        user => 'User',
-        firmware => 'Firmware',
-        scene => 'Scene',
-        dashboard => 'Dashboard',
-        integration => 'Integration',
-        group => 'Device Group',
-        geofence => 'Geofence',
-      };
+    device => 'Device',
+    project => 'Project',
+    automation => 'Automation',
+    rule => 'Rule',
+    alarm => 'Alarm',
+    user => 'User',
+    firmware => 'Firmware',
+    scene => 'Scene',
+    dashboard => 'Dashboard',
+    integration => 'Integration',
+    group => 'Device Group',
+    geofence => 'Geofence',
+  };
 
   static AuditResourceType fromString(String value) {
     return AuditResourceType.values.firstWhere(
@@ -100,8 +100,9 @@ class AuditLogEntry {
       userId: json['user_id'] as String?,
       projectId: json['project_id'] as String?,
       action: AuditAction.fromString(json['action'] as String),
-      resourceType:
-          AuditResourceType.fromString(json['resource_type'] as String),
+      resourceType: AuditResourceType.fromString(
+        json['resource_type'] as String,
+      ),
       resourceId: json['resource_id'] as String?,
       details: json['details'] as Map<String, dynamic>? ?? {},
       ipAddress: json['ip_address'] as String?,
@@ -111,7 +112,8 @@ class AuditLogEntry {
   }
 
   String get summary {
-    final resource = details['name'] as String? ??
+    final resource =
+        details['name'] as String? ??
         details['resource_name'] as String? ??
         resourceId ??
         '';

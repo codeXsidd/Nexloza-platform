@@ -87,10 +87,12 @@ class _RbacScreenState extends ConsumerState<RbacScreen>
                 initialValue: selectedRole,
                 decoration: const InputDecoration(labelText: 'Role'),
                 items: PlatformRole.values
-                    .map((r) => DropdownMenuItem(
-                          value: r,
-                          child: Text(r.displayName),
-                        ))
+                    .map(
+                      (r) => DropdownMenuItem(
+                        value: r,
+                        child: Text(r.displayName),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) {
                   if (v != null) {
@@ -109,7 +111,9 @@ class _RbacScreenState extends ConsumerState<RbacScreen>
               onPressed: () async {
                 if (userIdCtl.text.trim().isEmpty) return;
                 Navigator.pop(ctx);
-                await ref.read(rbacProvider.notifier).assignRole(
+                await ref
+                    .read(rbacProvider.notifier)
+                    .assignRole(
                       userId: userIdCtl.text.trim(),
                       role: selectedRole,
                     );
@@ -137,11 +141,13 @@ class _AssignmentsTab extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.group_outlined,
-                size: 64, color: theme.colorScheme.outline),
+            Icon(
+              Icons.group_outlined,
+              size: 64,
+              color: theme.colorScheme.outline,
+            ),
             AppSpacing.verticalMd,
-            Text('No role assignments',
-                style: theme.textTheme.titleMedium),
+            Text('No role assignments', style: theme.textTheme.titleMedium),
             AppSpacing.verticalSm,
             Text(
               'Assign roles to team members to control access',
@@ -176,8 +182,7 @@ class _AssignmentsTab extends ConsumerWidget {
             title: Text(a.userName ?? a.userId),
             subtitle: Text(a.email ?? '${a.resourceType}: ${a.resourceId}'),
             trailing: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
               decoration: BoxDecoration(
                 color: roleColor.withAlpha(25),
                 borderRadius: BorderRadius.circular(12),

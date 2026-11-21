@@ -32,19 +32,19 @@ class AuditState {
     String? error,
     bool clearActionFilter = false,
     bool clearResourceFilter = false,
-  }) =>
-      AuditState(
-        logs: logs ?? this.logs,
-        isLoading: isLoading ?? this.isLoading,
-        hasMore: hasMore ?? this.hasMore,
-        page: page ?? this.page,
-        filterAction:
-            clearActionFilter ? null : (filterAction ?? this.filterAction),
-        filterResourceType: clearResourceFilter
-            ? null
-            : (filterResourceType ?? this.filterResourceType),
-        error: error,
-      );
+  }) => AuditState(
+    logs: logs ?? this.logs,
+    isLoading: isLoading ?? this.isLoading,
+    hasMore: hasMore ?? this.hasMore,
+    page: page ?? this.page,
+    filterAction: clearActionFilter
+        ? null
+        : (filterAction ?? this.filterAction),
+    filterResourceType: clearResourceFilter
+        ? null
+        : (filterResourceType ?? this.filterResourceType),
+    error: error,
+  );
 }
 
 class AuditNotifier extends StateNotifier<AuditState> {
@@ -69,10 +69,8 @@ class AuditNotifier extends StateNotifier<AuditState> {
         isLoading: false,
         hasMore: logs.length >= 50,
       ),
-      failure: (f) => state = state.copyWith(
-        isLoading: false,
-        error: f.message,
-      ),
+      failure: (f) =>
+          state = state.copyWith(isLoading: false, error: f.message),
     );
   }
 
@@ -117,15 +115,11 @@ class AuditNotifier extends StateNotifier<AuditState> {
   }
 
   void clearFilters() {
-    state = state.copyWith(
-      clearActionFilter: true,
-      clearResourceFilter: true,
-    );
+    state = state.copyWith(clearActionFilter: true, clearResourceFilter: true);
     if (_projectId != null) loadLogs(_projectId!);
   }
 }
 
-final auditProvider =
-    StateNotifierProvider<AuditNotifier, AuditState>((ref) {
+final auditProvider = StateNotifierProvider<AuditNotifier, AuditState>((ref) {
   return AuditNotifier(ref.watch(auditRepositoryProvider));
 });

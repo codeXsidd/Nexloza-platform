@@ -235,17 +235,19 @@ class _FleetDashboardScreenState extends ConsumerState<FleetDashboardScreen> {
             ),
           )
         else
-          ...fleet.groups.map((group) => _GroupCard(
-                group: group,
-                onTap: () => context.pushNamed(
-                  RouteNames.fleetGroupDetail,
-                  pathParameters: {
-                    'projectId': widget.projectId,
-                    'groupId': group.id,
-                  },
-                ),
-                onDelete: () => _confirmDeleteGroup(group),
-              )),
+          ...fleet.groups.map(
+            (group) => _GroupCard(
+              group: group,
+              onTap: () => context.pushNamed(
+                RouteNames.fleetGroupDetail,
+                pathParameters: {
+                  'projectId': widget.projectId,
+                  'groupId': group.id,
+                },
+              ),
+              onDelete: () => _confirmDeleteGroup(group),
+            ),
+          ),
       ],
     );
   }
@@ -278,7 +280,9 @@ class _FleetDashboardScreenState extends ConsumerState<FleetDashboardScreen> {
           ),
         ),
         AppSpacing.verticalSm,
-        ...fleet.deviceLocations.take(5).map(
+        ...fleet.deviceLocations
+            .take(5)
+            .map(
               (loc) => ListTile(
                 leading: Icon(
                   Icons.location_on,
@@ -301,9 +305,7 @@ class _FleetDashboardScreenState extends ConsumerState<FleetDashboardScreen> {
                 RouteNames.fleetMap,
                 pathParameters: {'projectId': widget.projectId},
               ),
-              child: Text(
-                'View all ${fleet.deviceLocations.length} locations',
-              ),
+              child: Text('View all ${fleet.deviceLocations.length} locations'),
             ),
           ),
       ],
@@ -353,7 +355,9 @@ class _FleetDashboardScreenState extends ConsumerState<FleetDashboardScreen> {
     );
 
     if (result == true && nameController.text.trim().isNotEmpty) {
-      await ref.read(fleetProvider.notifier).createGroup(
+      await ref
+          .read(fleetProvider.notifier)
+          .createGroup(
             name: nameController.text.trim(),
             description: descController.text.trim().isNotEmpty
                 ? descController.text.trim()
@@ -413,8 +417,8 @@ class _GroupCard extends StatelessWidget {
     final healthColor = group.healthPercent >= 90
         ? AppColors.success
         : group.healthPercent >= 50
-            ? AppColors.warning
-            : AppColors.error;
+        ? AppColors.warning
+        : AppColors.error;
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -442,10 +446,7 @@ class _GroupCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      group.name,
-                      style: theme.textTheme.titleSmall,
-                    ),
+                    Text(group.name, style: theme.textTheme.titleSmall),
                     if (group.description != null)
                       Text(
                         group.description!,
@@ -488,10 +489,7 @@ class _GroupCard extends StatelessWidget {
                   if (value == 'delete') onDelete();
                 },
                 itemBuilder: (_) => [
-                  const PopupMenuItem(
-                    value: 'delete',
-                    child: Text('Delete'),
-                  ),
+                  const PopupMenuItem(value: 'delete', child: Text('Delete')),
                 ],
               ),
             ],

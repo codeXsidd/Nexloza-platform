@@ -40,7 +40,10 @@ class _SdkPortalScreenState extends State<SdkPortalScreen> {
                     ),
                   ),
                   AppSpacing.verticalSm,
-                  _StepRow(number: 1, text: 'Install the SDK for your language'),
+                  _StepRow(
+                    number: 1,
+                    text: 'Install the SDK for your language',
+                  ),
                   _StepRow(number: 2, text: 'Configure with your API key'),
                   _StepRow(number: 3, text: 'Connect and start building'),
                 ],
@@ -84,7 +87,8 @@ class _SdkPortalScreenState extends State<SdkPortalScreen> {
                 tooltip: 'Copy install command',
                 onPressed: () {
                   Clipboard.setData(
-                      ClipboardData(text: _selected.installCommand));
+                    ClipboardData(text: _selected.installCommand),
+                  );
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Copied to clipboard')),
                   );
@@ -137,7 +141,8 @@ class _SdkPortalScreenState extends State<SdkPortalScreen> {
                     tooltip: 'Copy snippet',
                     onPressed: () {
                       Clipboard.setData(
-                          ClipboardData(text: _selected.quickStartSnippet));
+                        ClipboardData(text: _selected.quickStartSnippet),
+                      );
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(content: Text('Copied to clipboard')),
                       );
@@ -168,8 +173,7 @@ class _StepRow extends StatelessWidget {
         children: [
           CircleAvatar(
             radius: 12,
-            backgroundColor:
-                theme.colorScheme.onPrimaryContainer.withAlpha(40),
+            backgroundColor: theme.colorScheme.onPrimaryContainer.withAlpha(40),
             child: Text(
               '$number',
               style: TextStyle(
@@ -235,8 +239,7 @@ class _LanguageCard extends StatelessWidget {
                   color: isSelected
                       ? AppColors.primary
                       : theme.colorScheme.onSurface,
-                  fontWeight:
-                      isSelected ? FontWeight.bold : FontWeight.normal,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
               Text(

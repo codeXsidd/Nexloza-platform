@@ -25,15 +25,15 @@ class ApiGatewayState {
     String? selectedVersion,
     String? error,
     bool clearVersion = false,
-  }) =>
-      ApiGatewayState(
-        endpoints: endpoints ?? this.endpoints,
-        usageLogs: usageLogs ?? this.usageLogs,
-        isLoading: isLoading ?? this.isLoading,
-        selectedVersion:
-            clearVersion ? null : (selectedVersion ?? this.selectedVersion),
-        error: error,
-      );
+  }) => ApiGatewayState(
+    endpoints: endpoints ?? this.endpoints,
+    usageLogs: usageLogs ?? this.usageLogs,
+    isLoading: isLoading ?? this.isLoading,
+    selectedVersion: clearVersion
+        ? null
+        : (selectedVersion ?? this.selectedVersion),
+    error: error,
+  );
 }
 
 class ApiGatewayNotifier extends StateNotifier<ApiGatewayState> {
@@ -44,8 +44,7 @@ class ApiGatewayNotifier extends StateNotifier<ApiGatewayState> {
   Future<void> load() async {
     state = state.copyWith(isLoading: true, error: null);
 
-    final result =
-        await _repo.getEndpoints(version: state.selectedVersion);
+    final result = await _repo.getEndpoints(version: state.selectedVersion);
 
     result.when(
       success: (endpoints) =>
@@ -74,5 +73,5 @@ class ApiGatewayNotifier extends StateNotifier<ApiGatewayState> {
 
 final apiGatewayProvider =
     StateNotifierProvider<ApiGatewayNotifier, ApiGatewayState>((ref) {
-  return ApiGatewayNotifier(ref.watch(apiGatewayRepositoryProvider));
-});
+      return ApiGatewayNotifier(ref.watch(apiGatewayRepositoryProvider));
+    });

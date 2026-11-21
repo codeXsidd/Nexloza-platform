@@ -27,15 +27,14 @@ class SecurityState {
     TwoFactorConfig? twoFactor,
     bool? isLoading,
     String? error,
-  }) =>
-      SecurityState(
-        sessions: sessions ?? this.sessions,
-        gdprRequests: gdprRequests ?? this.gdprRequests,
-        securityScore: securityScore ?? this.securityScore,
-        twoFactor: twoFactor ?? this.twoFactor,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => SecurityState(
+    sessions: sessions ?? this.sessions,
+    gdprRequests: gdprRequests ?? this.gdprRequests,
+    securityScore: securityScore ?? this.securityScore,
+    twoFactor: twoFactor ?? this.twoFactor,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 class SecurityNotifier extends StateNotifier<SecurityState> {
@@ -68,7 +67,9 @@ class SecurityNotifier extends StateNotifier<SecurityState> {
     );
 
     final score = SecurityScore(
-      activeSessions: sessions.where((s) => s.status == SessionStatus.active).length,
+      activeSessions: sessions
+          .where((s) => s.status == SessionStatus.active)
+          .length,
     );
 
     state = state.copyWith(
@@ -123,7 +124,8 @@ class SecurityNotifier extends StateNotifier<SecurityState> {
   }
 }
 
-final securityProvider =
-    StateNotifierProvider<SecurityNotifier, SecurityState>((ref) {
-  return SecurityNotifier(ref.watch(securityRepositoryProvider));
-});
+final securityProvider = StateNotifierProvider<SecurityNotifier, SecurityState>(
+  (ref) {
+    return SecurityNotifier(ref.watch(securityRepositoryProvider));
+  },
+);

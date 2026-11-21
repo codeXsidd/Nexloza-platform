@@ -14,7 +14,9 @@ class SecurityRepository {
   Future<Result<List<UserSession>>> getSessions() async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) return Result.failure(const AuthFailure('Not authenticated'));
+      if (userId == null) {
+        return Result.failure(const AuthFailure('Not authenticated'));
+      }
 
       final response = await _client
           .from('user_sessions')
@@ -50,7 +52,9 @@ class SecurityRepository {
   Future<Result<void>> revokeAllOtherSessions() async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) return Result.failure(const AuthFailure('Not authenticated'));
+      if (userId == null) {
+        return Result.failure(const AuthFailure('Not authenticated'));
+      }
 
       await _client
           .from('user_sessions')
@@ -68,7 +72,9 @@ class SecurityRepository {
   Future<Result<List<GdprRequest>>> getGdprRequests() async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) return Result.failure(const AuthFailure('Not authenticated'));
+      if (userId == null) {
+        return Result.failure(const AuthFailure('Not authenticated'));
+      }
 
       final response = await _client
           .from('gdpr_requests')
@@ -90,13 +96,19 @@ class SecurityRepository {
   Future<Result<GdprRequest>> submitGdprRequest(GdprAction action) async {
     try {
       final userId = _client.auth.currentUser?.id;
-      if (userId == null) return Result.failure(const AuthFailure('Not authenticated'));
+      if (userId == null) {
+        return Result.failure(const AuthFailure('Not authenticated'));
+      }
 
-      final response = await _client.from('gdpr_requests').insert({
-        'user_id': userId,
-        'action': action.name,
-        'status': 'pending',
-      }).select().single();
+      final response = await _client
+          .from('gdpr_requests')
+          .insert({
+            'user_id': userId,
+            'action': action.name,
+            'status': 'pending',
+          })
+          .select()
+          .single();
       return Result.success(GdprRequest.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));

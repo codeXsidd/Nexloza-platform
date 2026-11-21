@@ -53,8 +53,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             IconButton(
               icon: const Icon(Icons.filter_alt_off),
               tooltip: 'Clear filters',
-              onPressed: () =>
-                  ref.read(auditProvider.notifier).clearFilters(),
+              onPressed: () => ref.read(auditProvider.notifier).clearFilters(),
             ),
           PopupMenuButton<AuditResourceType?>(
             icon: const Icon(Icons.filter_list),
@@ -64,10 +63,7 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
             itemBuilder: (_) => [
               const PopupMenuItem(value: null, child: Text('All Types')),
               ...AuditResourceType.values.map(
-                (t) => PopupMenuItem(
-                  value: t,
-                  child: Text(t.displayName),
-                ),
+                (t) => PopupMenuItem(value: t, child: Text(t.displayName)),
               ),
             ],
           ),
@@ -76,36 +72,39 @@ class _AuditLogScreenState extends ConsumerState<AuditLogScreen> {
       body: audit.isLoading && audit.logs.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : audit.logs.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.history,
-                          size: 64, color: theme.colorScheme.outline),
-                      AppSpacing.verticalMd,
-                      Text(
-                        'No audit logs found',
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.history,
+                    size: 64,
+                    color: theme.colorScheme.outline,
                   ),
-                )
-              : ListView.builder(
-                  controller: _scrollController,
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  itemCount: audit.logs.length + (audit.hasMore ? 1 : 0),
-                  itemBuilder: (context, index) {
-                    if (index == audit.logs.length) {
-                      return const Padding(
-                        padding: EdgeInsets.all(AppSpacing.md),
-                        child: Center(child: CircularProgressIndicator()),
-                      );
-                    }
-                    return _AuditLogTile(entry: audit.logs[index]);
-                  },
-                ),
+                  AppSpacing.verticalMd,
+                  Text(
+                    'No audit logs found',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : ListView.builder(
+              controller: _scrollController,
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              itemCount: audit.logs.length + (audit.hasMore ? 1 : 0),
+              itemBuilder: (context, index) {
+                if (index == audit.logs.length) {
+                  return const Padding(
+                    padding: EdgeInsets.all(AppSpacing.md),
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                }
+                return _AuditLogTile(entry: audit.logs[index]);
+              },
+            ),
     );
   }
 }
@@ -184,26 +183,24 @@ class _AuditLogTile extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(entry.summary,
-                style: Theme.of(ctx).textTheme.titleMedium),
+            Text(entry.summary, style: Theme.of(ctx).textTheme.titleMedium),
             AppSpacing.verticalSm,
-            if (entry.userName != null)
-              Text('User: ${entry.userName}'),
+            if (entry.userName != null) Text('User: ${entry.userName}'),
             if (entry.resourceId != null)
               Text('Resource ID: ${entry.resourceId}'),
-            if (entry.ipAddress != null)
-              Text('IP: ${entry.ipAddress}'),
+            if (entry.ipAddress != null) Text('IP: ${entry.ipAddress}'),
             Text('Time: ${entry.createdAt.toLocal()}'),
             if (entry.details.isNotEmpty) ...[
               AppSpacing.verticalMd,
-              Text('Details',
-                  style: Theme.of(ctx).textTheme.titleSmall),
+              Text('Details', style: Theme.of(ctx).textTheme.titleSmall),
               AppSpacing.verticalXs,
               ...entry.details.entries.map(
                 (e) => Padding(
                   padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Text('${e.key}: ${e.value}',
-                      style: Theme.of(ctx).textTheme.bodySmall),
+                  child: Text(
+                    '${e.key}: ${e.value}',
+                    style: Theme.of(ctx).textTheme.bodySmall,
+                  ),
                 ),
               ),
             ],

@@ -5,11 +5,11 @@ enum HealthCheckStatus {
   unknown;
 
   String get displayName => switch (this) {
-        healthy => 'Healthy',
-        degraded => 'Degraded',
-        down => 'Down',
-        unknown => 'Unknown',
-      };
+    healthy => 'Healthy',
+    degraded => 'Degraded',
+    down => 'Down',
+    unknown => 'Unknown',
+  };
 
   bool get isOk => this == healthy;
 
@@ -39,7 +39,9 @@ class ServiceHealth {
   factory ServiceHealth.fromJson(Map<String, dynamic> json) {
     return ServiceHealth(
       name: json['name'] as String,
-      status: HealthCheckStatus.fromString(json['status'] as String? ?? 'unknown'),
+      status: HealthCheckStatus.fromString(
+        json['status'] as String? ?? 'unknown',
+      ),
       latencyMs: json['latency_ms'] as int?,
       message: json['message'] as String?,
       checkedAt: json['checked_at'] != null
@@ -66,18 +68,44 @@ class AppHealthReport {
 
   int get healthyCount => services.where((s) => s.status.isOk).length;
   int get totalCount => services.length;
-  double get healthPercent => totalCount > 0 ? healthyCount / totalCount * 100 : 0;
+  double get healthPercent =>
+      totalCount > 0 ? healthyCount / totalCount * 100 : 0;
 
   static AppHealthReport defaultReport() {
     final now = DateTime.now();
     return AppHealthReport(
       overall: HealthCheckStatus.healthy,
       services: [
-        ServiceHealth(name: 'Supabase', status: HealthCheckStatus.healthy, latencyMs: 45, checkedAt: now),
-        ServiceHealth(name: 'MQTT Broker', status: HealthCheckStatus.healthy, latencyMs: 12, checkedAt: now),
-        ServiceHealth(name: 'Edge Functions', status: HealthCheckStatus.healthy, latencyMs: 120, checkedAt: now),
-        ServiceHealth(name: 'Storage', status: HealthCheckStatus.healthy, latencyMs: 60, checkedAt: now),
-        ServiceHealth(name: 'Auth', status: HealthCheckStatus.healthy, latencyMs: 30, checkedAt: now),
+        ServiceHealth(
+          name: 'Supabase',
+          status: HealthCheckStatus.healthy,
+          latencyMs: 45,
+          checkedAt: now,
+        ),
+        ServiceHealth(
+          name: 'MQTT Broker',
+          status: HealthCheckStatus.healthy,
+          latencyMs: 12,
+          checkedAt: now,
+        ),
+        ServiceHealth(
+          name: 'Edge Functions',
+          status: HealthCheckStatus.healthy,
+          latencyMs: 120,
+          checkedAt: now,
+        ),
+        ServiceHealth(
+          name: 'Storage',
+          status: HealthCheckStatus.healthy,
+          latencyMs: 60,
+          checkedAt: now,
+        ),
+        ServiceHealth(
+          name: 'Auth',
+          status: HealthCheckStatus.healthy,
+          latencyMs: 30,
+          checkedAt: now,
+        ),
       ],
       generatedAt: now,
     );
@@ -91,11 +119,11 @@ enum CacheStrategy {
   hybrid;
 
   String get displayName => switch (this) {
-        none => 'No Cache',
-        memory => 'Memory Only',
-        disk => 'Disk Only',
-        hybrid => 'Memory + Disk',
-      };
+    none => 'No Cache',
+    memory => 'Memory Only',
+    disk => 'Disk Only',
+    hybrid => 'Memory + Disk',
+  };
 }
 
 class PerformanceMetric {
@@ -111,8 +139,7 @@ class PerformanceMetric {
     this.threshold,
   });
 
-  bool get exceedsThreshold =>
-      threshold != null && value > threshold!;
+  bool get exceedsThreshold => threshold != null && value > threshold!;
 }
 
 class ErrorReport {

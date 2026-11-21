@@ -21,13 +21,12 @@ class FirmwareState {
     List<OtaDeployment>? deployments,
     bool? isLoading,
     String? error,
-  }) =>
-      FirmwareState(
-        versions: versions ?? this.versions,
-        deployments: deployments ?? this.deployments,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => FirmwareState(
+    versions: versions ?? this.versions,
+    deployments: deployments ?? this.deployments,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 class FirmwareNotifier extends StateNotifier<FirmwareState> {
@@ -64,10 +63,8 @@ class FirmwareNotifier extends StateNotifier<FirmwareState> {
           ),
         );
       },
-      failure: (f) => state = state.copyWith(
-        isLoading: false,
-        error: f.message,
-      ),
+      failure: (f) =>
+          state = state.copyWith(isLoading: false, error: f.message),
     );
   }
 
@@ -168,7 +165,8 @@ class FirmwareNotifier extends StateNotifier<FirmwareState> {
   }
 }
 
-final firmwareProvider =
-    StateNotifierProvider<FirmwareNotifier, FirmwareState>((ref) {
-  return FirmwareNotifier(ref.watch(firmwareRepositoryProvider));
-});
+final firmwareProvider = StateNotifierProvider<FirmwareNotifier, FirmwareState>(
+  (ref) {
+    return FirmwareNotifier(ref.watch(firmwareRepositoryProvider));
+  },
+);

@@ -19,8 +19,7 @@ class FleetDataExportScreen extends ConsumerStatefulWidget {
       _FleetDataExportScreenState();
 }
 
-class _FleetDataExportScreenState
-    extends ConsumerState<FleetDataExportScreen> {
+class _FleetDataExportScreenState extends ConsumerState<FleetDataExportScreen> {
   String? _selectedDeviceId;
   DateTimeRange? _dateRange;
   bool _isExporting = false;
@@ -42,8 +41,10 @@ class _FleetDataExportScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Export Telemetry Data',
-                      style: theme.textTheme.titleMedium),
+                  Text(
+                    'Export Telemetry Data',
+                    style: theme.textTheme.titleMedium,
+                  ),
                   AppSpacing.verticalMd,
                   devicesAsync.when(
                     loading: () => const LinearProgressIndicator(),
@@ -65,7 +66,8 @@ class _FleetDataExportScreenState
                             )
                           : const Icon(Icons.download),
                       label: Text(
-                          _isExporting ? 'Exporting...' : 'Export Data'),
+                        _isExporting ? 'Exporting...' : 'Export Data',
+                      ),
                     ),
                   ),
                 ],
@@ -89,10 +91,7 @@ class _FleetDataExportScreenState
         border: OutlineInputBorder(),
       ),
       items: [
-        const DropdownMenuItem(
-          value: null,
-          child: Text('All Devices'),
-        ),
+        const DropdownMenuItem(value: null, child: Text('All Devices')),
         ...devices.map(
           (d) => DropdownMenuItem(value: d.id, child: Text(d.name)),
         ),
@@ -144,8 +143,10 @@ class _FleetDataExportScreenState
                 Text('Export Result', style: theme.textTheme.titleMedium),
                 Row(
                   children: [
-                    Text('${data.length} rows',
-                        style: theme.textTheme.labelMedium),
+                    Text(
+                      '${data.length} rows',
+                      style: theme.textTheme.labelMedium,
+                    ),
                     AppSpacing.horizontalSm,
                     IconButton(
                       icon: const Icon(Icons.copy, size: 18),
@@ -153,9 +154,7 @@ class _FleetDataExportScreenState
                       onPressed: () {
                         Clipboard.setData(ClipboardData(text: jsonStr));
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                              content:
-                                  Text('Copied to clipboard')),
+                          const SnackBar(content: Text('Copied to clipboard')),
                         );
                       },
                     ),
@@ -193,7 +192,9 @@ class _FleetDataExportScreenState
   Future<void> _exportData() async {
     setState(() => _isExporting = true);
 
-    final data = await ref.read(fleetProvider.notifier).exportTelemetry(
+    final data = await ref
+        .read(fleetProvider.notifier)
+        .exportTelemetry(
           deviceId: _selectedDeviceId,
           from: _dateRange?.start,
           to: _dateRange?.end,
@@ -207,7 +208,9 @@ class _FleetDataExportScreenState
     if (data == null || data.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No data found for the selected filters')),
+          const SnackBar(
+            content: Text('No data found for the selected filters'),
+          ),
         );
       }
     }

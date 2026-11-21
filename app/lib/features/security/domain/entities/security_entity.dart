@@ -6,16 +6,16 @@ enum TwoFactorMethod {
   email;
 
   String get displayName => switch (this) {
-        totp => 'Authenticator App',
-        sms => 'SMS',
-        email => 'Email',
-      };
+    totp => 'Authenticator App',
+    sms => 'SMS',
+    email => 'Email',
+  };
 
   IconData get icon => switch (this) {
-        totp => Icons.security,
-        sms => Icons.sms,
-        email => Icons.email,
-      };
+    totp => Icons.security,
+    sms => Icons.sms,
+    email => Icons.email,
+  };
 
   static TwoFactorMethod fromString(String value) {
     return TwoFactorMethod.values.firstWhere(
@@ -31,10 +31,10 @@ enum SessionStatus {
   revoked;
 
   String get displayName => switch (this) {
-        active => 'Active',
-        expired => 'Expired',
-        revoked => 'Revoked',
-      };
+    active => 'Active',
+    expired => 'Expired',
+    revoked => 'Revoked',
+  };
 
   static SessionStatus fromString(String value) {
     return SessionStatus.values.firstWhere(
@@ -96,8 +96,10 @@ class UserSession {
     this.isCurrent = false,
   });
 
-  factory UserSession.fromJson(Map<String, dynamic> json,
-      {bool isCurrent = false}) {
+  factory UserSession.fromJson(
+    Map<String, dynamic> json, {
+    bool isCurrent = false,
+  }) {
     return UserSession(
       id: json['id'] as String,
       userId: json['user_id'] as String,
@@ -107,7 +109,8 @@ class UserSession {
       status: SessionStatus.fromString(json['status'] as String? ?? 'active'),
       createdAt: DateTime.parse(json['created_at'] as String),
       lastActiveAt: DateTime.parse(
-          json['last_active_at'] as String? ?? json['created_at'] as String),
+        json['last_active_at'] as String? ?? json['created_at'] as String,
+      ),
       expiresAt: json['expires_at'] != null
           ? DateTime.parse(json['expires_at'] as String)
           : null,
@@ -129,8 +132,7 @@ class UserSession {
     return 'Unknown Device';
   }
 
-  bool get isExpired =>
-      expiresAt != null && DateTime.now().isAfter(expiresAt!);
+  bool get isExpired => expiresAt != null && DateTime.now().isAfter(expiresAt!);
 }
 
 enum GdprAction {
@@ -140,20 +142,18 @@ enum GdprAction {
   consent;
 
   String get displayName => switch (this) {
-        export => 'Export My Data',
-        delete => 'Delete My Account',
-        anonymize => 'Anonymize Data',
-        consent => 'Manage Consent',
-      };
+    export => 'Export My Data',
+    delete => 'Delete My Account',
+    anonymize => 'Anonymize Data',
+    consent => 'Manage Consent',
+  };
 
   String get description => switch (this) {
-        export => 'Download all your personal data in JSON format',
-        delete =>
-            'Permanently delete your account and all associated data',
-        anonymize =>
-            'Replace personal identifiers with anonymous placeholders',
-        consent => 'Review and update your data processing consent',
-      };
+    export => 'Download all your personal data in JSON format',
+    delete => 'Permanently delete your account and all associated data',
+    anonymize => 'Replace personal identifiers with anonymous placeholders',
+    consent => 'Review and update your data processing consent',
+  };
 
   static GdprAction fromString(String value) {
     return GdprAction.values.firstWhere(

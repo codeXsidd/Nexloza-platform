@@ -59,8 +59,9 @@ class _FirmwareScreenState extends ConsumerState<FirmwareScreen>
                 _VersionsTab(
                   versions: state.versions,
                   onDeploy: _showDeployDialog,
-                  onToggleStable: (id, stable) =>
-                      ref.read(firmwareProvider.notifier).toggleStable(id, stable),
+                  onToggleStable: (id, stable) => ref
+                      .read(firmwareProvider.notifier)
+                      .toggleStable(id, stable),
                   onDelete: (id) =>
                       ref.read(firmwareProvider.notifier).deleteVersion(id),
                 ),
@@ -119,7 +120,9 @@ class _FirmwareScreenState extends ConsumerState<FirmwareScreen>
                 return;
               }
               Navigator.pop(ctx);
-              await ref.read(firmwareProvider.notifier).createVersion(
+              await ref
+                  .read(firmwareProvider.notifier)
+                  .createVersion(
                     deviceType: deviceTypeCtl.text.trim(),
                     version: versionCtl.text.trim(),
                     description: descriptionCtl.text.trim().isEmpty
@@ -174,9 +177,9 @@ class _FirmwareScreenState extends ConsumerState<FirmwareScreen>
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(success
-                        ? 'Deployment initiated'
-                        : 'Deployment failed'),
+                    content: Text(
+                      success ? 'Deployment initiated' : 'Deployment failed',
+                    ),
                   ),
                 );
               }
@@ -209,8 +212,11 @@ class _VersionsTab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.system_update_outlined,
-                size: 64, color: Theme.of(context).colorScheme.outline),
+            Icon(
+              Icons.system_update_outlined,
+              size: 64,
+              color: Theme.of(context).colorScheme.outline,
+            ),
             AppSpacing.verticalMd,
             Text(
               'No firmware versions',
@@ -220,8 +226,8 @@ class _VersionsTab extends StatelessWidget {
             Text(
               'Register a firmware version to start OTA deployments',
               style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -265,7 +271,9 @@ class _VersionsTab extends StatelessWidget {
               },
               itemBuilder: (_) => [
                 const PopupMenuItem(
-                    value: 'deploy', child: Text('Deploy to device')),
+                  value: 'deploy',
+                  child: Text('Deploy to device'),
+                ),
                 PopupMenuItem(
                   value: 'stable',
                   child: Text(v.isStable ? 'Unmark stable' : 'Mark stable'),
@@ -296,8 +304,11 @@ class _DeploymentsTab extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.rocket_launch_outlined,
-                size: 64, color: Theme.of(context).colorScheme.outline),
+            Icon(
+              Icons.rocket_launch_outlined,
+              size: 64,
+              color: Theme.of(context).colorScheme.outline,
+            ),
             AppSpacing.verticalMd,
             Text(
               'No deployments yet',
@@ -328,8 +339,8 @@ class _DeploymentsTab extends StatelessWidget {
               child: Icon(
                 d.status.isTerminal
                     ? (d.status == OtaStatus.completed
-                        ? Icons.check_circle
-                        : Icons.error)
+                          ? Icons.check_circle
+                          : Icons.error)
                     : Icons.downloading,
                 color: statusColor,
                 size: 20,

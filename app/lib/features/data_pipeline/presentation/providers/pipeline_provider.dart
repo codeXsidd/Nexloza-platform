@@ -18,12 +18,11 @@ class PipelineState {
     List<DataPipeline>? pipelines,
     bool? isLoading,
     String? error,
-  }) =>
-      PipelineState(
-        pipelines: pipelines ?? this.pipelines,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => PipelineState(
+    pipelines: pipelines ?? this.pipelines,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 class PipelineNotifier extends StateNotifier<PipelineState> {
@@ -62,8 +61,9 @@ class PipelineNotifier extends StateNotifier<PipelineState> {
 
   Future<void> toggleStatus(String id) async {
     final pipeline = state.pipelines.firstWhere((p) => p.id == id);
-    final newStatus =
-        pipeline.status.isRunning ? PipelineStatus.paused : PipelineStatus.active;
+    final newStatus = pipeline.status.isRunning
+        ? PipelineStatus.paused
+        : PipelineStatus.active;
     final result = await _repo.toggleStatus(id, newStatus);
     result.when(
       success: (_) {
@@ -86,7 +86,8 @@ class PipelineNotifier extends StateNotifier<PipelineState> {
   }
 }
 
-final pipelineProvider =
-    StateNotifierProvider<PipelineNotifier, PipelineState>((ref) {
-  return PipelineNotifier(ref.watch(pipelineRepositoryProvider));
-});
+final pipelineProvider = StateNotifierProvider<PipelineNotifier, PipelineState>(
+  (ref) {
+    return PipelineNotifier(ref.watch(pipelineRepositoryProvider));
+  },
+);

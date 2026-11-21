@@ -43,16 +43,20 @@ class ScheduleRepository {
     Map<String, dynamic>? taskConfig,
   }) async {
     try {
-      final response = await _client.from('scheduled_tasks').insert({
-        'project_id': projectId,
-        'name': name,
-        'description': description,
-        'frequency': frequency.name,
-        'cron_expression': cronExpression,
-        'next_run_at': nextRunAt?.toIso8601String(),
-        'task_type': taskType,
-        'task_config': taskConfig ?? {},
-      }).select().single();
+      final response = await _client
+          .from('scheduled_tasks')
+          .insert({
+            'project_id': projectId,
+            'name': name,
+            'description': description,
+            'frequency': frequency.name,
+            'cron_expression': cronExpression,
+            'next_run_at': nextRunAt?.toIso8601String(),
+            'task_type': taskType,
+            'task_config': taskConfig ?? {},
+          })
+          .select()
+          .single();
       return Result.success(ScheduledTask.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));
@@ -62,7 +66,9 @@ class ScheduleRepository {
   }
 
   Future<Result<void>> updateSchedule(
-      String id, Map<String, dynamic> updates) async {
+    String id,
+    Map<String, dynamic> updates,
+  ) async {
     try {
       await _client.from('scheduled_tasks').update(updates).eq('id', id);
       return Result.success(null);
@@ -88,7 +94,8 @@ class ScheduleRepository {
     try {
       await _client
           .from('scheduled_tasks')
-          .update({'status': status.name}).eq('id', id);
+          .update({'status': status.name})
+          .eq('id', id);
       return Result.success(null);
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));

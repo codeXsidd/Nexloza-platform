@@ -38,13 +38,17 @@ class PipelineRepository {
     String? description,
   }) async {
     try {
-      final response = await _client.from('data_pipelines').insert({
-        'project_id': projectId,
-        'name': name,
-        'description': description,
-        'status': 'draft',
-        'stages': [],
-      }).select().single();
+      final response = await _client
+          .from('data_pipelines')
+          .insert({
+            'project_id': projectId,
+            'name': name,
+            'description': description,
+            'status': 'draft',
+            'stages': [],
+          })
+          .select()
+          .single();
       return Result.success(DataPipeline.fromJson(response));
     } on PostgrestException catch (e) {
       return Result.failure(ServerFailure(e.message));

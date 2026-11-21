@@ -37,53 +37,70 @@ class _PipelineScreenState extends ConsumerState<PipelineScreen> {
       body: state.isLoading
           ? const Center(child: CircularProgressIndicator())
           : state.pipelines.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.account_tree_outlined, size: 64, color: theme.colorScheme.outline),
-                      AppSpacing.verticalMd,
-                      Text('No pipelines yet', style: theme.textTheme.titleMedium),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.account_tree_outlined,
+                    size: 64,
+                    color: theme.colorScheme.outline,
                   ),
-                )
-              : ListView.builder(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  itemCount: state.pipelines.length,
-                  itemBuilder: (context, index) {
-                    final p = state.pipelines[index];
-                    final statusColor = switch (p.status) {
-                      PipelineStatus.active => AppColors.success,
-                      PipelineStatus.paused => AppColors.warning,
-                      PipelineStatus.error => AppColors.error,
-                      PipelineStatus.draft => AppColors.offline,
-                    };
-                    return Card(
-                      margin: const EdgeInsets.only(bottom: AppSpacing.xs),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: statusColor.withAlpha(25),
-                          child: Icon(Icons.account_tree, color: statusColor, size: 20),
-                        ),
-                        title: Text(p.name),
-                        subtitle: Text('${p.stages.length} stages · ${p.status.displayName}'),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Switch(
-                              value: p.status.isRunning,
-                              onChanged: (_) => ref.read(pipelineProvider.notifier).toggleStatus(p.id),
-                            ),
-                            IconButton(
-                              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error, size: 20),
-                              onPressed: () => ref.read(pipelineProvider.notifier).delete(p.id),
-                            ),
-                          ],
-                        ),
+                  AppSpacing.verticalMd,
+                  Text('No pipelines yet', style: theme.textTheme.titleMedium),
+                ],
+              ),
+            )
+          : ListView.builder(
+              padding: const EdgeInsets.all(AppSpacing.sm),
+              itemCount: state.pipelines.length,
+              itemBuilder: (context, index) {
+                final p = state.pipelines[index];
+                final statusColor = switch (p.status) {
+                  PipelineStatus.active => AppColors.success,
+                  PipelineStatus.paused => AppColors.warning,
+                  PipelineStatus.error => AppColors.error,
+                  PipelineStatus.draft => AppColors.offline,
+                };
+                return Card(
+                  margin: const EdgeInsets.only(bottom: AppSpacing.xs),
+                  child: ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: statusColor.withAlpha(25),
+                      child: Icon(
+                        Icons.account_tree,
+                        color: statusColor,
+                        size: 20,
                       ),
-                    );
-                  },
-                ),
+                    ),
+                    title: Text(p.name),
+                    subtitle: Text(
+                      '${p.stages.length} stages · ${p.status.displayName}',
+                    ),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Switch(
+                          value: p.status.isRunning,
+                          onChanged: (_) => ref
+                              .read(pipelineProvider.notifier)
+                              .toggleStatus(p.id),
+                        ),
+                        IconButton(
+                          icon: Icon(
+                            Icons.delete_outline,
+                            color: theme.colorScheme.error,
+                            size: 20,
+                          ),
+                          onPressed: () =>
+                              ref.read(pipelineProvider.notifier).delete(p.id),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
     );
   }
 
@@ -97,18 +114,35 @@ class _PipelineScreenState extends ConsumerState<PipelineScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: nameCtl, decoration: const InputDecoration(labelText: 'Name')),
+            TextField(
+              controller: nameCtl,
+              decoration: const InputDecoration(labelText: 'Name'),
+            ),
             AppSpacing.verticalSm,
-            TextField(controller: descCtl, decoration: const InputDecoration(labelText: 'Description'), maxLines: 2),
+            TextField(
+              controller: descCtl,
+              decoration: const InputDecoration(labelText: 'Description'),
+              maxLines: 2,
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () {
               if (nameCtl.text.trim().isEmpty) return;
               Navigator.pop(ctx);
-              ref.read(pipelineProvider.notifier).create(name: nameCtl.text.trim(), description: descCtl.text.trim().isEmpty ? null : descCtl.text.trim());
+              ref
+                  .read(pipelineProvider.notifier)
+                  .create(
+                    name: nameCtl.text.trim(),
+                    description: descCtl.text.trim().isEmpty
+                        ? null
+                        : descCtl.text.trim(),
+                  );
             },
             child: const Text('Create'),
           ),

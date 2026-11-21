@@ -27,15 +27,14 @@ class FleetState {
     List<GeofenceZone>? geofenceZones,
     bool? isLoading,
     String? error,
-  }) =>
-      FleetState(
-        groups: groups ?? this.groups,
-        healthSummary: healthSummary ?? this.healthSummary,
-        deviceLocations: deviceLocations ?? this.deviceLocations,
-        geofenceZones: geofenceZones ?? this.geofenceZones,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => FleetState(
+    groups: groups ?? this.groups,
+    healthSummary: healthSummary ?? this.healthSummary,
+    deviceLocations: deviceLocations ?? this.deviceLocations,
+    geofenceZones: geofenceZones ?? this.geofenceZones,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 class FleetNotifier extends StateNotifier<FleetState> {
@@ -50,15 +49,18 @@ class FleetNotifier extends StateNotifier<FleetState> {
 
     final groupsResult = await _repo.getGroups(projectId: projectId);
     final healthResult = await _repo.getFleetHealth(projectId: projectId);
-    final locationsResult =
-        await _repo.getDeviceLocations(projectId: projectId);
+    final locationsResult = await _repo.getDeviceLocations(
+      projectId: projectId,
+    );
     final zonesResult = await _repo.getGeofenceZones(projectId: projectId);
 
     state = state.copyWith(
       groups: groupsResult.when(success: (g) => g, failure: (_) => []),
       healthSummary: healthResult.when(success: (h) => h, failure: (_) => null),
-      deviceLocations:
-          locationsResult.when(success: (l) => l, failure: (_) => []),
+      deviceLocations: locationsResult.when(
+        success: (l) => l,
+        failure: (_) => [],
+      ),
       geofenceZones: zonesResult.when(success: (z) => z, failure: (_) => []),
       isLoading: false,
     );
@@ -202,9 +204,7 @@ class FleetNotifier extends StateNotifier<FleetState> {
     );
     return result.when(
       success: (zone) {
-        state = state.copyWith(
-          geofenceZones: [...state.geofenceZones, zone],
-        );
+        state = state.copyWith(geofenceZones: [...state.geofenceZones, zone]);
         return zone;
       },
       failure: (f) {
@@ -219,8 +219,9 @@ class FleetNotifier extends StateNotifier<FleetState> {
     return result.when(
       success: (_) {
         state = state.copyWith(
-          geofenceZones:
-              state.geofenceZones.where((z) => z.id != zoneId).toList(),
+          geofenceZones: state.geofenceZones
+              .where((z) => z.id != zoneId)
+              .toList(),
         );
         return true;
       },
@@ -275,13 +276,14 @@ class FleetNotifier extends StateNotifier<FleetState> {
   }
 }
 
-final fleetProvider =
-    StateNotifierProvider<FleetNotifier, FleetState>((ref) {
+final fleetProvider = StateNotifierProvider<FleetNotifier, FleetState>((ref) {
   return FleetNotifier(ref.watch(fleetRepositoryProvider));
 });
 
-final fleetGroupDetailProvider =
-    FutureProvider.family<DeviceGroup?, String>((ref, groupId) async {
+final fleetGroupDetailProvider = FutureProvider.family<DeviceGroup?, String>((
+  ref,
+  groupId,
+) async {
   final repo = ref.read(fleetRepositoryProvider);
   final result = await repo.getGroup(groupId);
   return result.when(success: (g) => g, failure: (_) => null);

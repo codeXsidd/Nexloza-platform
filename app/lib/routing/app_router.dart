@@ -638,9 +638,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/audit/:projectId',
         name: RouteNames.auditLogs,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => AuditLogScreen(
-          projectId: state.pathParameters['projectId']!,
-        ),
+        builder: (context, state) =>
+            AuditLogScreen(projectId: state.pathParameters['projectId']!),
       ),
 
       // Phase 14: Real-Time Monitor
@@ -658,9 +657,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/fleet/:projectId',
         name: RouteNames.fleetDashboard,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => FleetDashboardScreen(
-          projectId: state.pathParameters['projectId']!,
-        ),
+        builder: (context, state) =>
+            FleetDashboardScreen(projectId: state.pathParameters['projectId']!),
         routes: [
           GoRoute(
             path: 'group/:groupId',
@@ -675,9 +673,8 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'map',
             name: RouteNames.fleetMap,
             parentNavigatorKey: _rootNavigatorKey,
-            builder: (context, state) => FleetMapScreen(
-              projectId: state.pathParameters['projectId']!,
-            ),
+            builder: (context, state) =>
+                FleetMapScreen(projectId: state.pathParameters['projectId']!),
           ),
           GoRoute(
             path: 'export',
@@ -695,17 +692,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/data-pipeline/:projectId',
         name: RouteNames.dataPipeline,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => PipelineScreen(
-          projectId: state.pathParameters['projectId']!,
-        ),
+        builder: (context, state) =>
+            PipelineScreen(projectId: state.pathParameters['projectId']!),
       ),
       GoRoute(
         path: '/provisioning/:projectId',
         name: RouteNames.provisioning,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => ProvisioningScreen(
-          projectId: state.pathParameters['projectId']!,
-        ),
+        builder: (context, state) =>
+            ProvisioningScreen(projectId: state.pathParameters['projectId']!),
       ),
 
       // Phase 16: RBAC, Usage & Billing
@@ -733,17 +728,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/push/:projectId',
         name: RouteNames.pushNotifications,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => PushScreen(
-          projectId: state.pathParameters['projectId']!,
-        ),
+        builder: (context, state) =>
+            PushScreen(projectId: state.pathParameters['projectId']!),
       ),
       GoRoute(
         path: '/scheduling/:projectId',
         name: RouteNames.scheduling,
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) => ScheduleScreen(
-          projectId: state.pathParameters['projectId']!,
-        ),
+        builder: (context, state) =>
+            ScheduleScreen(projectId: state.pathParameters['projectId']!),
       ),
 
       // Phase 18: API Gateway & SDK Portal

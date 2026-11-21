@@ -33,14 +33,18 @@ class LiveWidgetConfig {
     if (k.contains('light') || k.contains('lux')) return Icons.wb_sunny;
     if (k.contains('motion')) return Icons.directions_run;
     if (k.contains('volt')) return Icons.bolt;
-    if (k.contains('current') || k.contains('amp')) return Icons.electrical_services;
+    if (k.contains('current') || k.contains('amp')) {
+      return Icons.electrical_services;
+    }
     if (k.contains('power') || k.contains('watt')) return Icons.power;
     if (k.contains('batter')) return Icons.battery_full;
     if (k.contains('soil')) return Icons.grass;
     if (k.contains('water') || k.contains('level')) return Icons.waves;
     if (k.contains('co2') || k.contains('gas')) return Icons.air;
     if (k.contains('speed') || k.contains('rpm')) return Icons.speed;
-    if (k.contains('door') || k.contains('window')) return Icons.door_front_door;
+    if (k.contains('door') || k.contains('window')) {
+      return Icons.door_front_door;
+    }
     return Icons.sensors;
   }
 

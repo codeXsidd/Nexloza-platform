@@ -28,14 +28,13 @@ class RealtimeState {
     bool? isLoading,
     MqttConnectionStatus? mqttStatus,
     String? error,
-  }) =>
-      RealtimeState(
-        values: values ?? this.values,
-        widgets: widgets ?? this.widgets,
-        isLoading: isLoading ?? this.isLoading,
-        mqttStatus: mqttStatus ?? this.mqttStatus,
-        error: error,
-      );
+  }) => RealtimeState(
+    values: values ?? this.values,
+    widgets: widgets ?? this.widgets,
+    isLoading: isLoading ?? this.isLoading,
+    mqttStatus: mqttStatus ?? this.mqttStatus,
+    error: error,
+  );
 }
 
 class RealtimeNotifier extends StateNotifier<RealtimeState> {
@@ -67,13 +66,15 @@ class RealtimeNotifier extends StateNotifier<RealtimeState> {
         final sensors = device['sensor_definitions'] as List? ?? [];
         for (final sensor in sensors) {
           final key = sensor['sensor_key'] as String;
-          configs.add(LiveWidgetConfig(
-            deviceId: deviceId,
-            deviceName: deviceName,
-            sensorKey: key,
-            icon: LiveWidgetConfig.iconForSensor(key),
-            unit: LiveWidgetConfig.unitForSensor(key),
-          ));
+          configs.add(
+            LiveWidgetConfig(
+              deviceId: deviceId,
+              deviceName: deviceName,
+              sensorKey: key,
+              icon: LiveWidgetConfig.iconForSensor(key),
+              unit: LiveWidgetConfig.unitForSensor(key),
+            ),
+          );
         }
       }
 
@@ -132,10 +133,8 @@ class RealtimeNotifier extends StateNotifier<RealtimeState> {
   }
 }
 
-final realtimeProvider =
-    StateNotifierProvider<RealtimeNotifier, RealtimeState>((ref) {
-  return RealtimeNotifier(
-    ref.watch(mqttServiceProvider),
-    ref,
-  );
-});
+final realtimeProvider = StateNotifierProvider<RealtimeNotifier, RealtimeState>(
+  (ref) {
+    return RealtimeNotifier(ref.watch(mqttServiceProvider), ref);
+  },
+);

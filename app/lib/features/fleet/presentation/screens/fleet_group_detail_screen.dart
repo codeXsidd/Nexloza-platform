@@ -45,14 +45,17 @@ class FleetGroupDetailScreen extends ConsumerWidget {
             actions: [
               IconButton(
                 icon: const Icon(Icons.edit_outlined),
-                onPressed: () => _showEditDialog(context, ref, group.name,
-                    group.description),
+                onPressed: () => _showEditDialog(
+                  context,
+                  ref,
+                  group.name,
+                  group.description,
+                ),
               ),
             ],
           ),
           floatingActionButton: FloatingActionButton(
-            onPressed: () =>
-                _showAddDevicesSheet(context, ref, group.devices),
+            onPressed: () => _showAddDevicesSheet(context, ref, group.devices),
             child: const Icon(Icons.add),
           ),
           body: ListView(
@@ -69,8 +72,10 @@ class FleetGroupDetailScreen extends ConsumerWidget {
               ],
               _buildSummaryRow(theme, group.devices),
               AppSpacing.verticalMd,
-              Text('Devices (${group.devices.length})',
-                  style: theme.textTheme.titleSmall),
+              Text(
+                'Devices (${group.devices.length})',
+                style: theme.textTheme.titleSmall,
+              ),
               AppSpacing.verticalSm,
               if (group.devices.isEmpty)
                 Card(
@@ -122,9 +127,12 @@ class FleetGroupDetailScreen extends ConsumerWidget {
             Expanded(
               child: Column(
                 children: [
-                  Text('$online',
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(color: AppColors.success)),
+                  Text(
+                    '$online',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: AppColors.success,
+                    ),
+                  ),
                   Text('Online', style: theme.textTheme.bodySmall),
                 ],
               ),
@@ -132,9 +140,12 @@ class FleetGroupDetailScreen extends ConsumerWidget {
             Expanded(
               child: Column(
                 children: [
-                  Text('$offline',
-                      style: theme.textTheme.headlineSmall
-                          ?.copyWith(color: AppColors.error)),
+                  Text(
+                    '$offline',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
                   Text('Offline', style: theme.textTheme.bodySmall),
                 ],
               ),
@@ -142,14 +153,16 @@ class FleetGroupDetailScreen extends ConsumerWidget {
             Expanded(
               child: Column(
                 children: [
-                  Text('${(pct * 100).toStringAsFixed(0)}%',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: pct >= 0.9
-                            ? AppColors.success
-                            : pct >= 0.5
-                                ? AppColors.warning
-                                : AppColors.error,
-                      )),
+                  Text(
+                    '${(pct * 100).toStringAsFixed(0)}%',
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: pct >= 0.9
+                          ? AppColors.success
+                          : pct >= 0.5
+                          ? AppColors.warning
+                          : AppColors.error,
+                    ),
+                  ),
                   Text('Health', style: theme.textTheme.bodySmall),
                 ],
               ),
@@ -160,8 +173,12 @@ class FleetGroupDetailScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _showEditDialog(BuildContext context, WidgetRef ref,
-      String currentName, String? currentDesc) async {
+  Future<void> _showEditDialog(
+    BuildContext context,
+    WidgetRef ref,
+    String currentName,
+    String? currentDesc,
+  ) async {
     final nameCtrl = TextEditingController(text: currentName);
     final descCtrl = TextEditingController(text: currentDesc ?? '');
 
@@ -198,7 +215,9 @@ class FleetGroupDetailScreen extends ConsumerWidget {
     );
 
     if (result == true && nameCtrl.text.trim().isNotEmpty) {
-      await ref.read(fleetProvider.notifier).updateGroup(
+      await ref
+          .read(fleetProvider.notifier)
+          .updateGroup(
             groupId: groupId,
             name: nameCtrl.text.trim(),
             description: descCtrl.text.trim().isNotEmpty
@@ -212,13 +231,17 @@ class FleetGroupDetailScreen extends ConsumerWidget {
     descCtrl.dispose();
   }
 
-  Future<void> _showAddDevicesSheet(BuildContext context, WidgetRef ref,
-      List<Device> currentDevices) async {
+  Future<void> _showAddDevicesSheet(
+    BuildContext context,
+    WidgetRef ref,
+    List<Device> currentDevices,
+  ) async {
     final allDevicesAsync = ref.read(projectDevicesProvider(projectId));
     final allDevices = allDevicesAsync.valueOrNull ?? [];
     final currentIds = currentDevices.map((d) => d.id).toSet();
-    final available =
-        allDevices.where((d) => !currentIds.contains(d.id)).toList();
+    final available = allDevices
+        .where((d) => !currentIds.contains(d.id))
+        .toList();
 
     if (available.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -244,8 +267,10 @@ class FleetGroupDetailScreen extends ConsumerWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Add Devices',
-                        style: Theme.of(ctx).textTheme.titleMedium),
+                    Text(
+                      'Add Devices',
+                      style: Theme.of(ctx).textTheme.titleMedium,
+                    ),
                     FilledButton(
                       onPressed: selected.isEmpty
                           ? null
@@ -256,8 +281,7 @@ class FleetGroupDetailScreen extends ConsumerWidget {
                                     groupId: groupId,
                                     deviceIds: selected.toList(),
                                   );
-                              ref.invalidate(
-                                  fleetGroupDetailProvider(groupId));
+                              ref.invalidate(fleetGroupDetailProvider(groupId));
                               if (ctx.mounted) Navigator.pop(ctx);
                             },
                       child: Text('Add ${selected.length}'),

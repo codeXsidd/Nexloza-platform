@@ -21,13 +21,12 @@ class ScheduleState {
     List<ScheduleExecution>? executions,
     bool? isLoading,
     String? error,
-  }) =>
-      ScheduleState(
-        schedules: schedules ?? this.schedules,
-        executions: executions ?? this.executions,
-        isLoading: isLoading ?? this.isLoading,
-        error: error,
-      );
+  }) => ScheduleState(
+    schedules: schedules ?? this.schedules,
+    executions: executions ?? this.executions,
+    isLoading: isLoading ?? this.isLoading,
+    error: error,
+  );
 }
 
 class ScheduleNotifier extends StateNotifier<ScheduleState> {
@@ -121,14 +120,14 @@ class ScheduleNotifier extends StateNotifier<ScheduleState> {
   Future<void> loadExecutions(String scheduleId) async {
     final result = await _repo.getExecutions(scheduleId: scheduleId);
     result.when(
-      success: (executions) =>
-          state = state.copyWith(executions: executions),
+      success: (executions) => state = state.copyWith(executions: executions),
       failure: (_) {},
     );
   }
 }
 
-final scheduleProvider =
-    StateNotifierProvider<ScheduleNotifier, ScheduleState>((ref) {
-  return ScheduleNotifier(ref.watch(scheduleRepositoryProvider));
-});
+final scheduleProvider = StateNotifierProvider<ScheduleNotifier, ScheduleState>(
+  (ref) {
+    return ScheduleNotifier(ref.watch(scheduleRepositoryProvider));
+  },
+);

@@ -3191,7 +3191,7 @@ void main() {
               'is_virtual': false,
               'created_at': '2026-01-01T00:00:00Z',
               'updated_at': '2026-01-01T00:00:00Z',
-            }
+            },
           },
           {
             'devices': {
@@ -3204,7 +3204,7 @@ void main() {
               'is_virtual': false,
               'created_at': '2026-01-01T00:00:00Z',
               'updated_at': '2026-01-01T00:00:00Z',
-            }
+            },
           },
         ],
       };
@@ -3252,7 +3252,7 @@ void main() {
               'is_virtual': false,
               'created_at': '2026-01-01T00:00:00Z',
               'updated_at': '2026-01-01T00:00:00Z',
-            }
+            },
           },
           {
             'devices': {
@@ -3265,7 +3265,7 @@ void main() {
               'is_virtual': false,
               'created_at': '2026-01-01T00:00:00Z',
               'updated_at': '2026-01-01T00:00:00Z',
-            }
+            },
           },
           {
             'devices': {
@@ -3278,7 +3278,7 @@ void main() {
               'is_virtual': false,
               'created_at': '2026-01-01T00:00:00Z',
               'updated_at': '2026-01-01T00:00:00Z',
-            }
+            },
           },
         ],
       };
@@ -3339,17 +3339,12 @@ void main() {
     });
 
     test('fromTelemetry factory parses GPS data', () {
-      final loc = DeviceLocation.fromTelemetry(
-        'd1',
-        'Tracker',
-        {
-          'latitude': 51.5074,
-          'longitude': -0.1278,
-          'altitude': 11.0,
-          'accuracy': 5.2,
-        },
-        isOnline: true,
-      );
+      final loc = DeviceLocation.fromTelemetry('d1', 'Tracker', {
+        'latitude': 51.5074,
+        'longitude': -0.1278,
+        'altitude': 11.0,
+        'accuracy': 5.2,
+      }, isOnline: true);
       expect(loc.latitude, 51.5074);
       expect(loc.longitude, -0.1278);
       expect(loc.altitude, 11.0);
@@ -3591,20 +3586,23 @@ void main() {
   group('Phase 13: Geofence rule engine nodes', () {
     test('geofenceEnterTrigger is a trigger', () {
       expect(RuleNodeType.geofenceEnterTrigger.isTrigger, true);
-      expect(RuleNodeType.geofenceEnterTrigger.category,
-          RuleNodeCategory.trigger);
+      expect(
+        RuleNodeType.geofenceEnterTrigger.category,
+        RuleNodeCategory.trigger,
+      );
     });
 
     test('geofenceExitTrigger is a trigger', () {
       expect(RuleNodeType.geofenceExitTrigger.isTrigger, true);
-      expect(RuleNodeType.geofenceExitTrigger.category,
-          RuleNodeCategory.trigger);
+      expect(
+        RuleNodeType.geofenceExitTrigger.category,
+        RuleNodeCategory.trigger,
+      );
     });
 
     test('insideGeofence is a condition', () {
       expect(RuleNodeType.insideGeofence.isCondition, true);
-      expect(RuleNodeType.insideGeofence.category,
-          RuleNodeCategory.condition);
+      expect(RuleNodeType.insideGeofence.category, RuleNodeCategory.condition);
     });
 
     test('geofence triggers have no input ports', () {
@@ -3845,7 +3843,10 @@ void main() {
 
     test('fromString parses known values', () {
       expect(AuditResourceType.fromString('device'), AuditResourceType.device);
-      expect(AuditResourceType.fromString('firmware'), AuditResourceType.firmware);
+      expect(
+        AuditResourceType.fromString('firmware'),
+        AuditResourceType.firmware,
+      );
     });
 
     test('fromString returns device for unknown values', () {
@@ -3983,25 +3984,36 @@ void main() {
 
     test('fileSizeDisplay formats correctly', () {
       final small = FirmwareVersion(
-        id: '1', deviceType: 'esp32', version: '1.0',
-        fileSize: 500, createdAt: DateTime.now(),
+        id: '1',
+        deviceType: 'esp32',
+        version: '1.0',
+        fileSize: 500,
+        createdAt: DateTime.now(),
       );
       expect(small.fileSizeDisplay, '500 B');
 
       final kb = FirmwareVersion(
-        id: '2', deviceType: 'esp32', version: '1.0',
-        fileSize: 2048, createdAt: DateTime.now(),
+        id: '2',
+        deviceType: 'esp32',
+        version: '1.0',
+        fileSize: 2048,
+        createdAt: DateTime.now(),
       );
       expect(kb.fileSizeDisplay, '2.0 KB');
 
       final mb = FirmwareVersion(
-        id: '3', deviceType: 'esp32', version: '1.0',
-        fileSize: 1048576, createdAt: DateTime.now(),
+        id: '3',
+        deviceType: 'esp32',
+        version: '1.0',
+        fileSize: 1048576,
+        createdAt: DateTime.now(),
       );
       expect(mb.fileSizeDisplay, '1.0 MB');
 
       final noSize = FirmwareVersion(
-        id: '4', deviceType: 'esp32', version: '1.0',
+        id: '4',
+        deviceType: 'esp32',
+        version: '1.0',
         createdAt: DateTime.now(),
       );
       expect(noSize.fileSizeDisplay, '--');
@@ -4086,7 +4098,10 @@ void main() {
       expect(LiveWidgetConfig.iconForSensor('temperature'), Icons.thermostat);
       expect(LiveWidgetConfig.iconForSensor('humidity_pct'), Icons.water_drop);
       expect(LiveWidgetConfig.iconForSensor('voltage_in'), Icons.bolt);
-      expect(LiveWidgetConfig.iconForSensor('battery_level'), Icons.battery_full);
+      expect(
+        LiveWidgetConfig.iconForSensor('battery_level'),
+        Icons.battery_full,
+      );
       expect(LiveWidgetConfig.iconForSensor('soil_moisture'), Icons.grass);
       expect(LiveWidgetConfig.iconForSensor('co2_ppm'), Icons.air);
       expect(LiveWidgetConfig.iconForSensor('unknown_xyz'), Icons.sensors);
@@ -4208,7 +4223,12 @@ void main() {
     });
 
     test('PipelineStage fromJson and toJson round-trip', () {
-      final json = {'id': 's1', 'type': 'filter', 'config': {'key': 'val'}, 'position': 2};
+      final json = {
+        'id': 's1',
+        'type': 'filter',
+        'config': {'key': 'val'},
+        'position': 2,
+      };
       final stage = PipelineStage.fromJson(json);
       expect(stage.type, PipelineStageType.filter);
       expect(stage.position, 2);
@@ -4220,11 +4240,21 @@ void main() {
 
     test('DataPipeline.fromJson parses stages list', () {
       final json = <String, dynamic>{
-        'id': 'p1', 'project_id': 'proj1', 'name': 'Test Pipeline',
+        'id': 'p1',
+        'project_id': 'proj1',
+        'name': 'Test Pipeline',
         'description': 'desc',
-        'stages': [<String, dynamic>{'id': 's1', 'type': 'ingest', 'config': <String, dynamic>{}, 'position': 0}],
+        'stages': [
+          <String, dynamic>{
+            'id': 's1',
+            'type': 'ingest',
+            'config': <String, dynamic>{},
+            'position': 0,
+          },
+        ],
         'status': 'active',
-        'created_at': '2026-01-01T00:00:00Z', 'updated_at': '2026-01-02T00:00:00Z',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-02T00:00:00Z',
       };
       final pipeline = DataPipeline.fromJson(json);
       expect(pipeline.name, 'Test Pipeline');
@@ -4233,7 +4263,13 @@ void main() {
     });
 
     test('DataPipeline.toJson', () {
-      final p = DataPipeline(id: 'p1', projectId: 'proj1', name: 'P', createdAt: DateTime(2026), updatedAt: DateTime(2026));
+      final p = DataPipeline(
+        id: 'p1',
+        projectId: 'proj1',
+        name: 'P',
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+      );
       final j = p.toJson();
       expect(j['name'], 'P');
       expect(j['status'], 'draft');
@@ -4257,9 +4293,14 @@ void main() {
 
     test('ProvisioningRequest.fromJson', () {
       final json = <String, dynamic>{
-        'id': 'r1', 'project_id': 'p1', 'device_name': 'Sensor A',
-        'device_type': 'esp32', 'method': 'certificate', 'status': 'approved',
-        'metadata': <String, dynamic>{}, 'created_at': '2026-03-01T00:00:00Z',
+        'id': 'r1',
+        'project_id': 'p1',
+        'device_name': 'Sensor A',
+        'device_type': 'esp32',
+        'method': 'certificate',
+        'status': 'approved',
+        'metadata': <String, dynamic>{},
+        'created_at': '2026-03-01T00:00:00Z',
       };
       final r = ProvisioningRequest.fromJson(json);
       expect(r.deviceName, 'Sensor A');
@@ -4269,8 +4310,11 @@ void main() {
 
     test('ProvisioningTemplate.fromJson', () {
       final json = {
-        'id': 't1', 'project_id': 'p1', 'name': 'ESP Template',
-        'device_type': 'esp32', 'auto_approve': true,
+        'id': 't1',
+        'project_id': 'p1',
+        'name': 'ESP Template',
+        'device_type': 'esp32',
+        'auto_approve': true,
         'default_metadata': {'key': 'val'},
         'created_at': '2026-03-01T00:00:00Z',
       };
@@ -4280,7 +4324,10 @@ void main() {
     });
 
     test('ProvisioningStatus.fromString fallback', () {
-      expect(ProvisioningStatus.fromString('unknown'), ProvisioningStatus.pending);
+      expect(
+        ProvisioningStatus.fromString('unknown'),
+        ProvisioningStatus.pending,
+      );
     });
   });
 
@@ -4304,24 +4351,43 @@ void main() {
 
     test('PlatformRole.outranks', () {
       expect(PlatformRole.superAdmin.outranks(PlatformRole.orgOwner), true);
-      expect(PlatformRole.projectViewer.outranks(PlatformRole.superAdmin), false);
+      expect(
+        PlatformRole.projectViewer.outranks(PlatformRole.superAdmin),
+        false,
+      );
     });
 
     test('RolePermissionMatrix superAdmin has all permissions', () {
-      final perms = RolePermissionMatrix.permissionsFor(PlatformRole.superAdmin);
+      final perms = RolePermissionMatrix.permissionsFor(
+        PlatformRole.superAdmin,
+      );
       expect(perms.length, Permission.values.length);
     });
 
     test('RolePermissionMatrix projectViewer has limited permissions', () {
-      final perms = RolePermissionMatrix.permissionsFor(PlatformRole.projectViewer);
+      final perms = RolePermissionMatrix.permissionsFor(
+        PlatformRole.projectViewer,
+      );
       expect(perms.contains(Permission.readDevices), true);
       expect(perms.contains(Permission.readTelemetry), true);
       expect(perms.contains(Permission.manageUsers), false);
     });
 
     test('RolePermissionMatrix.hasPermission', () {
-      expect(RolePermissionMatrix.hasPermission(PlatformRole.deviceOperator, Permission.readDevices), true);
-      expect(RolePermissionMatrix.hasPermission(PlatformRole.deviceOperator, Permission.manageUsers), false);
+      expect(
+        RolePermissionMatrix.hasPermission(
+          PlatformRole.deviceOperator,
+          Permission.readDevices,
+        ),
+        true,
+      );
+      expect(
+        RolePermissionMatrix.hasPermission(
+          PlatformRole.deviceOperator,
+          Permission.manageUsers,
+        ),
+        false,
+      );
     });
 
     test('PlatformRole.fromString fallback', () {
@@ -4330,8 +4396,11 @@ void main() {
 
     test('RoleAssignment.fromJson with profiles join', () {
       final json = {
-        'id': 'ra1', 'user_id': 'u1', 'role': 'orgAdmin',
-        'resource_type': 'organization', 'resource_id': 'org1',
+        'id': 'ra1',
+        'user_id': 'u1',
+        'role': 'orgAdmin',
+        'resource_type': 'organization',
+        'resource_id': 'org1',
         'granted_at': '2026-01-01T00:00:00Z',
         'profiles': {'full_name': 'Alice', 'email': 'alice@test.com'},
       };
@@ -4358,9 +4427,13 @@ void main() {
 
     test('UsageRecord.fromJson', () {
       final json = {
-        'id': 'ur1', 'organization_id': 'org1', 'metric': 'apiCalls',
-        'value': 1500, 'period': 'daily',
-        'period_start': '2026-01-01T00:00:00Z', 'period_end': '2026-01-02T00:00:00Z',
+        'id': 'ur1',
+        'organization_id': 'org1',
+        'metric': 'apiCalls',
+        'value': 1500,
+        'period': 'daily',
+        'period_start': '2026-01-01T00:00:00Z',
+        'period_end': '2026-01-02T00:00:00Z',
       };
       final r = UsageRecord.fromJson(json);
       expect(r.metric, UsageMetric.apiCalls);
@@ -4368,23 +4441,74 @@ void main() {
     });
 
     test('UsageRecord.formattedValue formatting', () {
-      final base = UsageRecord(id: '1', organizationId: 'o', metric: UsageMetric.apiCalls, value: 1500, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026));
+      final base = UsageRecord(
+        id: '1',
+        organizationId: 'o',
+        metric: UsageMetric.apiCalls,
+        value: 1500,
+        period: UsagePeriod.daily,
+        periodStart: DateTime(2026),
+        periodEnd: DateTime(2026),
+      );
       expect(base.formattedValue, '1.5K');
-      final millions = UsageRecord(id: '2', organizationId: 'o', metric: UsageMetric.apiCalls, value: 2500000, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026));
+      final millions = UsageRecord(
+        id: '2',
+        organizationId: 'o',
+        metric: UsageMetric.apiCalls,
+        value: 2500000,
+        period: UsagePeriod.daily,
+        periodStart: DateTime(2026),
+        periodEnd: DateTime(2026),
+      );
       expect(millions.formattedValue, '2.5M');
     });
 
     test('UsageRecord.formattedValue storage bytes', () {
-      final kb = UsageRecord(id: '1', organizationId: 'o', metric: UsageMetric.storageBytes, value: 2048, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026));
+      final kb = UsageRecord(
+        id: '1',
+        organizationId: 'o',
+        metric: UsageMetric.storageBytes,
+        value: 2048,
+        period: UsagePeriod.daily,
+        periodStart: DateTime(2026),
+        periodEnd: DateTime(2026),
+      );
       expect(kb.formattedValue, '2.0 KB');
     });
 
     test('UsageSummary aggregation', () {
-      final summary = UsageSummary(organizationId: 'org1', records: [
-        UsageRecord(id: '1', organizationId: 'org1', metric: UsageMetric.apiCalls, value: 100, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026)),
-        UsageRecord(id: '2', organizationId: 'org1', metric: UsageMetric.apiCalls, value: 200, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026)),
-        UsageRecord(id: '3', organizationId: 'org1', metric: UsageMetric.deviceCount, value: 5, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026)),
-      ]);
+      final summary = UsageSummary(
+        organizationId: 'org1',
+        records: [
+          UsageRecord(
+            id: '1',
+            organizationId: 'org1',
+            metric: UsageMetric.apiCalls,
+            value: 100,
+            period: UsagePeriod.daily,
+            periodStart: DateTime(2026),
+            periodEnd: DateTime(2026),
+          ),
+          UsageRecord(
+            id: '2',
+            organizationId: 'org1',
+            metric: UsageMetric.apiCalls,
+            value: 200,
+            period: UsagePeriod.daily,
+            periodStart: DateTime(2026),
+            periodEnd: DateTime(2026),
+          ),
+          UsageRecord(
+            id: '3',
+            organizationId: 'org1',
+            metric: UsageMetric.deviceCount,
+            value: 5,
+            period: UsagePeriod.daily,
+            periodStart: DateTime(2026),
+            periodEnd: DateTime(2026),
+          ),
+        ],
+      );
       expect(summary.totalApiCalls, 300);
       expect(summary.totalDevices, 5);
       expect(summary.totalMqttMessages, 0);
@@ -4413,7 +4537,9 @@ void main() {
 
     test('BillingInfo.fromJson', () {
       final json = {
-        'organization_id': 'org1', 'plan': 'professional', 'status': 'active',
+        'organization_id': 'org1',
+        'plan': 'professional',
+        'status': 'active',
         'current_period_start': '2026-01-01T00:00:00Z',
         'current_period_end': '2026-02-01T00:00:00Z',
         'next_invoice_amount': 99.0,
@@ -4455,11 +4581,16 @@ void main() {
 
     test('PushNotification.fromJson', () {
       final json = {
-        'id': 'n1', 'project_id': 'p1', 'title': 'Alert',
-        'body': 'Temp high', 'channel': 'fcm', 'priority': 'high',
+        'id': 'n1',
+        'project_id': 'p1',
+        'title': 'Alert',
+        'body': 'Temp high',
+        'channel': 'fcm',
+        'priority': 'high',
         'target_device_tokens': ['tok1', 'tok2'],
         'data': {'key': 'val'},
-        'delivered_count': 8, 'failed_count': 2,
+        'delivered_count': 8,
+        'failed_count': 2,
         'created_at': '2026-01-01T00:00:00Z',
       };
       final n = PushNotification.fromJson(json);
@@ -4473,9 +4604,13 @@ void main() {
 
     test('DeviceToken.fromJson', () {
       final json = {
-        'id': 't1', 'user_id': 'u1', 'token': 'abc123',
-        'platform': 'android', 'app_version': '1.2.0',
-        'created_at': '2026-01-01T00:00:00Z', 'last_used': '2026-01-10T00:00:00Z',
+        'id': 't1',
+        'user_id': 'u1',
+        'token': 'abc123',
+        'platform': 'android',
+        'app_version': '1.2.0',
+        'created_at': '2026-01-01T00:00:00Z',
+        'last_used': '2026-01-10T00:00:00Z',
       };
       final t = DeviceToken.fromJson(json);
       expect(t.platform, 'android');
@@ -4503,11 +4638,15 @@ void main() {
 
     test('ScheduledTask.fromJson', () {
       final json = {
-        'id': 'st1', 'project_id': 'p1', 'name': 'Daily Report',
-        'description': 'Generate report', 'frequency': 'daily',
+        'id': 'st1',
+        'project_id': 'p1',
+        'name': 'Daily Report',
+        'description': 'Generate report',
+        'frequency': 'daily',
         'cron_expression': '0 0 * * *',
         'next_run_at': '2026-01-02T00:00:00Z',
-        'status': 'active', 'task_type': 'report',
+        'status': 'active',
+        'task_type': 'report',
         'task_config': {'format': 'pdf'},
         'created_at': '2026-01-01T00:00:00Z',
       };
@@ -4520,9 +4659,14 @@ void main() {
 
     test('ScheduledTask.toJson', () {
       final task = ScheduledTask(
-        id: 'st1', projectId: 'p1', name: 'T', frequency: ScheduleFrequency.cron,
-        cronExpression: '*/5 * * * *', status: ScheduleStatus.active,
-        taskType: 'command', createdAt: DateTime(2026),
+        id: 'st1',
+        projectId: 'p1',
+        name: 'T',
+        frequency: ScheduleFrequency.cron,
+        cronExpression: '*/5 * * * *',
+        status: ScheduleStatus.active,
+        taskType: 'command',
+        createdAt: DateTime(2026),
       );
       final j = task.toJson();
       expect(j['frequency'], 'cron');
@@ -4532,9 +4676,12 @@ void main() {
 
     test('ScheduleExecution.fromJson', () {
       final json = {
-        'id': 'e1', 'schedule_id': 'st1',
+        'id': 'e1',
+        'schedule_id': 'st1',
         'executed_at': '2026-01-01T00:00:00Z',
-        'duration_ms': 1500, 'success': true, 'result': {'rows': 42},
+        'duration_ms': 1500,
+        'success': true,
+        'result': {'rows': 42},
       };
       final exec = ScheduleExecution.fromJson(json);
       expect(exec.success, true);
@@ -4543,12 +4690,21 @@ void main() {
     });
 
     test('ScheduleExecution.durationDisplay milliseconds', () {
-      final exec = ScheduleExecution(id: 'e', scheduleId: 's', executedAt: DateTime(2026), durationMs: 250);
+      final exec = ScheduleExecution(
+        id: 'e',
+        scheduleId: 's',
+        executedAt: DateTime(2026),
+        durationMs: 250,
+      );
       expect(exec.durationDisplay, '250ms');
     });
 
     test('ScheduleExecution.durationDisplay null', () {
-      final exec = ScheduleExecution(id: 'e', scheduleId: 's', executedAt: DateTime(2026));
+      final exec = ScheduleExecution(
+        id: 'e',
+        scheduleId: 's',
+        executedAt: DateTime(2026),
+      );
       expect(exec.durationDisplay, '--');
     });
   });
@@ -4578,9 +4734,14 @@ void main() {
 
     test('ApiEndpoint.fromJson', () {
       final json = {
-        'id': 'ep1', 'path': '/api/v1/devices', 'method': 'get',
-        'description': 'List devices', 'version': 'v1', 'status': 'active',
-        'requires_auth': true, 'rate_limit': 100,
+        'id': 'ep1',
+        'path': '/api/v1/devices',
+        'method': 'get',
+        'description': 'List devices',
+        'version': 'v1',
+        'status': 'active',
+        'requires_auth': true,
+        'rate_limit': 100,
         'created_at': '2026-01-01T00:00:00Z',
       };
       final ep = ApiEndpoint.fromJson(json);
@@ -4599,8 +4760,12 @@ void main() {
 
     test('ApiUsageLog.fromJson and isSuccess', () {
       final json = {
-        'id': 'log1', 'api_key_id': 'k1', 'endpoint': '/devices',
-        'method': 'GET', 'status_code': 200, 'response_time_ms': 45,
+        'id': 'log1',
+        'api_key_id': 'k1',
+        'endpoint': '/devices',
+        'method': 'GET',
+        'status_code': 200,
+        'response_time_ms': 45,
         'created_at': '2026-01-01T00:00:00Z',
       };
       final log = ApiUsageLog.fromJson(json);
@@ -4609,7 +4774,14 @@ void main() {
     });
 
     test('ApiUsageLog 404 is not success', () {
-      final log = ApiUsageLog(id: 'l', apiKeyId: 'k', endpoint: '/x', method: 'GET', statusCode: 404, createdAt: DateTime(2026));
+      final log = ApiUsageLog(
+        id: 'l',
+        apiKeyId: 'k',
+        endpoint: '/x',
+        method: 'GET',
+        statusCode: 404,
+        createdAt: DateTime(2026),
+      );
       expect(log.isSuccess, false);
     });
   });
@@ -4632,8 +4804,10 @@ void main() {
 
     test('SdkExample.fromJson', () {
       final json = {
-        'language': 'python', 'title': 'List Devices',
-        'description': 'Example', 'code': 'client.devices.list()',
+        'language': 'python',
+        'title': 'List Devices',
+        'description': 'Example',
+        'code': 'client.devices.list()',
         'endpoint': '/api/v1/devices',
       };
       final ex = SdkExample.fromJson(json);
@@ -4662,7 +4836,8 @@ void main() {
 
     test('TwoFactorConfig.fromJson', () {
       final json = {
-        'is_enabled': true, 'method': 'totp',
+        'is_enabled': true,
+        'method': 'totp',
         'enabled_at': '2026-01-01T00:00:00Z',
       };
       final config = TwoFactorConfig.fromJson(json);
@@ -4672,7 +4847,9 @@ void main() {
 
     test('UserSession.fromJson and deviceDisplay', () {
       final json = {
-        'id': 's1', 'user_id': 'u1', 'ip_address': '192.168.1.1',
+        'id': 's1',
+        'user_id': 'u1',
+        'ip_address': '192.168.1.1',
         'user_agent': 'Mozilla/5.0 (Windows NT 10.0)',
         'status': 'active',
         'created_at': '2026-01-01T00:00:00Z',
@@ -4685,15 +4862,20 @@ void main() {
 
     test('UserSession.deviceDisplay iOS', () {
       final session = UserSession.fromJson({
-        'id': 's2', 'user_id': 'u1', 'user_agent': 'App/1.0 (iPhone; iOS 17)',
-        'status': 'active', 'created_at': '2026-01-01T00:00:00Z',
+        'id': 's2',
+        'user_id': 'u1',
+        'user_agent': 'App/1.0 (iPhone; iOS 17)',
+        'status': 'active',
+        'created_at': '2026-01-01T00:00:00Z',
       });
       expect(session.deviceDisplay, 'iOS');
     });
 
     test('UserSession.deviceDisplay unknown', () {
       final session = UserSession.fromJson({
-        'id': 's3', 'user_id': 'u1', 'status': 'active',
+        'id': 's3',
+        'user_id': 'u1',
+        'status': 'active',
         'created_at': '2026-01-01T00:00:00Z',
       });
       expect(session.deviceDisplay, 'Unknown Device');
@@ -4705,8 +4887,11 @@ void main() {
 
     test('GdprRequest.fromJson', () {
       final json = {
-        'id': 'g1', 'user_id': 'u1', 'action': 'export',
-        'status': 'pending', 'requested_at': '2026-01-01T00:00:00Z',
+        'id': 'g1',
+        'user_id': 'u1',
+        'action': 'export',
+        'status': 'pending',
+        'requested_at': '2026-01-01T00:00:00Z',
       };
       final req = GdprRequest.fromJson(json);
       expect(req.action, GdprAction.export);
@@ -4716,8 +4901,10 @@ void main() {
 
     test('SecurityScore calculation', () {
       const score = SecurityScore(
-        has2fa: true, hasStrongPassword: true,
-        hasRecentPasswordChange: true, activeSessions: 2,
+        has2fa: true,
+        hasStrongPassword: true,
+        hasRecentPasswordChange: true,
+        activeSessions: 2,
         hasApiKeyRotation: true,
       );
       expect(score.score, 100);
@@ -4731,7 +4918,11 @@ void main() {
     });
 
     test('SecurityScore grade B', () {
-      const score = SecurityScore(has2fa: true, hasStrongPassword: true, activeSessions: 2);
+      const score = SecurityScore(
+        has2fa: true,
+        hasStrongPassword: true,
+        activeSessions: 2,
+      );
       expect(score.score, 70);
       expect(score.grade, 'C');
     });
@@ -4758,8 +4949,10 @@ void main() {
 
     test('ServiceHealth.fromJson', () {
       final json = {
-        'name': 'Supabase', 'status': 'healthy',
-        'latency_ms': 45, 'message': 'OK',
+        'name': 'Supabase',
+        'status': 'healthy',
+        'latency_ms': 45,
+        'message': 'OK',
         'checked_at': '2026-01-01T00:00:00Z',
       };
       final sh = ServiceHealth.fromJson(json);
@@ -4781,8 +4974,16 @@ void main() {
       final report = AppHealthReport(
         overall: HealthCheckStatus.degraded,
         services: [
-          ServiceHealth(name: 'A', status: HealthCheckStatus.healthy, checkedAt: now),
-          ServiceHealth(name: 'B', status: HealthCheckStatus.down, checkedAt: now),
+          ServiceHealth(
+            name: 'A',
+            status: HealthCheckStatus.healthy,
+            checkedAt: now,
+          ),
+          ServiceHealth(
+            name: 'B',
+            status: HealthCheckStatus.down,
+            checkedAt: now,
+          ),
         ],
         generatedAt: now,
       );
@@ -4796,16 +4997,29 @@ void main() {
     });
 
     test('PerformanceMetric.exceedsThreshold', () {
-      const m = PerformanceMetric(name: 'fps', value: 58, unit: 'fps', threshold: 60);
+      const m = PerformanceMetric(
+        name: 'fps',
+        value: 58,
+        unit: 'fps',
+        threshold: 60,
+      );
       expect(m.exceedsThreshold, false);
-      const m2 = PerformanceMetric(name: 'latency', value: 250, unit: 'ms', threshold: 200);
+      const m2 = PerformanceMetric(
+        name: 'latency',
+        value: 250,
+        unit: 'ms',
+        threshold: 200,
+      );
       expect(m2.exceedsThreshold, true);
     });
 
     test('ErrorReport.fromJson', () {
       final json = {
-        'id': 'e1', 'message': 'Null check', 'stack_trace': 'line 42',
-        'screen': 'HomeScreen', 'occurred_at': '2026-01-01T00:00:00Z',
+        'id': 'e1',
+        'message': 'Null check',
+        'stack_trace': 'line 42',
+        'screen': 'HomeScreen',
+        'occurred_at': '2026-01-01T00:00:00Z',
         'is_fatal': true,
       };
       final err = ErrorReport.fromJson(json);
@@ -4841,13 +5055,23 @@ void main() {
     });
 
     test('totalCached sums all stats', () {
-      const state = OfflineCacheState(stats: {'projects': 3, 'devices': 10, 'dashboards': 2, 'telemetry': 50, 'pending_commands': 1});
+      const state = OfflineCacheState(
+        stats: {
+          'projects': 3,
+          'devices': 10,
+          'dashboards': 2,
+          'telemetry': 50,
+          'pending_commands': 1,
+        },
+      );
       expect(state.totalCached, 66);
       expect(state.pendingCommands, 1);
     });
 
     test('staleness returns null for fresh sync', () {
-      final state = OfflineCacheState(syncTimes: {'cached_projects': DateTime.now()});
+      final state = OfflineCacheState(
+        syncTimes: {'cached_projects': DateTime.now()},
+      );
       expect(state.staleness('cached_projects'), isNull);
     });
 
@@ -4874,8 +5098,14 @@ void main() {
   group('Supabase constants for Phases 15-20', () {
     test('Phase 15 table constants', () {
       expect(SupabaseConstants.dataPipelinesTable, 'data_pipelines');
-      expect(SupabaseConstants.provisioningRequestsTable, 'provisioning_requests');
-      expect(SupabaseConstants.provisioningTemplatesTable, 'provisioning_templates');
+      expect(
+        SupabaseConstants.provisioningRequestsTable,
+        'provisioning_requests',
+      );
+      expect(
+        SupabaseConstants.provisioningTemplatesTable,
+        'provisioning_templates',
+      );
     });
 
     test('Phase 16 table constants', () {
