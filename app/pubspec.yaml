@@ -1,7 +1,7 @@
 name: nexloza
-description: "Nexloza — Universal IoT Platform. One app, unlimited IoT projects."
+description: "NexIoza — Universal IoT Platform. One app, unlimited IoT projects."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.13.4
