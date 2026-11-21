@@ -42,6 +42,13 @@ abstract final class SupabaseConstants {
   static const String oauthAuthorizationCodesTable =
       'oauth_authorization_codes';
 
+  // Phase 13: Fleet Management tables
+  static const String deviceGroupMembersTable = 'device_group_members';
+  static const String deviceLocationsTable = 'device_locations';
+  static const String geofenceZonesTable = 'geofence_zones';
+  static const String telemetryAggregationsTable = 'telemetry_aggregations';
+  static const String dataExportsTable = 'data_exports';
+
   static const String avatarsBucket = 'avatars';
   static const String projectImagesBucket = 'project-images';
   static const String firmwareBucket = 'firmware';

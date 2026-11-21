@@ -68,6 +68,10 @@ import '../features/developer_tools/presentation/screens/developer_tools_screen.
 import '../features/voice/presentation/screens/voice_control_screen.dart';
 import '../features/voice/presentation/screens/voice_settings_screen.dart';
 import '../features/voice/presentation/screens/voice_integrations_screen.dart';
+import '../features/fleet/presentation/screens/fleet_dashboard_screen.dart';
+import '../features/fleet/presentation/screens/fleet_group_detail_screen.dart';
+import '../features/fleet/presentation/screens/fleet_map_screen.dart';
+import '../features/fleet/presentation/screens/fleet_data_export_screen.dart';
 import '../shared/widgets/app_scaffold.dart';
 import '../shared/widgets/not_found_screen.dart';
 import 'route_names.dart';
@@ -614,6 +618,43 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: RouteNames.voiceIntegrations,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const VoiceIntegrationsScreen(),
+      ),
+
+      // Phase 13: Fleet Management routes
+      GoRoute(
+        path: '/fleet/:projectId',
+        name: RouteNames.fleetDashboard,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => FleetDashboardScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
+        routes: [
+          GoRoute(
+            path: 'group/:groupId',
+            name: RouteNames.fleetGroupDetail,
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (context, state) => FleetGroupDetailScreen(
+              projectId: state.pathParameters['projectId']!,
+              groupId: state.pathParameters['groupId']!,
+            ),
+          ),
+          GoRoute(
+            path: 'map',
+            name: RouteNames.fleetMap,
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (context, state) => FleetMapScreen(
+              projectId: state.pathParameters['projectId']!,
+            ),
+          ),
+          GoRoute(
+            path: 'export',
+            name: RouteNames.fleetDataExport,
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (context, state) => FleetDataExportScreen(
+              projectId: state.pathParameters['projectId']!,
+            ),
+          ),
+        ],
       ),
     ],
   );

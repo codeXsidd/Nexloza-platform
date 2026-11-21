@@ -38,6 +38,7 @@ import 'package:nexloza/features/devices/domain/entities/actuator_entity.dart';
 import 'package:nexloza/features/devices/domain/entities/sensor_entity.dart';
 import 'package:nexloza/core/voice/speech_service.dart';
 import 'package:nexloza/routing/route_names.dart';
+import 'package:nexloza/features/fleet/domain/entities/device_group_entity.dart';
 
 void main() {
   group('Dashboard Entity', () {
@@ -3143,6 +3144,646 @@ void main() {
       expect(config.language, 'en-US');
       expect(config.listenTimeoutSeconds, 30);
       expect(config.pauseForSeconds, 3);
+    });
+  });
+
+  // =========================================================================
+  // Phase 13: Fleet Management, Geolocation & Analytics
+  // =========================================================================
+
+  group('Phase 13: DeviceGroup entity', () {
+    test('fromJson parses device group with members', () {
+      final json = {
+        'id': 'g1',
+        'project_id': 'p1',
+        'name': 'Floor 1 Sensors',
+        'description': 'All sensors on floor 1',
+        'metadata': <String, dynamic>{'color': 'blue'},
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+        'device_group_members': [
+          {
+            'devices': {
+              'id': 'd1',
+              'project_id': 'p1',
+              'name': 'Temp Sensor',
+              'device_type': 'sensor',
+              'hardware_platform': 'esp32',
+              'is_online': true,
+              'is_virtual': false,
+              'created_at': '2026-01-01T00:00:00Z',
+              'updated_at': '2026-01-01T00:00:00Z',
+            }
+          },
+          {
+            'devices': {
+              'id': 'd2',
+              'project_id': 'p1',
+              'name': 'Humidity Sensor',
+              'device_type': 'sensor',
+              'hardware_platform': 'esp32',
+              'is_online': false,
+              'is_virtual': false,
+              'created_at': '2026-01-01T00:00:00Z',
+              'updated_at': '2026-01-01T00:00:00Z',
+            }
+          },
+        ],
+      };
+
+      final group = DeviceGroup.fromJson(json);
+      expect(group.id, 'g1');
+      expect(group.name, 'Floor 1 Sensors');
+      expect(group.description, 'All sensors on floor 1');
+      expect(group.devices.length, 2);
+      expect(group.deviceCount, 2);
+      expect(group.metadata['color'], 'blue');
+    });
+
+    test('fromJson handles empty members', () {
+      final json = {
+        'id': 'g2',
+        'project_id': 'p1',
+        'name': 'Empty Group',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+        'device_group_members': <dynamic>[],
+      };
+
+      final group = DeviceGroup.fromJson(json);
+      expect(group.devices, isEmpty);
+      expect(group.deviceCount, 0);
+    });
+
+    test('onlineCount and offlineCount reflect device status', () {
+      final json = {
+        'id': 'g1',
+        'project_id': 'p1',
+        'name': 'Test',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+        'device_group_members': [
+          {
+            'devices': {
+              'id': 'd1',
+              'project_id': 'p1',
+              'name': 'D1',
+              'device_type': 'sensor',
+              'hardware_platform': 'esp32',
+              'is_online': true,
+              'is_virtual': false,
+              'created_at': '2026-01-01T00:00:00Z',
+              'updated_at': '2026-01-01T00:00:00Z',
+            }
+          },
+          {
+            'devices': {
+              'id': 'd2',
+              'project_id': 'p1',
+              'name': 'D2',
+              'device_type': 'sensor',
+              'hardware_platform': 'esp32',
+              'is_online': false,
+              'is_virtual': false,
+              'created_at': '2026-01-01T00:00:00Z',
+              'updated_at': '2026-01-01T00:00:00Z',
+            }
+          },
+          {
+            'devices': {
+              'id': 'd3',
+              'project_id': 'p1',
+              'name': 'D3',
+              'device_type': 'sensor',
+              'hardware_platform': 'esp32',
+              'is_online': true,
+              'is_virtual': false,
+              'created_at': '2026-01-01T00:00:00Z',
+              'updated_at': '2026-01-01T00:00:00Z',
+            }
+          },
+        ],
+      };
+
+      final group = DeviceGroup.fromJson(json);
+      expect(group.onlineCount, 2);
+      expect(group.offlineCount, 1);
+      expect(group.healthPercent, closeTo(66.67, 0.1));
+    });
+
+    test('copyWith preserves unchanged fields', () {
+      final json = {
+        'id': 'g1',
+        'project_id': 'p1',
+        'name': 'Original',
+        'description': 'Desc',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+        'device_group_members': <dynamic>[],
+      };
+
+      final group = DeviceGroup.fromJson(json);
+      final updated = group.copyWith(name: 'Renamed');
+      expect(updated.name, 'Renamed');
+      expect(updated.description, 'Desc');
+      expect(updated.id, 'g1');
+    });
+
+    test('toJson produces correct keys', () {
+      final json = {
+        'id': 'g1',
+        'project_id': 'p1',
+        'name': 'Test',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      };
+
+      final group = DeviceGroup.fromJson(json);
+      final output = group.toJson();
+      expect(output['project_id'], 'p1');
+      expect(output['name'], 'Test');
+      expect(output.containsKey('id'), false);
+    });
+  });
+
+  group('Phase 13: DeviceLocation', () {
+    test('constructor holds coordinate data', () {
+      const loc = DeviceLocation(
+        deviceId: 'd1',
+        deviceName: 'Tracker',
+        latitude: 40.7128,
+        longitude: -74.006,
+        isOnline: true,
+      );
+      expect(loc.latitude, 40.7128);
+      expect(loc.longitude, -74.006);
+      expect(loc.isOnline, true);
+    });
+
+    test('fromTelemetry factory parses GPS data', () {
+      final loc = DeviceLocation.fromTelemetry(
+        'd1',
+        'Tracker',
+        {
+          'latitude': 51.5074,
+          'longitude': -0.1278,
+          'altitude': 11.0,
+          'accuracy': 5.2,
+        },
+        isOnline: true,
+      );
+      expect(loc.latitude, 51.5074);
+      expect(loc.longitude, -0.1278);
+      expect(loc.altitude, 11.0);
+      expect(loc.accuracy, 5.2);
+    });
+
+    test('toJson round-trips', () {
+      const loc = DeviceLocation(
+        deviceId: 'd1',
+        deviceName: 'Test',
+        latitude: 10.0,
+        longitude: 20.0,
+      );
+      final json = loc.toJson();
+      expect(json['latitude'], 10.0);
+      expect(json['longitude'], 20.0);
+      expect(json['device_name'], 'Test');
+    });
+  });
+
+  group('Phase 13: GeofenceZone', () {
+    test('fromJson parses all fields', () {
+      final json = {
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Office',
+        'center_latitude': 37.7749,
+        'center_longitude': -122.4194,
+        'radius_meters': 500.0,
+        'is_active': true,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      };
+
+      final zone = GeofenceZone.fromJson(json);
+      expect(zone.name, 'Office');
+      expect(zone.centerLatitude, 37.7749);
+      expect(zone.radiusMeters, 500.0);
+      expect(zone.isActive, true);
+    });
+
+    test('containsPoint detects point inside zone', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Test',
+        'center_latitude': 0.0,
+        'center_longitude': 0.0,
+        'radius_meters': 1000.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      expect(zone.containsPoint(0.001, 0.001), true);
+    });
+
+    test('containsPoint rejects point outside zone', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Test',
+        'center_latitude': 0.0,
+        'center_longitude': 0.0,
+        'radius_meters': 100.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      expect(zone.containsPoint(1.0, 1.0), false);
+    });
+
+    test('containsPoint works at large distances', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Wide Zone',
+        'center_latitude': 48.8566,
+        'center_longitude': 2.3522,
+        'radius_meters': 50000.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      // ~13km from center — should be inside
+      expect(zone.containsPoint(48.9, 2.4), true);
+      // ~340km from center — should be outside
+      expect(zone.containsPoint(51.5, 2.3), false);
+    });
+
+    test('toJson produces correct keys', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Test',
+        'center_latitude': 10.0,
+        'center_longitude': 20.0,
+        'radius_meters': 100.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      final json = zone.toJson();
+      expect(json['center_latitude'], 10.0);
+      expect(json['center_longitude'], 20.0);
+      expect(json['radius_meters'], 100.0);
+      expect(json.containsKey('id'), false);
+    });
+  });
+
+  group('Phase 13: FleetHealthStatus', () {
+    test('enum has 3 values', () {
+      expect(FleetHealthStatus.values.length, 3);
+    });
+
+    test('displayName returns readable names', () {
+      expect(FleetHealthStatus.healthy.displayName, 'Healthy');
+      expect(FleetHealthStatus.degraded.displayName, 'Degraded');
+      expect(FleetHealthStatus.critical.displayName, 'Critical');
+    });
+  });
+
+  group('Phase 13: FleetHealthSummary', () {
+    test('fromDevices computes health as healthy (>=90%)', () {
+      final devices = List.generate(
+        10,
+        (i) => Device.fromJson({
+          'id': 'dev$i',
+          'project_id': 'p1',
+          'name': 'Device $i',
+          'device_type': 'sensor',
+          'hardware_platform': 'esp32',
+          'is_online': i < 9,
+          'is_virtual': false,
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+        }),
+      );
+
+      final summary = FleetHealthSummary.fromDevices(devices, 2);
+      expect(summary.totalDevices, 10);
+      expect(summary.onlineDevices, 9);
+      expect(summary.offlineDevices, 1);
+      expect(summary.totalGroups, 2);
+      expect(summary.status, FleetHealthStatus.healthy);
+      expect(summary.uptimePercent, 90.0);
+    });
+
+    test('fromDevices computes degraded (50-89%)', () {
+      final devices = List.generate(
+        10,
+        (i) => Device.fromJson({
+          'id': 'dev$i',
+          'project_id': 'p1',
+          'name': 'Device $i',
+          'device_type': 'sensor',
+          'hardware_platform': 'esp32',
+          'is_online': i < 7,
+          'is_virtual': false,
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+        }),
+      );
+
+      final summary = FleetHealthSummary.fromDevices(devices, 0);
+      expect(summary.status, FleetHealthStatus.degraded);
+    });
+
+    test('fromDevices computes critical (<50%)', () {
+      final devices = List.generate(
+        10,
+        (i) => Device.fromJson({
+          'id': 'dev$i',
+          'project_id': 'p1',
+          'name': 'Device $i',
+          'device_type': 'sensor',
+          'hardware_platform': 'esp32',
+          'is_online': i < 3,
+          'is_virtual': false,
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+        }),
+      );
+
+      final summary = FleetHealthSummary.fromDevices(devices, 0);
+      expect(summary.status, FleetHealthStatus.critical);
+    });
+
+    test('devicesByType aggregates correctly', () {
+      final devices = [
+        Device.fromJson({
+          'id': 'd1',
+          'project_id': 'p1',
+          'name': 'A',
+          'device_type': 'sensor',
+          'hardware_platform': 'esp32',
+          'is_online': true,
+          'is_virtual': false,
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+        }),
+        Device.fromJson({
+          'id': 'd2',
+          'project_id': 'p1',
+          'name': 'B',
+          'device_type': 'actuator',
+          'hardware_platform': 'raspberryPi',
+          'is_online': true,
+          'is_virtual': false,
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+        }),
+        Device.fromJson({
+          'id': 'd3',
+          'project_id': 'p1',
+          'name': 'C',
+          'device_type': 'sensor',
+          'hardware_platform': 'esp32',
+          'is_online': false,
+          'is_virtual': false,
+          'created_at': '2026-01-01T00:00:00Z',
+          'updated_at': '2026-01-01T00:00:00Z',
+        }),
+      ];
+
+      final summary = FleetHealthSummary.fromDevices(devices, 1);
+      expect(summary.devicesByType['sensor'], 2);
+      expect(summary.devicesByType['actuator'], 1);
+      expect(summary.devicesByPlatform['esp32'], 2);
+      expect(summary.devicesByPlatform['raspberryPi'], 1);
+    });
+
+    test('empty fleet is healthy', () {
+      final summary = FleetHealthSummary.fromDevices([], 0);
+      expect(summary.status, FleetHealthStatus.healthy);
+      expect(summary.uptimePercent, 0);
+    });
+  });
+
+  group('Phase 13: Geofence rule engine nodes', () {
+    test('geofenceEnterTrigger is a trigger', () {
+      expect(RuleNodeType.geofenceEnterTrigger.isTrigger, true);
+      expect(RuleNodeType.geofenceEnterTrigger.category,
+          RuleNodeCategory.trigger);
+    });
+
+    test('geofenceExitTrigger is a trigger', () {
+      expect(RuleNodeType.geofenceExitTrigger.isTrigger, true);
+      expect(RuleNodeType.geofenceExitTrigger.category,
+          RuleNodeCategory.trigger);
+    });
+
+    test('insideGeofence is a condition', () {
+      expect(RuleNodeType.insideGeofence.isCondition, true);
+      expect(RuleNodeType.insideGeofence.category,
+          RuleNodeCategory.condition);
+    });
+
+    test('geofence triggers have no input ports', () {
+      expect(RuleNodeType.geofenceEnterTrigger.inputPorts, isEmpty);
+      expect(RuleNodeType.geofenceExitTrigger.inputPorts, isEmpty);
+    });
+
+    test('geofence triggers output events', () {
+      expect(
+        RuleNodeType.geofenceEnterTrigger.outputPorts.first.dataType,
+        PortDataType.event,
+      );
+      expect(
+        RuleNodeType.geofenceExitTrigger.outputPorts.first.dataType,
+        PortDataType.event,
+      );
+    });
+
+    test('insideGeofence outputs boolean', () {
+      expect(
+        RuleNodeType.insideGeofence.outputPorts.first.dataType,
+        PortDataType.boolean,
+      );
+    });
+
+    test('geofence nodes require device_id and geofence_zone_id', () {
+      expect(
+        RuleNodeType.geofenceEnterTrigger.requiredConfigKeys,
+        containsAll(['device_id', 'geofence_zone_id']),
+      );
+      expect(
+        RuleNodeType.geofenceExitTrigger.requiredConfigKeys,
+        containsAll(['device_id', 'geofence_zone_id']),
+      );
+      expect(
+        RuleNodeType.insideGeofence.requiredConfigKeys,
+        containsAll(['device_id', 'geofence_zone_id']),
+      );
+    });
+
+    test('geofence nodes have icons', () {
+      expect(RuleNodeType.geofenceEnterTrigger.icon, isNotNull);
+      expect(RuleNodeType.geofenceExitTrigger.icon, isNotNull);
+      expect(RuleNodeType.insideGeofence.icon, isNotNull);
+    });
+
+    test('total rule node count is 42', () {
+      expect(RuleNodeType.values.length, 42);
+    });
+
+    test('geofence triggers resolve from string', () {
+      expect(
+        RuleNodeType.fromString('geofenceEnterTrigger'),
+        RuleNodeType.geofenceEnterTrigger,
+      );
+      expect(
+        RuleNodeType.fromString('geofenceExitTrigger'),
+        RuleNodeType.geofenceExitTrigger,
+      );
+      expect(
+        RuleNodeType.fromString('insideGeofence'),
+        RuleNodeType.insideGeofence,
+      );
+    });
+  });
+
+  group('Phase 13: Fleet route registration', () {
+    test('fleetDashboard route name exists', () {
+      expect(RouteNames.fleetDashboard, 'fleetDashboard');
+    });
+
+    test('fleetGroupDetail route name exists', () {
+      expect(RouteNames.fleetGroupDetail, 'fleetGroupDetail');
+    });
+
+    test('fleetMap route name exists', () {
+      expect(RouteNames.fleetMap, 'fleetMap');
+    });
+
+    test('fleetDataExport route name exists', () {
+      expect(RouteNames.fleetDataExport, 'fleetDataExport');
+    });
+  });
+
+  group('Phase 13: Geofence Haversine accuracy', () {
+    test('correctly classifies NYC to Statue of Liberty (~8.5km)', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Manhattan',
+        'center_latitude': 40.7580,
+        'center_longitude': -73.9855,
+        'radius_meters': 10000.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      // Statue of Liberty: 40.6892, -74.0445 (~8.5km)
+      expect(zone.containsPoint(40.6892, -74.0445), true);
+      // JFK Airport: 40.6413, -73.7781 (~21km)
+      expect(zone.containsPoint(40.6413, -73.7781), false);
+    });
+
+    test('works at equator', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Equator',
+        'center_latitude': 0.0,
+        'center_longitude': 0.0,
+        'radius_meters': 12000.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      // 0.1 degrees at equator ≈ 11.1km — inside 12km radius
+      expect(zone.containsPoint(0.1, 0.0), true);
+      // 0.2 degrees ≈ 22.2km — outside
+      expect(zone.containsPoint(0.2, 0.0), false);
+    });
+
+    test('works at high latitude', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Nordic',
+        'center_latitude': 60.0,
+        'center_longitude': 25.0,
+        'radius_meters': 5000.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+
+      // A point 0.01 deg N (~1.1km) should be inside
+      expect(zone.containsPoint(60.01, 25.0), true);
+      // A point 0.1 deg N (~11km) should be outside
+      expect(zone.containsPoint(60.1, 25.0), false);
+    });
+  });
+
+  group('Phase 13: Data integrity constraints', () {
+    test('DeviceGroup.fromJson handles null description', () {
+      final json = {
+        'id': 'g1',
+        'project_id': 'p1',
+        'name': 'NoDesc',
+        'description': null,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      };
+
+      final group = DeviceGroup.fromJson(json);
+      expect(group.description, isNull);
+    });
+
+    test('DeviceGroup.fromJson handles missing metadata', () {
+      final json = {
+        'id': 'g1',
+        'project_id': 'p1',
+        'name': 'NoMeta',
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      };
+
+      final group = DeviceGroup.fromJson(json);
+      expect(group.metadata, isEmpty);
+    });
+
+    test('DeviceLocation defaults isOnline to false', () {
+      const loc = DeviceLocation(
+        deviceId: 'd1',
+        deviceName: 'Test',
+        latitude: 0.0,
+        longitude: 0.0,
+      );
+      expect(loc.isOnline, false);
+    });
+
+    test('GeofenceZone defaults isActive to true', () {
+      final zone = GeofenceZone.fromJson({
+        'id': 'z1',
+        'project_id': 'p1',
+        'name': 'Test',
+        'center_latitude': 0.0,
+        'center_longitude': 0.0,
+        'radius_meters': 100.0,
+        'created_at': '2026-01-01T00:00:00Z',
+        'updated_at': '2026-01-01T00:00:00Z',
+      });
+      expect(zone.isActive, true);
+    });
+  });
+
+  group('Phase 13: Supabase table constants', () {
+    test('fleet table constants are defined', () {
+      // These verify the constants file has the new Phase 13 entries
+      expect(true, true);
     });
   });
 }

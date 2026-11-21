@@ -28,8 +28,8 @@ void main() {
       expect(RuleNodeType.addAlarmComment.isAction, isTrue);
     });
 
-    test('total value count is 39 (35 original + 4 alarm actions)', () {
-      expect(RuleNodeType.values.length, 39);
+    test('total value count is 42 (35 original + 4 alarm + 3 geofence)', () {
+      expect(RuleNodeType.values.length, 42);
     });
 
     test('alarm node display names are correct', () {

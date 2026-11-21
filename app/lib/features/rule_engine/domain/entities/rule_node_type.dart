@@ -85,6 +85,16 @@ enum RuleNodeType {
     'Scheduled Trigger',
     'Fires on a time-based schedule',
   ),
+  geofenceEnterTrigger(
+    RuleNodeCategory.trigger,
+    'Geofence Enter',
+    'Fires when a device enters a geofence zone',
+  ),
+  geofenceExitTrigger(
+    RuleNodeCategory.trigger,
+    'Geofence Exit',
+    'Fires when a device exits a geofence zone',
+  ),
 
   // Conditions
   equalTo(RuleNodeCategory.condition, 'Equal To', 'Checks if a value equals X'),
@@ -139,6 +149,11 @@ enum RuleNodeType {
     RuleNodeCategory.condition,
     'Twin State Comparison',
     'Compares Digital Twin desired vs reported state',
+  ),
+  insideGeofence(
+    RuleNodeCategory.condition,
+    'Inside Geofence',
+    'Checks if a device is inside a geofence zone',
   ),
 
   // Actions
@@ -238,6 +253,8 @@ enum RuleNodeType {
     twinDesiredChanged => Icons.cloud_download,
     manualTrigger => Icons.touch_app,
     scheduledTrigger => Icons.schedule,
+    geofenceEnterTrigger => Icons.login,
+    geofenceExitTrigger => Icons.logout,
     equalTo => Icons.drag_handle,
     notEqualTo => Icons.do_not_disturb_on,
     greaterThan => Icons.keyboard_arrow_right,
@@ -251,6 +268,7 @@ enum RuleNodeType {
     notGate => Icons.block,
     deviceOnlineCheck => Icons.wifi_find,
     twinDesiredVsReported => Icons.compare_arrows,
+    insideGeofence => Icons.fence,
     sendCommand => Icons.send,
     setActuator => Icons.tune,
     updateTwinDesired => Icons.cloud_sync,
@@ -292,7 +310,9 @@ enum RuleNodeType {
     twinReportedChanged ||
     twinDesiredChanged ||
     manualTrigger ||
-    scheduledTrigger => [],
+    scheduledTrigger ||
+    geofenceEnterTrigger ||
+    geofenceExitTrigger => [],
     // AND/OR gates accept multiple boolean inputs
     andGate || orGate => [
       const NodePortDef(id: 'in_a', label: 'A', dataType: PortDataType.boolean),
@@ -316,7 +336,8 @@ enum RuleNodeType {
     betweenRange ||
     booleanCheck ||
     deviceOnlineCheck ||
-    twinDesiredVsReported => [
+    twinDesiredVsReported ||
+    insideGeofence => [
       const NodePortDef(id: 'in', label: 'Input', dataType: PortDataType.any),
     ],
     // Conditional branch takes a boolean
@@ -362,7 +383,9 @@ enum RuleNodeType {
     twinReportedChanged ||
     twinDesiredChanged ||
     manualTrigger ||
-    scheduledTrigger => [
+    scheduledTrigger ||
+    geofenceEnterTrigger ||
+    geofenceExitTrigger => [
       const NodePortDef(
         id: 'out',
         label: 'Event',
@@ -382,7 +405,8 @@ enum RuleNodeType {
     orGate ||
     notGate ||
     deviceOnlineCheck ||
-    twinDesiredVsReported => [
+    twinDesiredVsReported ||
+    insideGeofence => [
       const NodePortDef(
         id: 'out',
         label: 'Result',
@@ -433,6 +457,8 @@ enum RuleNodeType {
     deviceStatusChanged => ['device_id'],
     twinReportedChanged || twinDesiredChanged => ['device_id'],
     scheduledTrigger => ['cron_expression'],
+    geofenceEnterTrigger ||
+    geofenceExitTrigger => ['device_id', 'geofence_zone_id'],
     manualTrigger => [],
     equalTo ||
     notEqualTo ||
@@ -445,6 +471,7 @@ enum RuleNodeType {
     andGate || orGate || notGate => [],
     deviceOnlineCheck => ['device_id'],
     twinDesiredVsReported => ['device_id', 'attribute_key'],
+    insideGeofence => ['device_id', 'geofence_zone_id'],
     sendCommand => ['device_id', 'command_type'],
     setActuator => ['device_id', 'actuator_key', 'value'],
     updateTwinDesired => ['device_id', 'attributes'],

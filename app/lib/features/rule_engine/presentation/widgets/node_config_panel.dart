@@ -234,6 +234,17 @@ class _NodeConfigPanelState extends State<NodeConfigPanel> {
         _stringField('alarm_key', 'Alarm Key', 'Key of alarm to comment on'),
         _stringField('comment', 'Comment', 'Comment text to add'),
       ],
+      RuleNodeType.geofenceEnterTrigger ||
+      RuleNodeType.geofenceExitTrigger => [
+        _deviceIdField(),
+        _stringField(
+            'geofence_zone_id', 'Geofence Zone ID', 'UUID of the zone'),
+      ],
+      RuleNodeType.insideGeofence => [
+        _deviceIdField(),
+        _stringField(
+            'geofence_zone_id', 'Geofence Zone ID', 'UUID of the zone'),
+      ],
     };
   }
 

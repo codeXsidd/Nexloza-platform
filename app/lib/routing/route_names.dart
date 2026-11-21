@@ -106,4 +106,10 @@ abstract final class RouteNames {
   static const String voiceCommand = 'voiceCommand';
   static const String voiceSettings = 'voiceSettings';
   static const String voiceIntegrations = 'voiceIntegrations';
+
+  // Phase 13: Fleet Management
+  static const String fleetDashboard = 'fleetDashboard';
+  static const String fleetGroupDetail = 'fleetGroupDetail';
+  static const String fleetMap = 'fleetMap';
+  static const String fleetDataExport = 'fleetDataExport';
 }
