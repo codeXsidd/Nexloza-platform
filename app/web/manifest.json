@@ -1,11 +1,11 @@
 {
-    "name": "nexloza",
-    "short_name": "nexloza",
+    "name": "NexIoza — Universal IoT Platform",
+    "short_name": "NexIoza",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0D0F2B",
+    "theme_color": "#0D0F2B",
+    "description": "One platform, unlimited IoT projects. Multi-user, multi-project IoT with real-time MQTT telemetry, automation, dashboards, and AI assistance.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

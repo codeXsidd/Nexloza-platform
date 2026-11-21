@@ -1,10 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../theme/app_spacing.dart';
 import '../../../../shared/widgets/app_button.dart';
 
 class EmailVerificationScreen extends StatelessWidget {
   const EmailVerificationScreen({super.key});
+
+  Future<void> _openEmailApp(BuildContext context) async {
+    final uri = Uri(scheme: 'mailto');
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri);
+    } else {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not open email app')),
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +45,10 @@ class EmailVerificationScreen extends StatelessWidget {
                   textAlign: TextAlign.center,
                 ),
                 AppSpacing.verticalXl,
-                AppButton(label: 'Open Email App', onPressed: () {}),
+                AppButton(
+                  label: 'Open Email App',
+                  onPressed: () => _openEmailApp(context),
+                ),
               ],
             ),
           ),

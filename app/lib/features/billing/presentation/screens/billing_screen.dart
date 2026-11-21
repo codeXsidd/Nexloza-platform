@@ -174,7 +174,15 @@ class _PlanCard extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 child: FilledButton(
-                  onPressed: () {},
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'Plan change to ${plan.name} requires billing configuration',
+                        ),
+                      ),
+                    );
+                  },
                   child: Text(plan.monthlyPrice == 0 ? 'Downgrade' : 'Upgrade'),
                 ),
               ),

@@ -106,7 +106,11 @@ Widget buildButton(
     data,
     child: Center(
       child: FilledButton.icon(
-        onPressed: () {},
+        onPressed: () {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Executing: $label')),
+          );
+        },
         icon: const Icon(Icons.play_arrow, size: 18),
         label: Text(label),
       ),
@@ -194,7 +198,11 @@ Widget buildNumericInput(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         IconButton.filled(
-          onPressed: () {},
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Decrement command sent')),
+            );
+          },
           icon: const Icon(Icons.remove, size: 18),
         ),
         Padding(
@@ -207,7 +215,11 @@ Widget buildNumericInput(
           ),
         ),
         IconButton.filled(
-          onPressed: () {},
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Increment command sent')),
+            );
+          },
           icon: const Icon(Icons.add, size: 18),
         ),
       ],

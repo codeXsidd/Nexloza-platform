@@ -119,7 +119,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         child: IconButton(
                           icon: const Icon(Icons.camera_alt, size: 18),
                           color: theme.colorScheme.onPrimary,
-                          onPressed: () {},
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                  'Avatar upload requires storage configuration',
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),

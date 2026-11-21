@@ -220,7 +220,17 @@ class _TwoFactorCard extends StatelessWidget {
               : 'Add an extra layer of security',
         ),
         trailing: FilledButton.tonal(
-          onPressed: () {},
+          onPressed: () {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  config.isEnabled
+                      ? '2FA management requires backend configuration'
+                      : '2FA setup requires backend configuration',
+                ),
+              ),
+            );
+          },
           child: Text(config.isEnabled ? 'Manage' : 'Enable'),
         ),
       ),
