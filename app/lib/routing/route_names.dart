@@ -112,4 +112,9 @@ abstract final class RouteNames {
   static const String fleetGroupDetail = 'fleetGroupDetail';
   static const String fleetMap = 'fleetMap';
   static const String fleetDataExport = 'fleetDataExport';
+
+  // Phase 14: Audit, OTA, Real-Time
+  static const String auditLogs = 'auditLogs';
+  static const String otaDeployment = 'otaDeployment';
+  static const String realTimeDashboard = 'realTimeDashboard';
 }

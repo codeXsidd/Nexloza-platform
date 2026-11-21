@@ -72,6 +72,28 @@ class QuickActionsWidget extends StatelessWidget {
                   label: 'Alarms',
                   onTap: () => context.pushNamed(RouteNames.alarms),
                 ),
+                _ActionChip(
+                  icon: Icons.devices_other,
+                  label: 'Fleet',
+                  onTap: () => context.pushNamed(RouteNames.fleetDashboard,
+                      pathParameters: {'projectId': ''}),
+                ),
+                _ActionChip(
+                  icon: Icons.mic,
+                  label: 'Voice',
+                  onTap: () => context.pushNamed(RouteNames.voiceCommand),
+                ),
+                _ActionChip(
+                  icon: Icons.system_update,
+                  label: 'Firmware',
+                  onTap: () => context.pushNamed(RouteNames.firmware),
+                ),
+                _ActionChip(
+                  icon: Icons.history,
+                  label: 'Audit Log',
+                  onTap: () => context.pushNamed(RouteNames.auditLogs,
+                      pathParameters: {'projectId': ''}),
+                ),
               ],
             ),
           ],

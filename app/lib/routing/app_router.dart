@@ -72,6 +72,8 @@ import '../features/fleet/presentation/screens/fleet_dashboard_screen.dart';
 import '../features/fleet/presentation/screens/fleet_group_detail_screen.dart';
 import '../features/fleet/presentation/screens/fleet_map_screen.dart';
 import '../features/fleet/presentation/screens/fleet_data_export_screen.dart';
+import '../features/audit/presentation/screens/audit_log_screen.dart';
+import '../features/realtime/presentation/screens/realtime_dashboard_screen.dart';
 import '../shared/widgets/app_scaffold.dart';
 import '../shared/widgets/not_found_screen.dart';
 import 'route_names.dart';
@@ -618,6 +620,26 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: RouteNames.voiceIntegrations,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const VoiceIntegrationsScreen(),
+      ),
+
+      // Phase 14: Audit Trail
+      GoRoute(
+        path: '/audit/:projectId',
+        name: RouteNames.auditLogs,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => AuditLogScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
+      ),
+
+      // Phase 14: Real-Time Monitor
+      GoRoute(
+        path: '/realtime/:projectId',
+        name: RouteNames.realTimeDashboard,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => RealtimeDashboardScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
       ),
 
       // Phase 13: Fleet Management routes

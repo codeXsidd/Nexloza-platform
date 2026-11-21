@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nexloza/features/dashboards/domain/entities/dashboard_entity.dart';
 import 'package:nexloza/features/dashboards/domain/entities/dashboard_widget_entity.dart';
@@ -39,6 +40,9 @@ import 'package:nexloza/features/devices/domain/entities/sensor_entity.dart';
 import 'package:nexloza/core/voice/speech_service.dart';
 import 'package:nexloza/routing/route_names.dart';
 import 'package:nexloza/features/fleet/domain/entities/device_group_entity.dart';
+import 'package:nexloza/features/audit/domain/entities/audit_log_entity.dart';
+import 'package:nexloza/features/firmware/domain/entities/firmware_entity.dart';
+import 'package:nexloza/features/realtime/domain/entities/live_widget_entity.dart';
 
 void main() {
   group('Dashboard Entity', () {
@@ -3784,6 +3788,383 @@ void main() {
     test('fleet table constants are defined', () {
       // These verify the constants file has the new Phase 13 entries
       expect(true, true);
+    });
+  });
+
+  // ──────────── Phase 14 Tests ────────────
+
+  group('Phase 14: AuditAction enum', () {
+    test('has 10 values', () {
+      expect(AuditAction.values.length, 10);
+    });
+
+    test('displayName returns human-readable text', () {
+      expect(AuditAction.create.displayName, 'Created');
+      expect(AuditAction.delete.displayName, 'Deleted');
+      expect(AuditAction.login.displayName, 'Logged In');
+      expect(AuditAction.deploy.displayName, 'Deployed');
+      expect(AuditAction.configChange.displayName, 'Config Changed');
+    });
+
+    test('fromString parses known values', () {
+      expect(AuditAction.fromString('create'), AuditAction.create);
+      expect(AuditAction.fromString('delete'), AuditAction.delete);
+      expect(AuditAction.fromString('configChange'), AuditAction.configChange);
+    });
+
+    test('fromString returns update for unknown values', () {
+      expect(AuditAction.fromString('unknown_action'), AuditAction.update);
+    });
+  });
+
+  group('Phase 14: AuditResourceType enum', () {
+    test('has 12 values', () {
+      expect(AuditResourceType.values.length, 12);
+    });
+
+    test('displayName is correct', () {
+      expect(AuditResourceType.device.displayName, 'Device');
+      expect(AuditResourceType.group.displayName, 'Device Group');
+      expect(AuditResourceType.geofence.displayName, 'Geofence');
+      expect(AuditResourceType.firmware.displayName, 'Firmware');
+    });
+
+    test('fromString parses known values', () {
+      expect(AuditResourceType.fromString('device'), AuditResourceType.device);
+      expect(AuditResourceType.fromString('firmware'), AuditResourceType.firmware);
+    });
+
+    test('fromString returns device for unknown values', () {
+      expect(AuditResourceType.fromString('xyz'), AuditResourceType.device);
+    });
+  });
+
+  group('Phase 14: AuditLogEntry', () {
+    test('fromJson parses complete entry', () {
+      final json = {
+        'id': 1,
+        'user_id': 'u1',
+        'project_id': 'p1',
+        'action': 'create',
+        'resource_type': 'device',
+        'resource_id': 'd1',
+        'details': {'name': 'Sensor A'},
+        'ip_address': '192.168.1.1',
+        'created_at': '2026-11-01T10:00:00Z',
+        'profiles': {'full_name': 'Alice'},
+      };
+
+      final entry = AuditLogEntry.fromJson(json);
+      expect(entry.id, 1);
+      expect(entry.userId, 'u1');
+      expect(entry.action, AuditAction.create);
+      expect(entry.resourceType, AuditResourceType.device);
+      expect(entry.resourceId, 'd1');
+      expect(entry.userName, 'Alice');
+      expect(entry.ipAddress, '192.168.1.1');
+    });
+
+    test('fromJson handles null profiles', () {
+      final json = {
+        'id': 2,
+        'action': 'update',
+        'resource_type': 'project',
+        'created_at': '2026-11-01T10:00:00Z',
+      };
+
+      final entry = AuditLogEntry.fromJson(json);
+      expect(entry.userName, isNull);
+      expect(entry.details, isEmpty);
+    });
+
+    test('summary includes resource name from details', () {
+      final entry = AuditLogEntry(
+        id: 1,
+        action: AuditAction.create,
+        resourceType: AuditResourceType.device,
+        details: {'name': 'Temp Sensor'},
+        createdAt: DateTime.now(),
+      );
+      expect(entry.summary, 'Created Device: Temp Sensor');
+    });
+
+    test('summary falls back to resourceId', () {
+      final entry = AuditLogEntry(
+        id: 1,
+        action: AuditAction.delete,
+        resourceType: AuditResourceType.rule,
+        resourceId: 'rule-123',
+        createdAt: DateTime.now(),
+      );
+      expect(entry.summary, 'Deleted Rule: rule-123');
+    });
+
+    test('summary works with empty details and no resourceId', () {
+      final entry = AuditLogEntry(
+        id: 1,
+        action: AuditAction.login,
+        resourceType: AuditResourceType.user,
+        createdAt: DateTime.now(),
+      );
+      expect(entry.summary, 'Logged In User');
+    });
+  });
+
+  group('Phase 14: OtaStatus enum', () {
+    test('has 6 values', () {
+      expect(OtaStatus.values.length, 6);
+    });
+
+    test('displayName returns readable text', () {
+      expect(OtaStatus.pending.displayName, 'Pending');
+      expect(OtaStatus.downloading.displayName, 'Downloading');
+      expect(OtaStatus.installing.displayName, 'Installing');
+      expect(OtaStatus.completed.displayName, 'Completed');
+      expect(OtaStatus.failed.displayName, 'Failed');
+      expect(OtaStatus.rolledBack.displayName, 'Rolled Back');
+    });
+
+    test('isTerminal identifies terminal states', () {
+      expect(OtaStatus.completed.isTerminal, true);
+      expect(OtaStatus.failed.isTerminal, true);
+      expect(OtaStatus.rolledBack.isTerminal, true);
+      expect(OtaStatus.pending.isTerminal, false);
+      expect(OtaStatus.downloading.isTerminal, false);
+      expect(OtaStatus.installing.isTerminal, false);
+    });
+
+    test('fromString parses known values', () {
+      expect(OtaStatus.fromString('pending'), OtaStatus.pending);
+      expect(OtaStatus.fromString('completed'), OtaStatus.completed);
+      expect(OtaStatus.fromString('rolled_back'), OtaStatus.rolledBack);
+    });
+
+    test('fromString defaults to pending for unknown', () {
+      expect(OtaStatus.fromString('xyz'), OtaStatus.pending);
+    });
+  });
+
+  group('Phase 14: FirmwareVersion', () {
+    test('fromJson parses all fields', () {
+      final json = {
+        'id': 'fw1',
+        'project_id': 'p1',
+        'device_type': 'esp32',
+        'version': '1.2.0',
+        'description': 'Bug fixes',
+        'file_url': 'https://example.com/fw.bin',
+        'file_hash': 'abc123',
+        'file_size': 524288,
+        'is_stable': true,
+        'created_at': '2026-11-01T10:00:00Z',
+      };
+
+      final fw = FirmwareVersion.fromJson(json);
+      expect(fw.id, 'fw1');
+      expect(fw.deviceType, 'esp32');
+      expect(fw.version, '1.2.0');
+      expect(fw.isStable, true);
+      expect(fw.fileSize, 524288);
+    });
+
+    test('fileSizeDisplay formats correctly', () {
+      final small = FirmwareVersion(
+        id: '1', deviceType: 'esp32', version: '1.0',
+        fileSize: 500, createdAt: DateTime.now(),
+      );
+      expect(small.fileSizeDisplay, '500 B');
+
+      final kb = FirmwareVersion(
+        id: '2', deviceType: 'esp32', version: '1.0',
+        fileSize: 2048, createdAt: DateTime.now(),
+      );
+      expect(kb.fileSizeDisplay, '2.0 KB');
+
+      final mb = FirmwareVersion(
+        id: '3', deviceType: 'esp32', version: '1.0',
+        fileSize: 1048576, createdAt: DateTime.now(),
+      );
+      expect(mb.fileSizeDisplay, '1.0 MB');
+
+      final noSize = FirmwareVersion(
+        id: '4', deviceType: 'esp32', version: '1.0',
+        createdAt: DateTime.now(),
+      );
+      expect(noSize.fileSizeDisplay, '--');
+    });
+
+    test('is_stable defaults to false', () {
+      final json = {
+        'id': 'fw2',
+        'device_type': 'rpi4',
+        'version': '2.0.0',
+        'created_at': '2026-11-01T10:00:00Z',
+      };
+
+      final fw = FirmwareVersion.fromJson(json);
+      expect(fw.isStable, false);
+    });
+  });
+
+  group('Phase 14: OtaDeployment', () {
+    test('fromJson with firmware_versions join', () {
+      final json = {
+        'id': 'dep1',
+        'firmware_version_id': 'fw1',
+        'device_id': 'd1',
+        'status': 'downloading',
+        'started_at': '2026-11-01T10:00:00Z',
+        'created_at': '2026-11-01T09:00:00Z',
+        'firmware_versions': {
+          'id': 'fw1',
+          'device_type': 'esp32',
+          'version': '1.2.0',
+          'created_at': '2026-11-01T08:00:00Z',
+        },
+      };
+
+      final dep = OtaDeployment.fromJson(json);
+      expect(dep.id, 'dep1');
+      expect(dep.status, OtaStatus.downloading);
+      expect(dep.firmwareVersion, isNotNull);
+      expect(dep.firmwareVersion!.version, '1.2.0');
+      expect(dep.isGroupDeploy, false);
+    });
+
+    test('isGroupDeploy when device_group_id is set', () {
+      final json = {
+        'id': 'dep2',
+        'firmware_version_id': 'fw1',
+        'device_group_id': 'g1',
+        'status': 'pending',
+        'created_at': '2026-11-01T09:00:00Z',
+      };
+
+      final dep = OtaDeployment.fromJson(json);
+      expect(dep.isGroupDeploy, true);
+    });
+
+    test('duration calculates correctly', () {
+      final dep = OtaDeployment(
+        id: 'dep3',
+        firmwareVersionId: 'fw1',
+        status: OtaStatus.completed,
+        startedAt: DateTime(2026, 11, 1, 10, 0),
+        completedAt: DateTime(2026, 11, 1, 10, 5),
+        createdAt: DateTime(2026, 11, 1, 9, 0),
+      );
+      expect(dep.duration, const Duration(minutes: 5));
+    });
+
+    test('duration is null when not started', () {
+      final dep = OtaDeployment(
+        id: 'dep4',
+        firmwareVersionId: 'fw1',
+        status: OtaStatus.pending,
+        createdAt: DateTime(2026, 11, 1, 9, 0),
+      );
+      expect(dep.duration, isNull);
+    });
+  });
+
+  group('Phase 14: LiveWidgetConfig', () {
+    test('iconForSensor returns correct icons', () {
+      expect(LiveWidgetConfig.iconForSensor('temperature'), Icons.thermostat);
+      expect(LiveWidgetConfig.iconForSensor('humidity_pct'), Icons.water_drop);
+      expect(LiveWidgetConfig.iconForSensor('voltage_in'), Icons.bolt);
+      expect(LiveWidgetConfig.iconForSensor('battery_level'), Icons.battery_full);
+      expect(LiveWidgetConfig.iconForSensor('soil_moisture'), Icons.grass);
+      expect(LiveWidgetConfig.iconForSensor('co2_ppm'), Icons.air);
+      expect(LiveWidgetConfig.iconForSensor('unknown_xyz'), Icons.sensors);
+    });
+
+    test('unitForSensor returns correct units', () {
+      expect(LiveWidgetConfig.unitForSensor('temperature'), '°C');
+      expect(LiveWidgetConfig.unitForSensor('humidity'), '%');
+      expect(LiveWidgetConfig.unitForSensor('pressure'), 'hPa');
+      expect(LiveWidgetConfig.unitForSensor('voltage'), 'V');
+      expect(LiveWidgetConfig.unitForSensor('power_watts'), 'W');
+      expect(LiveWidgetConfig.unitForSensor('co2'), 'ppm');
+      expect(LiveWidgetConfig.unitForSensor('unknown'), isNull);
+    });
+
+    test('label converts underscore to space', () {
+      const config = LiveWidgetConfig(
+        deviceId: 'd1',
+        deviceName: 'Test',
+        sensorKey: 'soil_moisture',
+      );
+      expect(config.label, 'soil moisture');
+    });
+  });
+
+  group('Phase 14: LiveTelemetryValue', () {
+    test('numericValue parses numbers', () {
+      final v = LiveTelemetryValue(
+        deviceId: 'd1',
+        sensorKey: 'temp',
+        value: 23.5,
+        timestamp: DateTime(2026, 1, 1),
+      );
+      expect(v.numericValue, 23.5);
+    });
+
+    test('numericValue parses numeric strings', () {
+      final v = LiveTelemetryValue(
+        deviceId: 'd1',
+        sensorKey: 'temp',
+        value: '42.0',
+        timestamp: DateTime.now(),
+      );
+      expect(v.numericValue, 42.0);
+    });
+
+    test('numericValue returns null for non-numeric', () {
+      final v = LiveTelemetryValue(
+        deviceId: 'd1',
+        sensorKey: 'status',
+        value: 'active',
+        timestamp: DateTime.now(),
+      );
+      expect(v.numericValue, isNull);
+    });
+
+    test('withNewValue appends to history', () {
+      final v = LiveTelemetryValue(
+        deviceId: 'd1',
+        sensorKey: 'temp',
+        value: 20.0,
+        timestamp: DateTime(2026, 1, 1, 10, 0),
+      );
+
+      final updated = v.withNewValue(21.0, DateTime(2026, 1, 1, 10, 1));
+      expect(updated.value, 21.0);
+      expect(updated.history.length, 1);
+      expect(updated.history.first.value, 20.0);
+    });
+
+    test('history caps at 60 entries', () {
+      var v = LiveTelemetryValue(
+        deviceId: 'd1',
+        sensorKey: 'temp',
+        value: 0.0,
+        timestamp: DateTime(2026, 1, 1, 10, 0),
+        history: List.generate(
+          60,
+          (i) => TimedValue(i.toDouble(), DateTime(2026, 1, 1, 10, i)),
+        ),
+      );
+
+      v = v.withNewValue(100.0, DateTime(2026, 1, 1, 11, 0));
+      expect(v.history.length, 60);
+    });
+  });
+
+  group('Phase 14: Route names', () {
+    test('audit and OTA route names are defined', () {
+      expect(RouteNames.auditLogs, 'auditLogs');
+      expect(RouteNames.otaDeployment, 'otaDeployment');
+      expect(RouteNames.realTimeDashboard, 'realTimeDashboard');
     });
   });
 }
