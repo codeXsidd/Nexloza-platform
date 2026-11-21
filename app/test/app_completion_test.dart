@@ -55,6 +55,8 @@ import 'package:nexloza/features/sdk_portal/domain/entities/sdk_entity.dart';
 import 'package:nexloza/features/security/domain/entities/security_entity.dart';
 import 'package:nexloza/features/app_health/domain/entities/app_health_entity.dart';
 import 'package:nexloza/core/constants/supabase_constants.dart';
+import 'package:nexloza/core/services/local_database_service.dart';
+import 'package:nexloza/core/services/offline_cache_provider.dart';
 
 void main() {
   group('Dashboard Entity', () {
@@ -4819,6 +4821,55 @@ void main() {
   });
 
   // ── Cross-phase: Supabase constants ──
+
+  // ── SQLite Offline Cache ──
+
+  group('Offline Cache: LocalDatabaseService', () {
+    test('LocalDatabaseService can be instantiated', () {
+      final db = LocalDatabaseService();
+      expect(db, isNotNull);
+    });
+  });
+
+  group('Offline Cache: OfflineCacheState', () {
+    test('default state', () {
+      const state = OfflineCacheState();
+      expect(state.isOnline, true);
+      expect(state.totalCached, 0);
+      expect(state.pendingCommands, 0);
+      expect(state.isInitialized, false);
+    });
+
+    test('totalCached sums all stats', () {
+      const state = OfflineCacheState(stats: {'projects': 3, 'devices': 10, 'dashboards': 2, 'telemetry': 50, 'pending_commands': 1});
+      expect(state.totalCached, 66);
+      expect(state.pendingCommands, 1);
+    });
+
+    test('staleness returns null for fresh sync', () {
+      final state = OfflineCacheState(syncTimes: {'cached_projects': DateTime.now()});
+      expect(state.staleness('cached_projects'), isNull);
+    });
+
+    test('staleness returns "never synced" for unknown table', () {
+      const state = OfflineCacheState();
+      expect(state.staleness('cached_projects'), 'never synced');
+    });
+
+    test('staleness returns time string for old sync', () {
+      final old = DateTime.now().subtract(const Duration(hours: 3));
+      final state = OfflineCacheState(syncTimes: {'cached_devices': old});
+      expect(state.staleness('cached_devices'), contains('h ago'));
+    });
+
+    test('copyWith preserves values', () {
+      const state = OfflineCacheState(isOnline: false, isInitialized: true);
+      final updated = state.copyWith(stats: {'projects': 5});
+      expect(updated.isOnline, false);
+      expect(updated.isInitialized, true);
+      expect(updated.stats['projects'], 5);
+    });
+  });
 
   group('Supabase constants for Phases 15-20', () {
     test('Phase 15 table constants', () {
