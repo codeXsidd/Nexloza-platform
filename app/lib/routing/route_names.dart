@@ -101,4 +101,9 @@ abstract final class RouteNames {
   // Phase 11: AI Intelligence
   static const String aiSettings = 'aiSettings';
   static const String ruleAiAssistant = 'ruleAiAssistant';
+
+  // Phase 12: Voice Control
+  static const String voiceCommand = 'voiceCommand';
+  static const String voiceSettings = 'voiceSettings';
+  static const String voiceIntegrations = 'voiceIntegrations';
 }

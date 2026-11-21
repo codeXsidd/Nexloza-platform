@@ -65,6 +65,9 @@ import '../features/rule_engine/presentation/screens/rule_dry_run_screen.dart';
 import '../features/device_templates/presentation/screens/device_templates_screen.dart';
 import '../features/firmware/presentation/screens/firmware_screen.dart';
 import '../features/developer_tools/presentation/screens/developer_tools_screen.dart';
+import '../features/voice/presentation/screens/voice_control_screen.dart';
+import '../features/voice/presentation/screens/voice_settings_screen.dart';
+import '../features/voice/presentation/screens/voice_integrations_screen.dart';
 import '../shared/widgets/app_scaffold.dart';
 import '../shared/widgets/not_found_screen.dart';
 import 'route_names.dart';
@@ -588,6 +591,29 @@ final routerProvider = Provider<GoRouter>((ref) {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) =>
             RuleAiScreen(projectId: state.uri.queryParameters['projectId']),
+      ),
+
+      // Phase 12: Voice Control routes
+      GoRoute(
+        path: '/voice-control',
+        name: RouteNames.voiceCommand,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => VoiceControlScreen(
+          projectId: state.uri.queryParameters['projectId'] ?? '',
+          userId: state.uri.queryParameters['userId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/voice-settings',
+        name: RouteNames.voiceSettings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const VoiceSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/voice-integrations',
+        name: RouteNames.voiceIntegrations,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const VoiceIntegrationsScreen(),
       ),
     ],
   );

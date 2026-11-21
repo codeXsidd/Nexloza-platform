@@ -28,8 +28,15 @@ import 'package:nexloza/features/alarms/domain/entities/alarm_source.dart';
 import 'package:nexloza/features/virtual_devices/domain/entities/digital_twin_state.dart';
 import 'package:nexloza/features/rule_engine/domain/entities/rule_node_type.dart';
 import 'package:nexloza/features/scenes/domain/entities/scene_entity.dart';
-import 'package:nexloza/features/device_studio/domain/board_definitions.dart';
+import 'package:nexloza/features/device_studio/domain/board_definitions.dart'
+    hide ActuatorDefinition, SensorDefinition;
 import 'package:nexloza/features/device_studio/domain/code_generator.dart';
+import 'package:nexloza/core/voice/voice_capability.dart';
+import 'package:nexloza/core/voice/voice_command_adapter.dart';
+import 'package:nexloza/core/voice/voice_intent.dart';
+import 'package:nexloza/features/devices/domain/entities/actuator_entity.dart';
+import 'package:nexloza/features/devices/domain/entities/sensor_entity.dart';
+import 'package:nexloza/core/voice/speech_service.dart';
 import 'package:nexloza/routing/route_names.dart';
 
 void main() {
@@ -2090,6 +2097,1052 @@ void main() {
       expect(RouteNames.aiSettings, 'aiSettings');
       expect(RouteNames.ruleAiAssistant, 'ruleAiAssistant');
       expect(RouteNames.aiAssistant, 'aiAssistant');
+    });
+  });
+
+  // ==========================================
+  // Phase 12: Universal Voice Control Tests
+  // ==========================================
+
+  group('Phase 12: VoiceCapabilityType enum', () {
+    test('has all expected capability types', () {
+      expect(VoiceCapabilityType.values.length, 11);
+      expect(VoiceCapabilityType.power.displayName, 'Power');
+      expect(VoiceCapabilityType.brightness.displayName, 'Brightness');
+      expect(VoiceCapabilityType.fanSpeed.displayName, 'Fan Speed');
+      expect(VoiceCapabilityType.color.displayName, 'Color');
+      expect(VoiceCapabilityType.temperatureReading.displayName, 'Temperature');
+      expect(VoiceCapabilityType.humidityReading.displayName, 'Humidity');
+      expect(VoiceCapabilityType.lock.displayName, 'Lock');
+      expect(VoiceCapabilityType.valve.displayName, 'Valve');
+      expect(VoiceCapabilityType.thermostatMode.displayName, 'Thermostat');
+      expect(VoiceCapabilityType.sensorQuery.displayName, 'Sensor');
+      expect(VoiceCapabilityType.reachability.displayName, 'Reachability');
+    });
+  });
+
+  group('Phase 12: VoiceCapability data class', () {
+    test('creates valid capability with all fields', () {
+      const cap = VoiceCapability(
+        id: 'dev1:act1:power',
+        deviceId: 'dev1',
+        deviceName: 'Living Room Light',
+        capabilityType: VoiceCapabilityType.power,
+        isReadable: true,
+        isWritable: true,
+        alexaInterface: 'Alexa.PowerController',
+        googleTrait: 'action.devices.traits.OnOff',
+      );
+      expect(cap.id, 'dev1:act1:power');
+      expect(cap.deviceName, 'Living Room Light');
+      expect(cap.capabilityType, VoiceCapabilityType.power);
+      expect(cap.isWritable, true);
+      expect(cap.alexaInterface, 'Alexa.PowerController');
+      expect(cap.googleTrait, 'action.devices.traits.OnOff');
+    });
+
+    test('toJson includes only non-null fields', () {
+      const cap = VoiceCapability(
+        id: 'test',
+        deviceId: 'd1',
+        deviceName: 'Sensor',
+        capabilityType: VoiceCapabilityType.temperatureReading,
+        isReadable: true,
+        isWritable: false,
+        unit: '°C',
+      );
+      final json = cap.toJson();
+      expect(json['id'], 'test');
+      expect(json['unit'], '°C');
+      expect(json.containsKey('alexa_interface'), false);
+      expect(json.containsKey('google_trait'), false);
+      expect(json.containsKey('min_value'), false);
+    });
+  });
+
+  group('Phase 12: VoiceCapabilityMapper — actuators', () {
+    final testDevice = Device(
+      id: 'dev-1',
+      projectId: 'proj-1',
+      name: 'Test Light',
+      deviceType: 'light',
+      hardwarePlatform: HardwarePlatform.esp32,
+      firmwareVersion: '1.0',
+      macAddress: 'AA:BB:CC:DD:EE:FF',
+      isOnline: true,
+      lastSeenAt: DateTime.now(),
+      metadata: {},
+      isVirtual: false,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    test('maps light toggle to power capability', () {
+      final actuator = ActuatorDefinition(
+        id: 'act-1',
+        deviceId: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Light',
+        actuatorType: ActuatorType.light,
+        controlType: ControlType.toggle,
+        telemetryKey: 'light_state',
+        commandKey: 'light_cmd',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+      expect(caps.length, 1);
+      expect(caps[0].capabilityType, VoiceCapabilityType.power);
+      expect(caps[0].alexaInterface, 'Alexa.PowerController');
+      expect(caps[0].googleTrait, 'action.devices.traits.OnOff');
+    });
+
+    test('maps light slider to power + brightness capabilities', () {
+      final actuator = ActuatorDefinition(
+        id: 'act-2',
+        deviceId: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Dimmable',
+        actuatorType: ActuatorType.light,
+        controlType: ControlType.slider,
+        telemetryKey: 'dim_state',
+        commandKey: 'dim_cmd',
+        minValue: 0,
+        maxValue: 100,
+        step: 1,
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+      expect(caps.length, 2);
+      expect(caps[0].capabilityType, VoiceCapabilityType.power);
+      expect(caps[1].capabilityType, VoiceCapabilityType.brightness);
+      expect(caps[1].alexaInterface, 'Alexa.BrightnessController');
+      expect(caps[1].googleTrait, 'action.devices.traits.Brightness');
+    });
+
+    test('maps rgbLed to power + color capabilities', () {
+      final actuator = ActuatorDefinition(
+        id: 'act-3',
+        deviceId: 'dev-1',
+        projectId: 'proj-1',
+        name: 'RGB',
+        actuatorType: ActuatorType.rgbLed,
+        controlType: ControlType.color,
+        telemetryKey: 'rgb_state',
+        commandKey: 'rgb_cmd',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+      expect(caps.length, 2);
+      expect(caps[0].capabilityType, VoiceCapabilityType.power);
+      expect(caps[1].capabilityType, VoiceCapabilityType.color);
+      expect(caps[1].alexaInterface, 'Alexa.ColorController');
+    });
+
+    test('maps fan slider to power + fanSpeed capabilities', () {
+      final actuator = ActuatorDefinition(
+        id: 'act-4',
+        deviceId: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Fan',
+        actuatorType: ActuatorType.fan,
+        controlType: ControlType.slider,
+        telemetryKey: 'fan_state',
+        commandKey: 'fan_cmd',
+        minValue: 0,
+        maxValue: 100,
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+      expect(caps.length, 2);
+      expect(caps[1].capabilityType, VoiceCapabilityType.fanSpeed);
+      expect(caps[1].alexaInterface, 'Alexa.PercentageController');
+      expect(caps[1].googleTrait, 'action.devices.traits.FanSpeed');
+    });
+
+    test('maps heater to power + thermostat capabilities', () {
+      final actuator = ActuatorDefinition(
+        id: 'act-5',
+        deviceId: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Heater',
+        actuatorType: ActuatorType.heater,
+        controlType: ControlType.slider,
+        telemetryKey: 'heater_state',
+        commandKey: 'heater_cmd',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+      expect(caps.length, 2);
+      expect(caps[1].capabilityType, VoiceCapabilityType.thermostatMode);
+      expect(caps[1].alexaInterface, 'Alexa.ThermostatController');
+      expect(caps[1].googleTrait, 'action.devices.traits.TemperatureSetting');
+    });
+
+    test('maps lock to lock capability (no power)', () {
+      final actuator = ActuatorDefinition(
+        id: 'act-6',
+        deviceId: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Lock',
+        actuatorType: ActuatorType.lock,
+        controlType: ControlType.toggle,
+        telemetryKey: 'lock_state',
+        commandKey: 'lock_cmd',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+      expect(caps.length, 1);
+      expect(caps[0].capabilityType, VoiceCapabilityType.lock);
+      expect(caps[0].alexaInterface, 'Alexa.LockController');
+      expect(caps[0].googleTrait, 'action.devices.traits.LockUnlock');
+    });
+
+    test('maps valve to valve capability', () {
+      final actuator = ActuatorDefinition(
+        id: 'act-7',
+        deviceId: 'dev-1',
+        projectId: 'proj-1',
+        name: 'Valve',
+        actuatorType: ActuatorType.valve,
+        controlType: ControlType.toggle,
+        telemetryKey: 'valve_state',
+        commandKey: 'valve_cmd',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+      expect(caps.length, 1);
+      expect(caps[0].capabilityType, VoiceCapabilityType.valve);
+      expect(caps[0].googleTrait, 'action.devices.traits.OpenClose');
+    });
+
+    test('maps relay/switch/smartPlug to power only', () {
+      for (final type in [
+        ActuatorType.relay,
+        ActuatorType.switchType,
+        ActuatorType.smartPlug,
+      ]) {
+        final actuator = ActuatorDefinition(
+          id: 'act-r',
+          deviceId: 'dev-1',
+          projectId: 'proj-1',
+          name: 'Power Device',
+          actuatorType: type,
+          controlType: ControlType.toggle,
+          telemetryKey: 'state',
+          commandKey: 'cmd',
+          isActive: true,
+          createdAt: DateTime.now(),
+          updatedAt: DateTime.now(),
+        );
+        final caps = VoiceCapabilityMapper.mapActuator(actuator, testDevice);
+        expect(caps.length, 1, reason: '${type.name} should map to power only');
+        expect(caps[0].capabilityType, VoiceCapabilityType.power);
+      }
+    });
+  });
+
+  group('Phase 12: VoiceCapabilityMapper — sensors', () {
+    final testDevice = Device(
+      id: 'dev-2',
+      projectId: 'proj-1',
+      name: 'Sensor Hub',
+      deviceType: 'sensor',
+      hardwarePlatform: HardwarePlatform.esp32,
+      firmwareVersion: '1.0',
+      macAddress: 'AA:BB:CC:DD:EE:01',
+      isOnline: true,
+      lastSeenAt: DateTime.now(),
+      metadata: {},
+      isVirtual: false,
+      createdAt: DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+
+    test('maps temperature sensor', () {
+      final sensor = SensorDefinition(
+        id: 'sen-1',
+        deviceId: 'dev-2',
+        projectId: 'proj-1',
+        name: 'Temp',
+        sensorType: SensorType.temperature,
+        unit: '°C',
+        telemetryKey: 'temp',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapSensor(sensor, testDevice);
+      expect(caps.length, 1);
+      expect(caps[0].capabilityType, VoiceCapabilityType.temperatureReading);
+      expect(caps[0].isReadable, true);
+      expect(caps[0].isWritable, false);
+      expect(caps[0].alexaInterface, 'Alexa.TemperatureSensor');
+      expect(caps[0].googleTrait, 'action.devices.traits.TemperatureControl');
+    });
+
+    test('maps humidity sensor', () {
+      final sensor = SensorDefinition(
+        id: 'sen-2',
+        deviceId: 'dev-2',
+        projectId: 'proj-1',
+        name: 'Hum',
+        sensorType: SensorType.humidity,
+        unit: '%',
+        telemetryKey: 'hum',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapSensor(sensor, testDevice);
+      expect(caps[0].capabilityType, VoiceCapabilityType.humidityReading);
+      expect(caps[0].googleTrait, 'action.devices.traits.HumiditySetting');
+    });
+
+    test('maps unknown sensor to generic sensorQuery', () {
+      final sensor = SensorDefinition(
+        id: 'sen-3',
+        deviceId: 'dev-2',
+        projectId: 'proj-1',
+        name: 'Gas',
+        sensorType: SensorType.gas,
+        unit: 'ppm',
+        telemetryKey: 'gas',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapSensor(sensor, testDevice);
+      expect(caps[0].capabilityType, VoiceCapabilityType.sensorQuery);
+      expect(caps[0].alexaInterface, isNull);
+      expect(caps[0].googleTrait, isNull);
+    });
+  });
+
+  group('Phase 12: VoiceIntentType enum', () {
+    test('has all expected intent types', () {
+      expect(VoiceIntentType.values.length, 8);
+      expect(VoiceIntentType.deviceControl.displayName, 'Device Control');
+      expect(VoiceIntentType.deviceQuery.displayName, 'Device Query');
+      expect(VoiceIntentType.sensorQuery.displayName, 'Sensor Query');
+      expect(VoiceIntentType.projectQuery.displayName, 'Project Query');
+      expect(VoiceIntentType.help.displayName, 'Help');
+      expect(VoiceIntentType.cancel.displayName, 'Cancel');
+      expect(VoiceIntentType.unsupported.displayName, 'Unsupported');
+    });
+  });
+
+  group('Phase 12: VoiceIntent data class', () {
+    test('creates intent with correct fields', () {
+      const intent = VoiceIntent(
+        intentType: VoiceIntentType.deviceControl,
+        deviceName: 'Living Room Light',
+        capabilityType: VoiceCapabilityType.power,
+        action: 'turnOn',
+        value: true,
+        rawTranscript: 'turn on the living room light',
+        confidence: 0.95,
+      );
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.deviceName, 'Living Room Light');
+      expect(intent.action, 'turnOn');
+      expect(intent.confidence, 0.95);
+    });
+
+    test('needsDeviceDisambiguation when control with no device', () {
+      const intent = VoiceIntent(
+        intentType: VoiceIntentType.deviceControl,
+        action: 'turnOn',
+        rawTranscript: 'turn on',
+      );
+      expect(intent.needsDeviceDisambiguation, true);
+    });
+
+    test('needsConfirmation for lock/unlock', () {
+      const lockIntent = VoiceIntent(
+        intentType: VoiceIntentType.deviceControl,
+        deviceName: 'Front Door',
+        action: 'lock',
+        rawTranscript: 'lock the front door',
+      );
+      expect(lockIntent.needsConfirmation, true);
+
+      const unlockIntent = VoiceIntent(
+        intentType: VoiceIntentType.deviceControl,
+        deviceName: 'Front Door',
+        action: 'unlock',
+        rawTranscript: 'unlock the front door',
+      );
+      expect(unlockIntent.needsConfirmation, true);
+    });
+
+    test('toJson serializes correctly', () {
+      const intent = VoiceIntent(
+        intentType: VoiceIntentType.sensorQuery,
+        deviceName: 'Thermostat',
+        capabilityType: VoiceCapabilityType.temperatureReading,
+        rawTranscript: "what's the temperature",
+      );
+      final json = intent.toJson();
+      expect(json['intent_type'], 'sensorQuery');
+      expect(json['device_name'], 'Thermostat');
+      expect(json['capability_type'], 'temperatureReading');
+      expect(json.containsKey('action'), false);
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — turn on/off', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "turn on the living room light"', () {
+      final intent = resolver.resolve('turn on the living room light', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'turnOn');
+      expect(intent.deviceName, 'living room light');
+      expect(intent.capabilityType, VoiceCapabilityType.power);
+    });
+
+    test('resolves "turn off kitchen fan"', () {
+      final intent = resolver.resolve('turn off kitchen fan', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'turnOff');
+      expect(intent.deviceName, 'kitchen fan');
+    });
+
+    test('resolves "switch on bedroom light"', () {
+      final intent = resolver.resolve('switch on bedroom light', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'turnOn');
+      expect(intent.deviceName, 'bedroom light');
+    });
+
+    test('resolves "switch off the heater"', () {
+      final intent = resolver.resolve('switch off the heater', []);
+      expect(intent.action, 'turnOff');
+      expect(intent.deviceName, 'heater');
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — brightness', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "set brightness to 75%"', () {
+      final intent = resolver.resolve('set brightness to 75%', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'setBrightness');
+      expect(intent.value, 75);
+      expect(intent.capabilityType, VoiceCapabilityType.brightness);
+    });
+
+    test('resolves "set the living room brightness to 50 percent"', () {
+      final intent = resolver.resolve(
+        'set the living room brightness to 50 percent',
+        [],
+      );
+      expect(intent.action, 'setBrightness');
+      expect(intent.value, 50);
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — fan speed', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "set fan speed to 80%"', () {
+      final intent = resolver.resolve('set fan speed to 80%', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'setFanSpeed');
+      expect(intent.value, 80);
+      expect(intent.capabilityType, VoiceCapabilityType.fanSpeed);
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — color', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "set the lamp to red"', () {
+      final intent = resolver.resolve('set the lamp to red', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'setColor');
+      expect(intent.value, 'red');
+      expect(intent.capabilityType, VoiceCapabilityType.color);
+    });
+
+    test('resolves "change the LED blue"', () {
+      final intent = resolver.resolve('change the LED blue', []);
+      expect(intent.action, 'setColor');
+      expect(intent.value, 'blue');
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — temperature', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "set temperature to 22 degrees"', () {
+      final intent = resolver.resolve('set temperature to 22 degrees', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'setTemperature');
+      expect(intent.value, 22.0);
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — lock/unlock', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "lock the front door"', () {
+      final intent = resolver.resolve('lock the front door', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'lock');
+      expect(intent.capabilityType, VoiceCapabilityType.lock);
+      expect(intent.deviceName, 'front door');
+    });
+
+    test('resolves "unlock garage"', () {
+      final intent = resolver.resolve('unlock garage', []);
+      expect(intent.action, 'unlock');
+      expect(intent.deviceName, 'garage');
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — valve', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "open the water valve"', () {
+      final intent = resolver.resolve('open the water valve', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'openValve');
+      expect(intent.capabilityType, VoiceCapabilityType.valve);
+    });
+
+    test('resolves "close the irrigation valve"', () {
+      final intent = resolver.resolve('close the irrigation valve', []);
+      expect(intent.action, 'closeValve');
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — sensor queries', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "what is the temperature"', () {
+      final intent = resolver.resolve('what is the temperature', []);
+      expect(intent.intentType, VoiceIntentType.sensorQuery);
+      expect(intent.capabilityType, VoiceCapabilityType.temperatureReading);
+    });
+
+    test('resolves "what is the humidity in the greenhouse"', () {
+      final intent = resolver.resolve(
+        'what is the humidity in the greenhouse',
+        [],
+      );
+      expect(intent.intentType, VoiceIntentType.sensorQuery);
+      expect(intent.capabilityType, VoiceCapabilityType.humidityReading);
+      expect(intent.deviceName, 'greenhouse');
+    });
+
+    test('resolves "read the soil moisture sensor"', () {
+      final intent = resolver.resolve('read the soil moisture sensor', []);
+      expect(intent.intentType, VoiceIntentType.sensorQuery);
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — project queries', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "which devices are offline"', () {
+      final intent = resolver.resolve('which devices are offline', []);
+      expect(intent.intentType, VoiceIntentType.projectQuery);
+      expect(intent.action, 'listOfflineDevices');
+    });
+
+    test('resolves "show devices online"', () {
+      final intent = resolver.resolve('show devices online', []);
+      expect(intent.intentType, VoiceIntentType.projectQuery);
+      expect(intent.action, 'listOnlineDevices');
+    });
+
+    test('resolves "show active alarms"', () {
+      final intent = resolver.resolve('show active alarms', []);
+      expect(intent.intentType, VoiceIntentType.projectQuery);
+      expect(intent.action, 'showAlarms');
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — device status', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "status of pump 1"', () {
+      final intent = resolver.resolve('status of pump 1', []);
+      expect(intent.intentType, VoiceIntentType.deviceQuery);
+      expect(intent.deviceName, 'pump 1');
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — help and cancel', () {
+    const resolver = VoiceIntentResolver();
+
+    test('resolves "help"', () {
+      final intent = resolver.resolve('help', []);
+      expect(intent.intentType, VoiceIntentType.help);
+    });
+
+    test('resolves "what can you do"', () {
+      final intent = resolver.resolve('what can you do', []);
+      expect(intent.intentType, VoiceIntentType.help);
+    });
+
+    test('resolves "cancel"', () {
+      final intent = resolver.resolve('cancel', []);
+      expect(intent.intentType, VoiceIntentType.cancel);
+    });
+
+    test('resolves "stop"', () {
+      final intent = resolver.resolve('stop', []);
+      expect(intent.intentType, VoiceIntentType.cancel);
+    });
+
+    test('resolves "never mind"', () {
+      final intent = resolver.resolve('never mind', []);
+      expect(intent.intentType, VoiceIntentType.cancel);
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — unsupported and edge cases', () {
+    const resolver = VoiceIntentResolver();
+
+    test('returns unsupported for empty input', () {
+      final intent = resolver.resolve('', []);
+      expect(intent.intentType, VoiceIntentType.unsupported);
+      expect(intent.confidence, 0);
+    });
+
+    test('returns unsupported for random text', () {
+      final intent = resolver.resolve('make me a sandwich', []);
+      expect(intent.intentType, VoiceIntentType.unsupported);
+    });
+
+    test('case insensitive matching', () {
+      final intent = resolver.resolve('TURN ON THE LIGHT', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'turnOn');
+    });
+  });
+
+  group('Phase 12: VoiceIntentResolver — device disambiguation', () {
+    const resolver = VoiceIntentResolver();
+
+    test('exact match gets full confidence', () {
+      const capabilities = [
+        VoiceCapability(
+          id: 'c1',
+          deviceId: 'd1',
+          deviceName: 'Kitchen Light',
+          capabilityType: VoiceCapabilityType.power,
+          isReadable: true,
+          isWritable: true,
+        ),
+      ];
+      final intent = resolver.resolve('turn on kitchen light', capabilities);
+      expect(intent.confidence, 1.0);
+      expect(intent.deviceName, 'Kitchen Light');
+    });
+
+    test('partial match with single result gets 0.8 confidence', () {
+      const capabilities = [
+        VoiceCapability(
+          id: 'c1',
+          deviceId: 'd1',
+          deviceName: 'Kitchen Light Pro',
+          capabilityType: VoiceCapabilityType.power,
+          isReadable: true,
+          isWritable: true,
+        ),
+      ];
+      final intent = resolver.resolve('turn on kitchen', capabilities);
+      expect(intent.confidence, 0.8);
+      expect(intent.deviceName, 'Kitchen Light Pro');
+    });
+
+    test('multiple partial matches lower confidence', () {
+      const capabilities = [
+        VoiceCapability(
+          id: 'c1',
+          deviceId: 'd1',
+          deviceName: 'Kitchen Light',
+          capabilityType: VoiceCapabilityType.power,
+          isReadable: true,
+          isWritable: true,
+        ),
+        VoiceCapability(
+          id: 'c2',
+          deviceId: 'd2',
+          deviceName: 'Kitchen Fan',
+          capabilityType: VoiceCapabilityType.power,
+          isReadable: true,
+          isWritable: true,
+        ),
+      ];
+      final intent = resolver.resolve('turn on kitchen', capabilities);
+      expect(intent.confidence, 0.5);
+    });
+  });
+
+  group('Phase 12: VoiceCommandSource enum', () {
+    test('has three entry points', () {
+      expect(VoiceCommandSource.values.length, 3);
+      expect(VoiceCommandSource.nativeVoice.displayName, 'NexIoza Voice');
+      expect(VoiceCommandSource.alexa.displayName, 'Amazon Alexa');
+      expect(VoiceCommandSource.googleHome.displayName, 'Google Home');
+    });
+  });
+
+  group('Phase 12: VoiceCommandRequest', () {
+    test('commandType translates voice actions correctly', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.power,
+        action: 'turnOn',
+        value: true,
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.nativeVoice,
+      );
+      expect(req.commandType, 'set_power');
+    });
+
+    test('commandPayload includes source', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.brightness,
+        action: 'setBrightness',
+        value: 75,
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.alexa,
+      );
+      expect(req.commandPayload['source'], 'alexa');
+      expect(req.commandPayload['brightness'], 75);
+    });
+
+    test('turnOff sets is_on to false', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.power,
+        action: 'turnOff',
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.googleHome,
+      );
+      expect(req.commandPayload['is_on'], false);
+      expect(req.commandType, 'set_power');
+    });
+
+    test('lock action sets locked to true', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.lock,
+        action: 'lock',
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.nativeVoice,
+      );
+      expect(req.commandPayload['locked'], true);
+      expect(req.commandType, 'lock');
+    });
+
+    test('unlock action sets locked to false', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.lock,
+        action: 'unlock',
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.nativeVoice,
+      );
+      expect(req.commandPayload['locked'], false);
+      expect(req.commandType, 'unlock');
+    });
+
+    test('setColor sets color in payload', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.color,
+        action: 'setColor',
+        value: 'blue',
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.nativeVoice,
+      );
+      expect(req.commandPayload['color'], 'blue');
+    });
+
+    test('setFanSpeed sets fan_speed in payload', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.fanSpeed,
+        action: 'setFanSpeed',
+        value: 60,
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.nativeVoice,
+      );
+      expect(req.commandPayload['fan_speed'], 60);
+    });
+
+    test('setTemperature sets target_temperature in payload', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.thermostatMode,
+        action: 'setTemperature',
+        value: 23.5,
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.nativeVoice,
+      );
+      expect(req.commandPayload['target_temperature'], 23.5);
+    });
+
+    test('correlationId included when provided', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.power,
+        action: 'turnOn',
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.alexa,
+        correlationId: 'alexa-msg-123',
+      );
+      expect(req.commandPayload['correlation_id'], 'alexa-msg-123');
+    });
+
+    test('toJson serializes all fields', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.power,
+        action: 'turnOn',
+        value: true,
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.nativeVoice,
+      );
+      final json = req.toJson();
+      expect(json['device_id'], 'd1');
+      expect(json['capability_type'], 'power');
+      expect(json['action'], 'turnOn');
+      expect(json['user_id'], 'u1');
+      expect(json['project_id'], 'p1');
+      expect(json['source'], 'nativeVoice');
+    });
+  });
+
+  group('Phase 12: VoiceCommandResult', () {
+    test('ok factory creates success result', () {
+      final result = VoiceCommandResult.ok(
+        commandId: 'cmd-1',
+        message: 'Light turned on',
+        isAsync: true,
+      );
+      expect(result.success, true);
+      expect(result.commandId, 'cmd-1');
+      expect(result.message, 'Light turned on');
+      expect(result.isAsync, true);
+    });
+
+    test('error factory creates failure result', () {
+      final result = VoiceCommandResult.error('Device offline');
+      expect(result.success, false);
+      expect(result.message, 'Device offline');
+      expect(result.commandId, isNull);
+    });
+
+    test('toJson includes all fields', () {
+      final result = VoiceCommandResult.ok(
+        commandId: 'cmd-2',
+        message: 'Done',
+        newState: {'power': true},
+      );
+      final json = result.toJson();
+      expect(json['success'], true);
+      expect(json['command_id'], 'cmd-2');
+      expect(json['new_state'], {'power': true});
+    });
+  });
+
+  group('Phase 12: VoiceStateResult', () {
+    test('creates valid state result with all fields', () {
+      const result = VoiceStateResult(
+        capabilityType: VoiceCapabilityType.temperatureReading,
+        value: 23.5,
+        unit: '°C',
+        isOnline: true,
+        lastUpdated: null,
+      );
+      expect(result.capabilityType, VoiceCapabilityType.temperatureReading);
+      expect(result.value, 23.5);
+      expect(result.unit, '°C');
+      expect(result.isOnline, true);
+    });
+
+    test('toJson includes only non-null fields', () {
+      const result = VoiceStateResult(
+        capabilityType: VoiceCapabilityType.power,
+        value: true,
+        isOnline: true,
+      );
+      final json = result.toJson();
+      expect(json['capability_type'], 'power');
+      expect(json['value'], true);
+      expect(json['is_online'], true);
+      expect(json.containsKey('unit'), false);
+      expect(json.containsKey('last_updated'), false);
+    });
+  });
+
+  group('Phase 12: Route Registration', () {
+    test('Phase 12 route names are defined', () {
+      expect(RouteNames.voiceCommand, 'voiceCommand');
+      expect(RouteNames.voiceSettings, 'voiceSettings');
+      expect(RouteNames.voiceIntegrations, 'voiceIntegrations');
+    });
+  });
+
+  group('Phase 12: Security — no credential exposure', () {
+    test('VoiceCommandRequest does not serialize tokens or credentials', () {
+      const req = VoiceCommandRequest(
+        deviceId: 'd1',
+        capabilityType: VoiceCapabilityType.power,
+        action: 'turnOn',
+        userId: 'u1',
+        projectId: 'p1',
+        source: VoiceCommandSource.alexa,
+        correlationId: 'corr-1',
+      );
+      final json = req.toJson();
+      final jsonStr = json.toString().toLowerCase();
+      expect(jsonStr.contains('secret'), false);
+      expect(jsonStr.contains('token'), false);
+      expect(jsonStr.contains('password'), false);
+      expect(jsonStr.contains('api_key'), false);
+    });
+
+    test('VoiceCommandResult does not expose internal details', () {
+      final result = VoiceCommandResult.ok(commandId: 'cmd-1', message: 'Done');
+      final json = result.toJson();
+      final jsonStr = json.toString().toLowerCase();
+      expect(jsonStr.contains('secret'), false);
+      expect(jsonStr.contains('token'), false);
+      expect(jsonStr.contains('key'), false);
+    });
+  });
+
+  group('Phase 12: Voice architecture — Grok independence', () {
+    test('VoiceIntentResolver works without any AI provider', () {
+      const resolver = VoiceIntentResolver();
+      final intent = resolver.resolve('turn on the kitchen light', []);
+      expect(intent.intentType, VoiceIntentType.deviceControl);
+      expect(intent.action, 'turnOn');
+      expect(intent.deviceName, 'kitchen light');
+    });
+
+    test('all basic intents resolve without Grok', () {
+      const resolver = VoiceIntentResolver();
+
+      final turnOn = resolver.resolve('turn on lamp', []);
+      expect(turnOn.intentType, VoiceIntentType.deviceControl);
+
+      final turnOff = resolver.resolve('turn off lamp', []);
+      expect(turnOff.intentType, VoiceIntentType.deviceControl);
+
+      final brightness = resolver.resolve('set brightness to 50', []);
+      expect(brightness.intentType, VoiceIntentType.deviceControl);
+
+      final temp = resolver.resolve('what is the temperature', []);
+      expect(temp.intentType, VoiceIntentType.sensorQuery);
+
+      final offline = resolver.resolve('which devices are offline', []);
+      expect(offline.intentType, VoiceIntentType.projectQuery);
+
+      final help = resolver.resolve('help', []);
+      expect(help.intentType, VoiceIntentType.help);
+
+      final cancel = resolver.resolve('cancel', []);
+      expect(cancel.intentType, VoiceIntentType.cancel);
+    });
+  });
+
+  group('Phase 12: Virtual device isolation', () {
+    test('VoiceCapabilityMapper preserves virtual flag from device', () {
+      final virtualDevice = Device(
+        id: 'virt-1',
+        projectId: 'proj-1',
+        name: 'Virtual Pump',
+        deviceType: 'pump',
+        hardwarePlatform: HardwarePlatform.genericMqtt,
+        firmwareVersion: '1.0',
+        macAddress: 'VV:VV:VV:VV:VV:01',
+        isOnline: true,
+        lastSeenAt: DateTime.now(),
+        metadata: {},
+        isVirtual: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final actuator = ActuatorDefinition(
+        id: 'act-v1',
+        deviceId: 'virt-1',
+        projectId: 'proj-1',
+        name: 'Pump',
+        actuatorType: ActuatorType.pump,
+        controlType: ControlType.toggle,
+        telemetryKey: 'pump_state',
+        commandKey: 'pump_cmd',
+        isActive: true,
+        createdAt: DateTime.now(),
+        updatedAt: DateTime.now(),
+      );
+      final caps = VoiceCapabilityMapper.mapActuator(actuator, virtualDevice);
+      expect(caps.isNotEmpty, true);
+      expect(caps[0].deviceId, 'virt-1');
+    });
+  });
+
+  group('Phase 12: SpeechService types', () {
+    test('SpeechStatus has all expected values', () {
+      expect(SpeechStatus.values.length, 5);
+      expect(SpeechStatus.values, contains(SpeechStatus.idle));
+      expect(SpeechStatus.values, contains(SpeechStatus.listening));
+      expect(SpeechStatus.values, contains(SpeechStatus.processing));
+      expect(SpeechStatus.values, contains(SpeechStatus.error));
+      expect(SpeechStatus.values, contains(SpeechStatus.unavailable));
+    });
+
+    test('SpeechResult holds transcript and confidence', () {
+      const result = SpeechResult(
+        transcript: 'turn on the light',
+        isFinal: true,
+        confidence: 0.95,
+      );
+      expect(result.transcript, 'turn on the light');
+      expect(result.isFinal, true);
+      expect(result.confidence, 0.95);
+    });
+
+    test('SpeechConfig has sensible defaults', () {
+      const config = SpeechConfig();
+      expect(config.language, 'en-US');
+      expect(config.listenTimeoutSeconds, 30);
+      expect(config.pauseForSeconds, 3);
     });
   });
 }

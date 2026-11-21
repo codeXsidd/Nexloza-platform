@@ -35,6 +35,13 @@ abstract final class SupabaseConstants {
   static const String aiUsageLogsTable = 'ai_usage_logs';
   static const String aiUsageLimitsTable = 'ai_usage_limits';
 
+  // Phase 12: Voice / External Assistant tables
+  static const String externalAccountLinksTable = 'external_account_links';
+  static const String externalDeviceMappingsTable = 'external_device_mappings';
+  static const String voiceCommandLogTable = 'voice_command_log';
+  static const String oauthAuthorizationCodesTable =
+      'oauth_authorization_codes';
+
   static const String avatarsBucket = 'avatars';
   static const String projectImagesBucket = 'project-images';
   static const String firmwareBucket = 'firmware';
