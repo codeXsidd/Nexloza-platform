@@ -74,6 +74,17 @@ import '../features/fleet/presentation/screens/fleet_map_screen.dart';
 import '../features/fleet/presentation/screens/fleet_data_export_screen.dart';
 import '../features/audit/presentation/screens/audit_log_screen.dart';
 import '../features/realtime/presentation/screens/realtime_dashboard_screen.dart';
+import '../features/api_gateway/presentation/screens/api_gateway_screen.dart';
+import '../features/sdk_portal/presentation/screens/sdk_portal_screen.dart';
+import '../features/data_pipeline/presentation/screens/pipeline_screen.dart';
+import '../features/provisioning/presentation/screens/provisioning_screen.dart';
+import '../features/rbac/presentation/screens/rbac_screen.dart';
+import '../features/usage/presentation/screens/usage_dashboard_screen.dart';
+import '../features/billing/presentation/screens/billing_screen.dart';
+import '../features/push/presentation/screens/push_screen.dart';
+import '../features/scheduling/presentation/screens/schedule_screen.dart';
+import '../features/security/presentation/screens/security_screen.dart';
+import '../features/app_health/presentation/screens/app_health_screen.dart';
 import '../shared/widgets/app_scaffold.dart';
 import '../shared/widgets/not_found_screen.dart';
 import 'route_names.dart';
@@ -677,6 +688,92 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
           ),
         ],
+      ),
+
+      // Phase 15: Data Pipeline & Provisioning
+      GoRoute(
+        path: '/data-pipeline/:projectId',
+        name: RouteNames.dataPipeline,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => PipelineScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/provisioning/:projectId',
+        name: RouteNames.provisioning,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ProvisioningScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
+      ),
+
+      // Phase 16: RBAC, Usage & Billing
+      GoRoute(
+        path: '/rbac',
+        name: RouteNames.rbac,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const RbacScreen(),
+      ),
+      GoRoute(
+        path: '/usage',
+        name: RouteNames.usageDashboard,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const UsageDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/billing',
+        name: RouteNames.billing,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const BillingScreen(),
+      ),
+
+      // Phase 17: Push Notifications & Scheduling
+      GoRoute(
+        path: '/push/:projectId',
+        name: RouteNames.pushNotifications,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => PushScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
+      ),
+      GoRoute(
+        path: '/scheduling/:projectId',
+        name: RouteNames.scheduling,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => ScheduleScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
+      ),
+
+      // Phase 18: API Gateway & SDK Portal
+      GoRoute(
+        path: '/api-gateway',
+        name: RouteNames.apiGateway,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ApiGatewayScreen(),
+      ),
+      GoRoute(
+        path: '/sdk-portal',
+        name: RouteNames.sdkPortal,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SdkPortalScreen(),
+      ),
+
+      // Phase 19: Security & GDPR
+      GoRoute(
+        path: '/security',
+        name: RouteNames.security,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SecurityScreen(),
+      ),
+
+      // Phase 20: App Health & Performance
+      GoRoute(
+        path: '/app-health',
+        name: RouteNames.appHealth,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AppHealthScreen(),
       ),
     ],
   );

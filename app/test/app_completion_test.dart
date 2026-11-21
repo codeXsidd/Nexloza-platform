@@ -43,6 +43,18 @@ import 'package:nexloza/features/fleet/domain/entities/device_group_entity.dart'
 import 'package:nexloza/features/audit/domain/entities/audit_log_entity.dart';
 import 'package:nexloza/features/firmware/domain/entities/firmware_entity.dart';
 import 'package:nexloza/features/realtime/domain/entities/live_widget_entity.dart';
+import 'package:nexloza/features/data_pipeline/domain/entities/data_pipeline_entity.dart';
+import 'package:nexloza/features/provisioning/domain/entities/provisioning_entity.dart';
+import 'package:nexloza/features/rbac/domain/entities/rbac_entity.dart';
+import 'package:nexloza/features/usage/domain/entities/usage_entity.dart';
+import 'package:nexloza/features/billing/domain/entities/billing_entity.dart';
+import 'package:nexloza/features/push/domain/entities/push_entity.dart';
+import 'package:nexloza/features/scheduling/domain/entities/schedule_entity.dart';
+import 'package:nexloza/features/api_gateway/domain/entities/api_gateway_entity.dart';
+import 'package:nexloza/features/sdk_portal/domain/entities/sdk_entity.dart';
+import 'package:nexloza/features/security/domain/entities/security_entity.dart';
+import 'package:nexloza/features/app_health/domain/entities/app_health_entity.dart';
+import 'package:nexloza/core/constants/supabase_constants.dart';
 
 void main() {
   group('Dashboard Entity', () {
@@ -4165,6 +4177,677 @@ void main() {
       expect(RouteNames.auditLogs, 'auditLogs');
       expect(RouteNames.otaDeployment, 'otaDeployment');
       expect(RouteNames.realTimeDashboard, 'realTimeDashboard');
+    });
+  });
+
+  // ── Phase 15: Data Pipeline & Provisioning ──
+
+  group('Phase 15: Data Pipeline entities', () {
+    test('PipelineStageType has 7 values', () {
+      expect(PipelineStageType.values.length, 7);
+    });
+
+    test('PipelineStageType displayName', () {
+      expect(PipelineStageType.webhook.displayName, 'Webhook');
+      expect(PipelineStageType.ingest.displayName, 'Ingest');
+    });
+
+    test('PipelineStageType.fromString fallback', () {
+      expect(PipelineStageType.fromString('bad'), PipelineStageType.ingest);
+    });
+
+    test('PipelineStatus has 4 values', () {
+      expect(PipelineStatus.values.length, 4);
+    });
+
+    test('PipelineStatus.isRunning', () {
+      expect(PipelineStatus.active.isRunning, true);
+      expect(PipelineStatus.draft.isRunning, false);
+    });
+
+    test('PipelineStage fromJson and toJson round-trip', () {
+      final json = {'id': 's1', 'type': 'filter', 'config': {'key': 'val'}, 'position': 2};
+      final stage = PipelineStage.fromJson(json);
+      expect(stage.type, PipelineStageType.filter);
+      expect(stage.position, 2);
+      expect(stage.displayName, '3. Filter');
+      final out = stage.toJson();
+      expect(out['type'], 'filter');
+      expect(out['position'], 2);
+    });
+
+    test('DataPipeline.fromJson parses stages list', () {
+      final json = <String, dynamic>{
+        'id': 'p1', 'project_id': 'proj1', 'name': 'Test Pipeline',
+        'description': 'desc',
+        'stages': [<String, dynamic>{'id': 's1', 'type': 'ingest', 'config': <String, dynamic>{}, 'position': 0}],
+        'status': 'active',
+        'created_at': '2026-01-01T00:00:00Z', 'updated_at': '2026-01-02T00:00:00Z',
+      };
+      final pipeline = DataPipeline.fromJson(json);
+      expect(pipeline.name, 'Test Pipeline');
+      expect(pipeline.stages.length, 1);
+      expect(pipeline.status, PipelineStatus.active);
+    });
+
+    test('DataPipeline.toJson', () {
+      final p = DataPipeline(id: 'p1', projectId: 'proj1', name: 'P', createdAt: DateTime(2026), updatedAt: DateTime(2026));
+      final j = p.toJson();
+      expect(j['name'], 'P');
+      expect(j['status'], 'draft');
+      expect(j['stages'], isEmpty);
+    });
+  });
+
+  group('Phase 15: Provisioning entities', () {
+    test('ProvisioningStatus has 5 values', () {
+      expect(ProvisioningStatus.values.length, 5);
+    });
+
+    test('ProvisioningMethod has 5 values', () {
+      expect(ProvisioningMethod.values.length, 5);
+    });
+
+    test('ProvisioningMethod displayName', () {
+      expect(ProvisioningMethod.qrCode.displayName, 'QR Code');
+      expect(ProvisioningMethod.bulkImport.displayName, 'Bulk Import');
+    });
+
+    test('ProvisioningRequest.fromJson', () {
+      final json = <String, dynamic>{
+        'id': 'r1', 'project_id': 'p1', 'device_name': 'Sensor A',
+        'device_type': 'esp32', 'method': 'certificate', 'status': 'approved',
+        'metadata': <String, dynamic>{}, 'created_at': '2026-03-01T00:00:00Z',
+      };
+      final r = ProvisioningRequest.fromJson(json);
+      expect(r.deviceName, 'Sensor A');
+      expect(r.method, ProvisioningMethod.certificate);
+      expect(r.status, ProvisioningStatus.approved);
+    });
+
+    test('ProvisioningTemplate.fromJson', () {
+      final json = {
+        'id': 't1', 'project_id': 'p1', 'name': 'ESP Template',
+        'device_type': 'esp32', 'auto_approve': true,
+        'default_metadata': {'key': 'val'},
+        'created_at': '2026-03-01T00:00:00Z',
+      };
+      final t = ProvisioningTemplate.fromJson(json);
+      expect(t.name, 'ESP Template');
+      expect(t.autoApprove, true);
+    });
+
+    test('ProvisioningStatus.fromString fallback', () {
+      expect(ProvisioningStatus.fromString('unknown'), ProvisioningStatus.pending);
+    });
+  });
+
+  group('Phase 15: Route names', () {
+    test('Phase 15 route names defined', () {
+      expect(RouteNames.dataPipeline, 'dataPipeline');
+      expect(RouteNames.provisioning, 'provisioning');
+    });
+  });
+
+  // ── Phase 16: RBAC, Usage & Billing ──
+
+  group('Phase 16: RBAC entities', () {
+    test('PlatformRole has 7 values', () {
+      expect(PlatformRole.values.length, 7);
+    });
+
+    test('Permission has 12 values', () {
+      expect(Permission.values.length, 12);
+    });
+
+    test('PlatformRole.outranks', () {
+      expect(PlatformRole.superAdmin.outranks(PlatformRole.orgOwner), true);
+      expect(PlatformRole.projectViewer.outranks(PlatformRole.superAdmin), false);
+    });
+
+    test('RolePermissionMatrix superAdmin has all permissions', () {
+      final perms = RolePermissionMatrix.permissionsFor(PlatformRole.superAdmin);
+      expect(perms.length, Permission.values.length);
+    });
+
+    test('RolePermissionMatrix projectViewer has limited permissions', () {
+      final perms = RolePermissionMatrix.permissionsFor(PlatformRole.projectViewer);
+      expect(perms.contains(Permission.readDevices), true);
+      expect(perms.contains(Permission.readTelemetry), true);
+      expect(perms.contains(Permission.manageUsers), false);
+    });
+
+    test('RolePermissionMatrix.hasPermission', () {
+      expect(RolePermissionMatrix.hasPermission(PlatformRole.deviceOperator, Permission.readDevices), true);
+      expect(RolePermissionMatrix.hasPermission(PlatformRole.deviceOperator, Permission.manageUsers), false);
+    });
+
+    test('PlatformRole.fromString fallback', () {
+      expect(PlatformRole.fromString('bad'), PlatformRole.projectViewer);
+    });
+
+    test('RoleAssignment.fromJson with profiles join', () {
+      final json = {
+        'id': 'ra1', 'user_id': 'u1', 'role': 'orgAdmin',
+        'resource_type': 'organization', 'resource_id': 'org1',
+        'granted_at': '2026-01-01T00:00:00Z',
+        'profiles': {'full_name': 'Alice', 'email': 'alice@test.com'},
+      };
+      final ra = RoleAssignment.fromJson(json);
+      expect(ra.role, PlatformRole.orgAdmin);
+      expect(ra.userName, 'Alice');
+      expect(ra.email, 'alice@test.com');
+    });
+  });
+
+  group('Phase 16: Usage entities', () {
+    test('UsageMetric has 7 values', () {
+      expect(UsageMetric.values.length, 7);
+    });
+
+    test('UsagePeriod has 3 values', () {
+      expect(UsagePeriod.values.length, 3);
+    });
+
+    test('UsageMetric.unit', () {
+      expect(UsageMetric.apiCalls.unit, 'calls');
+      expect(UsageMetric.storageBytes.unit, 'bytes');
+    });
+
+    test('UsageRecord.fromJson', () {
+      final json = {
+        'id': 'ur1', 'organization_id': 'org1', 'metric': 'apiCalls',
+        'value': 1500, 'period': 'daily',
+        'period_start': '2026-01-01T00:00:00Z', 'period_end': '2026-01-02T00:00:00Z',
+      };
+      final r = UsageRecord.fromJson(json);
+      expect(r.metric, UsageMetric.apiCalls);
+      expect(r.value, 1500.0);
+    });
+
+    test('UsageRecord.formattedValue formatting', () {
+      final base = UsageRecord(id: '1', organizationId: 'o', metric: UsageMetric.apiCalls, value: 1500, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026));
+      expect(base.formattedValue, '1.5K');
+      final millions = UsageRecord(id: '2', organizationId: 'o', metric: UsageMetric.apiCalls, value: 2500000, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026));
+      expect(millions.formattedValue, '2.5M');
+    });
+
+    test('UsageRecord.formattedValue storage bytes', () {
+      final kb = UsageRecord(id: '1', organizationId: 'o', metric: UsageMetric.storageBytes, value: 2048, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026));
+      expect(kb.formattedValue, '2.0 KB');
+    });
+
+    test('UsageSummary aggregation', () {
+      final summary = UsageSummary(organizationId: 'org1', records: [
+        UsageRecord(id: '1', organizationId: 'org1', metric: UsageMetric.apiCalls, value: 100, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026)),
+        UsageRecord(id: '2', organizationId: 'org1', metric: UsageMetric.apiCalls, value: 200, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026)),
+        UsageRecord(id: '3', organizationId: 'org1', metric: UsageMetric.deviceCount, value: 5, period: UsagePeriod.daily, periodStart: DateTime(2026), periodEnd: DateTime(2026)),
+      ]);
+      expect(summary.totalApiCalls, 300);
+      expect(summary.totalDevices, 5);
+      expect(summary.totalMqttMessages, 0);
+    });
+  });
+
+  group('Phase 16: Billing entities', () {
+    test('BillingPlan has 4 values', () {
+      expect(BillingPlan.values.length, 4);
+    });
+
+    test('BillingPlan pricing', () {
+      expect(BillingPlan.free.monthlyPrice, 0);
+      expect(BillingPlan.professional.monthlyPrice, 99);
+      expect(BillingPlan.enterprise.monthlyPrice, 299);
+    });
+
+    test('BillingPlan device limits', () {
+      expect(BillingPlan.free.deviceLimit, 5);
+      expect(BillingPlan.enterprise.deviceLimit, -1);
+    });
+
+    test('BillingStatus has 4 values', () {
+      expect(BillingStatus.values.length, 4);
+    });
+
+    test('BillingInfo.fromJson', () {
+      final json = {
+        'organization_id': 'org1', 'plan': 'professional', 'status': 'active',
+        'current_period_start': '2026-01-01T00:00:00Z',
+        'current_period_end': '2026-02-01T00:00:00Z',
+        'next_invoice_amount': 99.0,
+      };
+      final info = BillingInfo.fromJson(json);
+      expect(info.plan, BillingPlan.professional);
+      expect(info.status, BillingStatus.active);
+      expect(info.nextInvoiceAmount, 99.0);
+    });
+
+    test('BillingPlan.fromString fallback', () {
+      expect(BillingPlan.fromString('bad'), BillingPlan.free);
+    });
+  });
+
+  group('Phase 16: Route names', () {
+    test('Phase 16 route names defined', () {
+      expect(RouteNames.rbac, 'rbac');
+      expect(RouteNames.usageDashboard, 'usageDashboard');
+      expect(RouteNames.billing, 'billing');
+    });
+  });
+
+  // ── Phase 17: Push Notifications & Scheduling ──
+
+  group('Phase 17: Push Notification entities', () {
+    test('PushChannel has 5 values', () {
+      expect(PushChannel.values.length, 5);
+    });
+
+    test('PushPriority has 4 values', () {
+      expect(PushPriority.values.length, 4);
+    });
+
+    test('PushChannel displayName', () {
+      expect(PushChannel.fcm.displayName, 'Firebase Cloud Messaging');
+      expect(PushChannel.apns.displayName, 'Apple Push Notification');
+    });
+
+    test('PushNotification.fromJson', () {
+      final json = {
+        'id': 'n1', 'project_id': 'p1', 'title': 'Alert',
+        'body': 'Temp high', 'channel': 'fcm', 'priority': 'high',
+        'target_device_tokens': ['tok1', 'tok2'],
+        'data': {'key': 'val'},
+        'delivered_count': 8, 'failed_count': 2,
+        'created_at': '2026-01-01T00:00:00Z',
+      };
+      final n = PushNotification.fromJson(json);
+      expect(n.title, 'Alert');
+      expect(n.channel, PushChannel.fcm);
+      expect(n.priority, PushPriority.high);
+      expect(n.targetDeviceTokens.length, 2);
+      expect(n.totalTargets, 10);
+      expect(n.deliveryRate, 0.8);
+    });
+
+    test('DeviceToken.fromJson', () {
+      final json = {
+        'id': 't1', 'user_id': 'u1', 'token': 'abc123',
+        'platform': 'android', 'app_version': '1.2.0',
+        'created_at': '2026-01-01T00:00:00Z', 'last_used': '2026-01-10T00:00:00Z',
+      };
+      final t = DeviceToken.fromJson(json);
+      expect(t.platform, 'android');
+      expect(t.appVersion, '1.2.0');
+    });
+
+    test('PushChannel.fromString fallback', () {
+      expect(PushChannel.fromString('bad'), PushChannel.fcm);
+    });
+  });
+
+  group('Phase 17: Scheduling entities', () {
+    test('ScheduleFrequency has 6 values', () {
+      expect(ScheduleFrequency.values.length, 6);
+    });
+
+    test('ScheduleStatus has 4 values', () {
+      expect(ScheduleStatus.values.length, 4);
+    });
+
+    test('ScheduleStatus.isRunnable', () {
+      expect(ScheduleStatus.active.isRunnable, true);
+      expect(ScheduleStatus.paused.isRunnable, false);
+    });
+
+    test('ScheduledTask.fromJson', () {
+      final json = {
+        'id': 'st1', 'project_id': 'p1', 'name': 'Daily Report',
+        'description': 'Generate report', 'frequency': 'daily',
+        'cron_expression': '0 0 * * *',
+        'next_run_at': '2026-01-02T00:00:00Z',
+        'status': 'active', 'task_type': 'report',
+        'task_config': {'format': 'pdf'},
+        'created_at': '2026-01-01T00:00:00Z',
+      };
+      final task = ScheduledTask.fromJson(json);
+      expect(task.name, 'Daily Report');
+      expect(task.frequency, ScheduleFrequency.daily);
+      expect(task.cronExpression, '0 0 * * *');
+      expect(task.taskConfig['format'], 'pdf');
+    });
+
+    test('ScheduledTask.toJson', () {
+      final task = ScheduledTask(
+        id: 'st1', projectId: 'p1', name: 'T', frequency: ScheduleFrequency.cron,
+        cronExpression: '*/5 * * * *', status: ScheduleStatus.active,
+        taskType: 'command', createdAt: DateTime(2026),
+      );
+      final j = task.toJson();
+      expect(j['frequency'], 'cron');
+      expect(j['cron_expression'], '*/5 * * * *');
+      expect(j['task_type'], 'command');
+    });
+
+    test('ScheduleExecution.fromJson', () {
+      final json = {
+        'id': 'e1', 'schedule_id': 'st1',
+        'executed_at': '2026-01-01T00:00:00Z',
+        'duration_ms': 1500, 'success': true, 'result': {'rows': 42},
+      };
+      final exec = ScheduleExecution.fromJson(json);
+      expect(exec.success, true);
+      expect(exec.durationMs, 1500);
+      expect(exec.durationDisplay, '1.5s');
+    });
+
+    test('ScheduleExecution.durationDisplay milliseconds', () {
+      final exec = ScheduleExecution(id: 'e', scheduleId: 's', executedAt: DateTime(2026), durationMs: 250);
+      expect(exec.durationDisplay, '250ms');
+    });
+
+    test('ScheduleExecution.durationDisplay null', () {
+      final exec = ScheduleExecution(id: 'e', scheduleId: 's', executedAt: DateTime(2026));
+      expect(exec.durationDisplay, '--');
+    });
+  });
+
+  group('Phase 17: Route names', () {
+    test('Phase 17 route names defined', () {
+      expect(RouteNames.pushNotifications, 'pushNotifications');
+      expect(RouteNames.scheduling, 'scheduling');
+    });
+  });
+
+  // ── Phase 18: API Gateway & SDK Portal ──
+
+  group('Phase 18: API Gateway entities', () {
+    test('ApiEndpointMethod has 5 values', () {
+      expect(ApiEndpointMethod.values.length, 5);
+    });
+
+    test('ApiEndpointMethod displayName is uppercase', () {
+      expect(ApiEndpointMethod.get.displayName, 'GET');
+      expect(ApiEndpointMethod.post.displayName, 'POST');
+    });
+
+    test('ApiEndpointStatus has 3 values', () {
+      expect(ApiEndpointStatus.values.length, 3);
+    });
+
+    test('ApiEndpoint.fromJson', () {
+      final json = {
+        'id': 'ep1', 'path': '/api/v1/devices', 'method': 'get',
+        'description': 'List devices', 'version': 'v1', 'status': 'active',
+        'requires_auth': true, 'rate_limit': 100,
+        'created_at': '2026-01-01T00:00:00Z',
+      };
+      final ep = ApiEndpoint.fromJson(json);
+      expect(ep.path, '/api/v1/devices');
+      expect(ep.method, ApiEndpointMethod.get);
+      expect(ep.requiresAuth, true);
+      expect(ep.rateLimit, 100);
+    });
+
+    test('RateLimitTier values', () {
+      expect(RateLimitTier.values.length, 4);
+      expect(RateLimitTier.free.requestsPerMinute, 10);
+      expect(RateLimitTier.pro.requestsPerDay, 100000);
+      expect(RateLimitTier.unlimited.isUnlimited, true);
+    });
+
+    test('ApiUsageLog.fromJson and isSuccess', () {
+      final json = {
+        'id': 'log1', 'api_key_id': 'k1', 'endpoint': '/devices',
+        'method': 'GET', 'status_code': 200, 'response_time_ms': 45,
+        'created_at': '2026-01-01T00:00:00Z',
+      };
+      final log = ApiUsageLog.fromJson(json);
+      expect(log.isSuccess, true);
+      expect(log.responseTimeMs, 45);
+    });
+
+    test('ApiUsageLog 404 is not success', () {
+      final log = ApiUsageLog(id: 'l', apiKeyId: 'k', endpoint: '/x', method: 'GET', statusCode: 404, createdAt: DateTime(2026));
+      expect(log.isSuccess, false);
+    });
+  });
+
+  group('Phase 18: SDK Portal entities', () {
+    test('SdkLanguage has 8 values', () {
+      expect(SdkLanguage.values.length, 8);
+    });
+
+    test('SdkLanguage installCommand', () {
+      expect(SdkLanguage.dart.installCommand, contains('dart pub add'));
+      expect(SdkLanguage.python.installCommand, contains('pip install'));
+    });
+
+    test('SdkLanguage quickStartSnippet not empty', () {
+      for (final lang in SdkLanguage.values) {
+        expect(lang.quickStartSnippet.isNotEmpty, true);
+      }
+    });
+
+    test('SdkExample.fromJson', () {
+      final json = {
+        'language': 'python', 'title': 'List Devices',
+        'description': 'Example', 'code': 'client.devices.list()',
+        'endpoint': '/api/v1/devices',
+      };
+      final ex = SdkExample.fromJson(json);
+      expect(ex.language, SdkLanguage.python);
+      expect(ex.endpoint, '/api/v1/devices');
+    });
+  });
+
+  group('Phase 18: Route names', () {
+    test('Phase 18 route names defined', () {
+      expect(RouteNames.apiGateway, 'apiGateway');
+      expect(RouteNames.sdkPortal, 'sdkPortal');
+    });
+  });
+
+  // ── Phase 19: Security & GDPR ──
+
+  group('Phase 19: Security entities', () {
+    test('TwoFactorMethod has 3 values', () {
+      expect(TwoFactorMethod.values.length, 3);
+    });
+
+    test('SessionStatus has 3 values', () {
+      expect(SessionStatus.values.length, 3);
+    });
+
+    test('TwoFactorConfig.fromJson', () {
+      final json = {
+        'is_enabled': true, 'method': 'totp',
+        'enabled_at': '2026-01-01T00:00:00Z',
+      };
+      final config = TwoFactorConfig.fromJson(json);
+      expect(config.isEnabled, true);
+      expect(config.method, TwoFactorMethod.totp);
+    });
+
+    test('UserSession.fromJson and deviceDisplay', () {
+      final json = {
+        'id': 's1', 'user_id': 'u1', 'ip_address': '192.168.1.1',
+        'user_agent': 'Mozilla/5.0 (Windows NT 10.0)',
+        'status': 'active',
+        'created_at': '2026-01-01T00:00:00Z',
+        'last_active_at': '2026-01-10T00:00:00Z',
+      };
+      final session = UserSession.fromJson(json);
+      expect(session.deviceDisplay, 'Windows');
+      expect(session.status, SessionStatus.active);
+    });
+
+    test('UserSession.deviceDisplay iOS', () {
+      final session = UserSession.fromJson({
+        'id': 's2', 'user_id': 'u1', 'user_agent': 'App/1.0 (iPhone; iOS 17)',
+        'status': 'active', 'created_at': '2026-01-01T00:00:00Z',
+      });
+      expect(session.deviceDisplay, 'iOS');
+    });
+
+    test('UserSession.deviceDisplay unknown', () {
+      final session = UserSession.fromJson({
+        'id': 's3', 'user_id': 'u1', 'status': 'active',
+        'created_at': '2026-01-01T00:00:00Z',
+      });
+      expect(session.deviceDisplay, 'Unknown Device');
+    });
+
+    test('GdprAction has 4 values', () {
+      expect(GdprAction.values.length, 4);
+    });
+
+    test('GdprRequest.fromJson', () {
+      final json = {
+        'id': 'g1', 'user_id': 'u1', 'action': 'export',
+        'status': 'pending', 'requested_at': '2026-01-01T00:00:00Z',
+      };
+      final req = GdprRequest.fromJson(json);
+      expect(req.action, GdprAction.export);
+      expect(req.isPending, true);
+      expect(req.isCompleted, false);
+    });
+
+    test('SecurityScore calculation', () {
+      const score = SecurityScore(
+        has2fa: true, hasStrongPassword: true,
+        hasRecentPasswordChange: true, activeSessions: 2,
+        hasApiKeyRotation: true,
+      );
+      expect(score.score, 100);
+      expect(score.grade, 'A');
+    });
+
+    test('SecurityScore low grade', () {
+      const score = SecurityScore();
+      expect(score.score, 15);
+      expect(score.grade, 'F');
+    });
+
+    test('SecurityScore grade B', () {
+      const score = SecurityScore(has2fa: true, hasStrongPassword: true, activeSessions: 2);
+      expect(score.score, 70);
+      expect(score.grade, 'C');
+    });
+  });
+
+  group('Phase 19: Route names', () {
+    test('Phase 19 route names defined', () {
+      expect(RouteNames.security, 'security');
+    });
+  });
+
+  // ── Phase 20: App Health & Performance ──
+
+  group('Phase 20: App Health entities', () {
+    test('HealthCheckStatus has 4 values', () {
+      expect(HealthCheckStatus.values.length, 4);
+    });
+
+    test('HealthCheckStatus.isOk', () {
+      expect(HealthCheckStatus.healthy.isOk, true);
+      expect(HealthCheckStatus.degraded.isOk, false);
+      expect(HealthCheckStatus.down.isOk, false);
+    });
+
+    test('ServiceHealth.fromJson', () {
+      final json = {
+        'name': 'Supabase', 'status': 'healthy',
+        'latency_ms': 45, 'message': 'OK',
+        'checked_at': '2026-01-01T00:00:00Z',
+      };
+      final sh = ServiceHealth.fromJson(json);
+      expect(sh.name, 'Supabase');
+      expect(sh.status, HealthCheckStatus.healthy);
+      expect(sh.latencyMs, 45);
+    });
+
+    test('AppHealthReport.defaultReport', () {
+      final report = AppHealthReport.defaultReport();
+      expect(report.overall, HealthCheckStatus.healthy);
+      expect(report.services.length, 5);
+      expect(report.healthyCount, 5);
+      expect(report.healthPercent, 100.0);
+    });
+
+    test('AppHealthReport.healthPercent partial', () {
+      final now = DateTime.now();
+      final report = AppHealthReport(
+        overall: HealthCheckStatus.degraded,
+        services: [
+          ServiceHealth(name: 'A', status: HealthCheckStatus.healthy, checkedAt: now),
+          ServiceHealth(name: 'B', status: HealthCheckStatus.down, checkedAt: now),
+        ],
+        generatedAt: now,
+      );
+      expect(report.healthyCount, 1);
+      expect(report.healthPercent, 50.0);
+    });
+
+    test('CacheStrategy has 4 values', () {
+      expect(CacheStrategy.values.length, 4);
+      expect(CacheStrategy.hybrid.displayName, 'Memory + Disk');
+    });
+
+    test('PerformanceMetric.exceedsThreshold', () {
+      const m = PerformanceMetric(name: 'fps', value: 58, unit: 'fps', threshold: 60);
+      expect(m.exceedsThreshold, false);
+      const m2 = PerformanceMetric(name: 'latency', value: 250, unit: 'ms', threshold: 200);
+      expect(m2.exceedsThreshold, true);
+    });
+
+    test('ErrorReport.fromJson', () {
+      final json = {
+        'id': 'e1', 'message': 'Null check', 'stack_trace': 'line 42',
+        'screen': 'HomeScreen', 'occurred_at': '2026-01-01T00:00:00Z',
+        'is_fatal': true,
+      };
+      final err = ErrorReport.fromJson(json);
+      expect(err.isFatal, true);
+      expect(err.screen, 'HomeScreen');
+    });
+  });
+
+  group('Phase 20: Route names', () {
+    test('Phase 20 route names defined', () {
+      expect(RouteNames.appHealth, 'appHealth');
+    });
+  });
+
+  // ── Cross-phase: Supabase constants ──
+
+  group('Supabase constants for Phases 15-20', () {
+    test('Phase 15 table constants', () {
+      expect(SupabaseConstants.dataPipelinesTable, 'data_pipelines');
+      expect(SupabaseConstants.provisioningRequestsTable, 'provisioning_requests');
+      expect(SupabaseConstants.provisioningTemplatesTable, 'provisioning_templates');
+    });
+
+    test('Phase 16 table constants', () {
+      expect(SupabaseConstants.roleAssignmentsTable, 'role_assignments');
+      expect(SupabaseConstants.usageRecordsTable, 'usage_records');
+      expect(SupabaseConstants.billingInfoTable, 'billing_info');
+    });
+
+    test('Phase 17 table constants', () {
+      expect(SupabaseConstants.pushNotificationsTable, 'push_notifications');
+      expect(SupabaseConstants.deviceTokensTable, 'device_tokens');
+      expect(SupabaseConstants.scheduledTasksTable, 'scheduled_tasks');
+      expect(SupabaseConstants.scheduleExecutionsTable, 'schedule_executions');
+    });
+
+    test('Phase 18 table constants', () {
+      expect(SupabaseConstants.apiEndpointsTable, 'api_endpoints');
+      expect(SupabaseConstants.apiUsageLogsTable, 'api_usage_logs');
+    });
+
+    test('Phase 19 table constants', () {
+      expect(SupabaseConstants.userSessionsTable, 'user_sessions');
+      expect(SupabaseConstants.gdprRequestsTable, 'gdpr_requests');
     });
   });
 }

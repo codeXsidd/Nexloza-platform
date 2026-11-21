@@ -94,6 +94,36 @@ class QuickActionsWidget extends StatelessWidget {
                   onTap: () => context.pushNamed(RouteNames.auditLogs,
                       pathParameters: {'projectId': ''}),
                 ),
+                _ActionChip(
+                  icon: Icons.api,
+                  label: 'API Gateway',
+                  onTap: () => context.pushNamed(RouteNames.apiGateway),
+                ),
+                _ActionChip(
+                  icon: Icons.code,
+                  label: 'SDK Portal',
+                  onTap: () => context.pushNamed(RouteNames.sdkPortal),
+                ),
+                _ActionChip(
+                  icon: Icons.security,
+                  label: 'Security',
+                  onTap: () => context.pushNamed(RouteNames.security),
+                ),
+                _ActionChip(
+                  icon: Icons.monitor_heart,
+                  label: 'App Health',
+                  onTap: () => context.pushNamed(RouteNames.appHealth),
+                ),
+                _ActionChip(
+                  icon: Icons.receipt_long,
+                  label: 'Billing',
+                  onTap: () => context.pushNamed(RouteNames.billing),
+                ),
+                _ActionChip(
+                  icon: Icons.admin_panel_settings,
+                  label: 'RBAC',
+                  onTap: () => context.pushNamed(RouteNames.rbac),
+                ),
               ],
             ),
           ],
