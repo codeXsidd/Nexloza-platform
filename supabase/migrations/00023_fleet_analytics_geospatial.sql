@@ -134,4 +134,4 @@ create index idx_data_exports_user on public.data_exports(user_id, created_at de
 -- ============================================================
 create trigger set_geofence_zones_updated_at
   before update on public.geofence_zones
-  for each row execute function public.update_updated_at_column();
+  for each row execute function public.update_updated_at();

@@ -33,4 +33,4 @@ create policy "Anyone can view endpoints"
 
 create policy "View own API usage"
   on public.api_usage_logs for select
-  using (api_key_id in (select id from public.ai_api_keys where user_id = auth.uid()));
+  using (api_key_id in (select id from public.ai_api_keys where created_by = auth.uid()));
