@@ -181,7 +181,7 @@ services:
     container_name: nexloza-inbucket
     restart: unless-stopped
     ports:
-      - "${INBUCKET_WEB_PORT:-54324}:9000"
+      - "${INBUCKET_WEB_PORT:-54328}:9000"
       - "${INBUCKET_SMTP_PORT:-2500}:2500"
       - "${INBUCKET_POP3_PORT:-1100}:1100"
 
@@ -208,6 +208,29 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+
+  # ──────────────────────────────────────────────
+  # MQTT Bridge — Command relay + device auth webhook
+  # ──────────────────────────────────────────────
+  mqtt-bridge:
+    build: ./backend/services/mqtt-bridge
+    container_name: nexloza-mqtt-bridge
+    restart: unless-stopped
+    depends_on:
+      nanomq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${MQTT_BRIDGE_PORT:-3100}:3100"
+    environment:
+      SUPABASE_URL: http://rest:3000
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.placeholder}
+      MQTT_BROKER_URL: mqtt://nanomq:1883
+      MQTT_USERNAME: ${NANOMQ_ADMIN_USERNAME:-nexloza_admin}
+      MQTT_PASSWORD: ${NANOMQ_ADMIN_PASSWORD:-change_me_in_production}
+      AUTH_PORT: 3100
+      COMMAND_POLL_INTERVAL_MS: ${COMMAND_POLL_INTERVAL_MS:-2000}
 
   # ──────────────────────────────────────────────
   # EMQX — Alternative MQTT Broker (optional, disable in production)

@@ -155,13 +155,25 @@ jobs:
 
       - name: Validate Edge Functions exist
         run: |
-          for fn in device-auth telemetry-ingest device-command ai-assistant automation-engine webhook-handler; do
+          for fn in device-auth telemetry-ingest device-command ai-assistant automation-engine alarm-processor webhook-handler; do
             if [ ! -f "backend/supabase/functions/$fn/index.ts" ]; then
               echo "ERROR: Missing edge function: $fn"
               exit 1
             fi
           done
-          echo "All edge functions present"
+          echo "All 7 edge functions present"
+
+      - name: Validate MQTT Bridge service
+        run: |
+          if [ ! -f "backend/services/mqtt-bridge/src/index.js" ]; then
+            echo "ERROR: MQTT bridge service missing"
+            exit 1
+          fi
+          if [ ! -f "backend/services/mqtt-bridge/Dockerfile" ]; then
+            echo "ERROR: MQTT bridge Dockerfile missing"
+            exit 1
+          fi
+          echo "MQTT bridge service validated"
 
   validate-firmware:
     name: Validate Firmware SDK

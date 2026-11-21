@@ -6,11 +6,96 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, content-type",
 };
 
-const SYSTEM_PROMPT = `You are Nexloza AI Assistant — an expert IoT assistant built into the Nexloza platform.
+const SYSTEM_PROMPT = `You are NexIoza AI Assistant — an expert IoT assistant built into the NexIoza platform.
 You help users understand their IoT devices, sensor readings, automations, and troubleshoot issues.
 You can analyze telemetry data, suggest automations, generate firmware code, and explain device connectivity.
 Always be helpful, concise, and safety-conscious. Never execute destructive actions without user confirmation.
 When generating code, use proper Arduino/PlatformIO syntax for ESP32/ESP8266.`;
+
+// AWS Signature V4 implementation for Bedrock
+async function signAWS(
+  method: string,
+  url: string,
+  body: string,
+  region: string,
+  service: string,
+  accessKey: string,
+  secretKey: string
+): Promise<Record<string, string>> {
+  const encoder = new TextEncoder();
+
+  async function hmac(
+    key: ArrayBuffer | Uint8Array,
+    message: string
+  ): Promise<ArrayBuffer> {
+    const cryptoKey = await crypto.subtle.importKey(
+      "raw",
+      key instanceof ArrayBuffer ? new Uint8Array(key) : key,
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    return crypto.subtle.sign("HMAC", cryptoKey, encoder.encode(message));
+  }
+
+  async function sha256(data: string): Promise<string> {
+    const hash = await crypto.subtle.digest(
+      "SHA-256",
+      encoder.encode(data)
+    );
+    return Array.from(new Uint8Array(hash))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
+
+  const parsedUrl = new URL(url);
+  const now = new Date();
+  const dateStamp = now.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const dateOnly = dateStamp.substring(0, 8);
+  const credentialScope = `${dateOnly}/${region}/${service}/aws4_request`;
+
+  const payloadHash = await sha256(body);
+
+  const canonicalHeaders =
+    `content-type:application/json\n` +
+    `host:${parsedUrl.host}\n` +
+    `x-amz-content-sha256:${payloadHash}\n` +
+    `x-amz-date:${dateStamp}\n`;
+
+  const signedHeaders = "content-type;host;x-amz-content-sha256;x-amz-date";
+
+  const canonicalRequest = [
+    method,
+    parsedUrl.pathname,
+    parsedUrl.search ? parsedUrl.search.substring(1) : "",
+    canonicalHeaders,
+    signedHeaders,
+    payloadHash,
+  ].join("\n");
+
+  const stringToSign = [
+    "AWS4-HMAC-SHA256",
+    dateStamp,
+    credentialScope,
+    await sha256(canonicalRequest),
+  ].join("\n");
+
+  const kDate = await hmac(encoder.encode("AWS4" + secretKey), dateOnly);
+  const kRegion = await hmac(kDate, region);
+  const kService = await hmac(kRegion, service);
+  const kSigning = await hmac(kService, "aws4_request");
+  const signatureBytes = await hmac(kSigning, stringToSign);
+  const signature = Array.from(new Uint8Array(signatureBytes))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+
+  return {
+    "Content-Type": "application/json",
+    "X-Amz-Date": dateStamp,
+    "X-Amz-Content-Sha256": payloadHash,
+    Authorization: `AWS4-HMAC-SHA256 Credential=${accessKey}/${credentialScope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
+  };
+}
 
 async function callBedrock(
   messages: { role: string; content: string }[],
@@ -26,7 +111,7 @@ async function callBedrock(
     throw new Error("BEDROCK_NOT_CONFIGURED");
   }
 
-  const endpoint = `https://bedrock-runtime.${region}.amazonaws.com/model/${modelId}/invoke`;
+  const endpoint = `https://bedrock-runtime.${region}.amazonaws.com/model/${encodeURIComponent(modelId)}/invoke`;
   const body = JSON.stringify({
     anthropic_version: "bedrock-2023-05-31",
     max_tokens: 2048,
@@ -34,17 +119,25 @@ async function callBedrock(
     messages: messages.map((m) => ({ role: m.role, content: m.content })),
   });
 
+  const headers = await signAWS(
+    "POST",
+    endpoint,
+    body,
+    region,
+    "bedrock",
+    accessKey,
+    secretKey
+  );
+
   const response = await fetch(endpoint, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Amz-Content-Sha256": "UNSIGNED-PAYLOAD",
-    },
+    headers,
     body,
   });
 
   if (!response.ok) {
-    throw new Error(`Bedrock API error: ${response.status}`);
+    const errText = await response.text();
+    throw new Error(`Bedrock API error: ${response.status} — ${errText}`);
   }
 
   const data = await response.json();

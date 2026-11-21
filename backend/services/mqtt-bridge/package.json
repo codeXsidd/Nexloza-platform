@@ -1,0 +1,16 @@
+{
+  "name": "nexloza-mqtt-bridge",
+  "version": "0.1.0",
+  "description": "MQTT bridge service: relays commands from Supabase to MQTT and handles device auth webhooks for NanoMQ",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.10.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "express": "^4.21.0",
+    "dotenv": "^16.4.0"
+  }
+}
