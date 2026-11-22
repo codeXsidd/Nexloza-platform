@@ -117,8 +117,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final isAuthenticated = status == AuthStatus.authenticated;
 
-      if (!isAuthenticated && !isAuthRoute && !isSplash) return '/login';
-      if (isAuthenticated && (isAuthRoute || isSplash)) return '/home';
+      if (isSplash) return isAuthenticated ? '/home' : '/login';
+      if (!isAuthenticated && !isAuthRoute) return '/login';
+      if (isAuthenticated && isAuthRoute) return '/home';
       return null;
     },
     routes: [

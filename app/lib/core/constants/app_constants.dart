@@ -1,6 +1,6 @@
 abstract final class AppConstants {
-  static const String appName = 'Nexloza';
-  static const String appVersion = '1.0.0';
+  static const String appName = 'NexIoza';
+  static const String appVersion = '0.2.0';
   static const String appTagline = 'One Platform. Unlimited IoT Possibilities.';
 
   static const int maxProjectsPerUser = 50;
