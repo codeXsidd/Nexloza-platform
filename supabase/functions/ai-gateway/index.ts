@@ -2,6 +2,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeaders } from "../_shared/cors.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SUPABASE_ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const XAI_API_URL = "https://api.x.ai/v1/chat/completions";
 
@@ -41,7 +42,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
-    const supabaseUser = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
+    const supabaseUser = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       global: { headers: { Authorization: authHeader } },
     });
 
@@ -51,10 +52,15 @@ Deno.serve(async (req: Request) => {
     }
 
     const body: AiGatewayRequest = await req.json();
-    const { message, conversation_id, organization_id, project_id, device_id } = body;
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const { conversation_id, organization_id, project_id, device_id } = body;
 
     if (!message || !organization_id || !project_id) {
       return jsonError("Missing required fields: message, organization_id, project_id", 400);
+    }
+
+    if (message.length > 8000) {
+      return jsonError("Message exceeds maximum length", 400);
     }
 
     // Verify organization membership
@@ -67,6 +73,18 @@ Deno.serve(async (req: Request) => {
 
     if (!membership) {
       return jsonError("Not a member of this organization", 403);
+    }
+
+    // Verify project belongs to this organization
+    const { data: project } = await supabaseAdmin
+      .from("projects")
+      .select("id")
+      .eq("id", project_id)
+      .eq("organization_id", organization_id)
+      .maybeSingle();
+
+    if (!project) {
+      return jsonError("Project not found in this organization", 403);
     }
 
     // Check usage limits
@@ -156,6 +174,18 @@ Deno.serve(async (req: Request) => {
     const conversationMessages: { role: string; content: string }[] = [];
 
     if (convId) {
+      const { data: existingConv } = await supabaseAdmin
+        .from("ai_conversations")
+        .select("id")
+        .eq("id", convId)
+        .eq("user_id", user.id)
+        .eq("project_id", project_id)
+        .maybeSingle();
+
+      if (!existingConv) {
+        return jsonError("Conversation not found or access denied", 404);
+      }
+
       const { data: history } = await supabaseAdmin
         .from("ai_messages")
         .select("role, content")
@@ -278,9 +308,8 @@ Deno.serve(async (req: Request) => {
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } },
     );
-  } catch (err: unknown) {
-    const errMsg = err instanceof Error ? err.message : String(err);
-    return jsonError(`Internal error: ${errMsg}`, 500);
+  } catch (_err: unknown) {
+    return jsonError("Internal server error", 500);
   }
 });
 
@@ -317,6 +346,6 @@ async function trackUsage(
 function jsonError(message: string, status: number) {
   return new Response(JSON.stringify({ error: message }), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
 }

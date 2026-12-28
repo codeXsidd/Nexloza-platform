@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,30 +12,76 @@ import '../../domain/entities/device_command_entity.dart';
 class DeviceMqttController {
   final MqttService _mqtt;
   final CommandRepository _commands;
+  final Map<String, StreamSubscription<NexlozaMqttMessage>> _ackSubscriptions =
+      {};
+  final Set<String> _activeDeviceScopes = {};
 
   DeviceMqttController(this._mqtt, this._commands);
 
   bool get isConnected => _mqtt.status == MqttConnectionStatus.connected;
 
+  int get activeSubscriptionCount => _ackSubscriptions.length;
+
+  static String _scopeKey(
+    String organizationId,
+    String projectId,
+    String deviceId,
+  ) => '$organizationId/$projectId/$deviceId';
+
+  static bool _isValidScope(
+    String organizationId,
+    String projectId,
+    String deviceId,
+  ) =>
+      organizationId.trim().isNotEmpty &&
+      projectId.trim().isNotEmpty &&
+      deviceId.trim().isNotEmpty;
+
   Future<bool> connectForDevice({
     required String organizationId,
     required String projectId,
     required String deviceId,
+    String? host,
+    int? port,
+    String? username,
+    String? password,
+    bool? useTls,
   }) async {
+    if (!_isValidScope(organizationId, projectId, deviceId)) {
+      return false;
+    }
+
+    if ((username == null) != (password == null)) {
+      return false;
+    }
+
+    if (username != null && (username.trim().isEmpty || password!.isEmpty)) {
+      return false;
+    }
+
+    final scope = _scopeKey(organizationId, projectId, deviceId);
+
     if (isConnected) {
-      _subscribeToDevice(organizationId, projectId, deviceId);
+      if (_activeDeviceScopes.add(scope)) {
+        _subscribeToDevice(organizationId, projectId, deviceId);
+      }
+      await _attachAckListener(organizationId, projectId, deviceId);
       return true;
     }
 
     final connected = await _mqtt.connect(
-      host: EnvConfig.mqttHost,
-      port: EnvConfig.mqttPort,
+      host: host ?? EnvConfig.mqttHost,
+      port: port ?? EnvConfig.mqttPort,
       clientId: 'nexloza_app_$deviceId',
+      username: username?.trim(),
+      password: password,
+      useTls: useTls ?? EnvConfig.mqttUseTls,
     );
 
     if (connected) {
+      _activeDeviceScopes.add(scope);
       _subscribeToDevice(organizationId, projectId, deviceId);
-      _listenForAcknowledgements(organizationId, projectId, deviceId);
+      await _attachAckListener(organizationId, projectId, deviceId);
     }
     return connected;
   }
@@ -46,35 +93,41 @@ class DeviceMqttController {
     _mqtt.subscribe(MqttConstants.stateTopic(orgId, projectId, deviceId));
   }
 
-  void _listenForAcknowledgements(
+  Future<void> _attachAckListener(
     String orgId,
     String projectId,
     String deviceId,
-  ) {
+  ) async {
+    final scope = _scopeKey(orgId, projectId, deviceId);
+    await _ackSubscriptions.remove(scope)?.cancel();
+
     final ackTopic = MqttConstants.commandAckTopic(orgId, projectId, deviceId);
-    _mqtt.messageStream.listen((msg) {
-      if (msg.topic == ackTopic) {
-        try {
-          final data = jsonDecode(msg.payload) as Map<String, dynamic>;
-          final commandId = data['command_id'] as String?;
-          final success = data['success'] as bool? ?? false;
-          if (commandId != null) {
-            _commands.updateCommandStatus(
-              commandId,
-              success ? CommandStatus.executed : CommandStatus.failed,
-              errorMessage: success ? null : data['message'] as String?,
-            );
-          }
-        } catch (_) {}
-      }
+    _ackSubscriptions[scope] = _mqtt.messageStream.listen((msg) {
+      if (msg.topic != ackTopic) return;
+      try {
+        final data = jsonDecode(msg.payload) as Map<String, dynamic>;
+        final commandId = data['command_id'] as String?;
+        final success = data['success'] as bool? ?? false;
+        if (commandId != null && commandId.isNotEmpty) {
+          _commands.updateCommandStatus(
+            commandId,
+            success ? CommandStatus.executed : CommandStatus.failed,
+            errorMessage: success ? null : data['message'] as String?,
+          );
+        }
+      } catch (_) {}
     });
   }
 
-  void disconnectFromDevice({
+  Future<void> disconnectFromDevice({
     required String organizationId,
     required String projectId,
     required String deviceId,
-  }) {
+  }) async {
+    final scope = _scopeKey(organizationId, projectId, deviceId);
+    await _ackSubscriptions.remove(scope)?.cancel();
+    _activeDeviceScopes.remove(scope);
+
     _mqtt.unsubscribe(
       MqttConstants.telemetryTopic(organizationId, projectId, deviceId),
     );
@@ -88,11 +141,24 @@ class DeviceMqttController {
       MqttConstants.stateTopic(organizationId, projectId, deviceId),
     );
   }
+
+  Future<void> dispose() async {
+    final subs = _ackSubscriptions.values.toList();
+    _ackSubscriptions.clear();
+    _activeDeviceScopes.clear();
+    for (final sub in subs) {
+      await sub.cancel();
+    }
+  }
 }
 
 final deviceMqttControllerProvider = Provider<DeviceMqttController>((ref) {
-  return DeviceMqttController(
+  final controller = DeviceMqttController(
     ref.watch(mqttServiceProvider),
     ref.watch(commandRepositoryProvider),
   );
+  ref.onDispose(() {
+    controller.dispose();
+  });
+  return controller;
 });

@@ -1,0 +1,22 @@
+# NexIoza — Issue Register
+
+**Date:** 2026-12-28 | **Branch:** `main` (`b7d04f8`)
+
+| Issue ID | File | Category | Severity | Root Cause | Fix | Test | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AI-001 | `backend/supabase/functions/ai-assistant/index.ts`, `supabase/functions/ai-assistant/index.ts` | Security / Spec | Critical | Defaulted `provider` to `"claude"` (Bedrock) instead of `"grok"` | Defaulted to `"grok"`; rejected non-`grok` providers with HTTP 400 | `scripts/check_ai_function_sync.ps1` | FIXED AND VERIFIED |
+| AI-002 | Both `ai-assistant/index.ts` copies | Security | Critical | Used `SUPABASE_SERVICE_ROLE_KEY` to read/write `ai_messages` without ownership check | Switched to RLS-scoped authenticated client; verified `user_id` & `project_id`; added 8,000-char limit | `scripts/check_ai_function_sync.ps1` | FIXED AND VERIFIED |
+| AI-003 | `supabase/functions/ai-gateway/index.ts` | Security | Critical | `supabaseUser` created with service role key; missing `project_id` org check & `conversation_id` ownership check; leaked raw 500 errors; missing CORS on `jsonError` | Switched to `SUPABASE_ANON_KEY`; verified org/project & conversation ownership; sanitized 500s; added `corsHeaders` | Static code review | FIXED AND VERIFIED |
+| AI-004 | `app/lib/features/ai_assistant/presentation/screens/ai_assistant_screen.dart` | Bug / Spec | Low | Fallback label displayed `'claude'` | Changed to `'grok'` | `flutter analyze`, `flutter test` | FIXED AND VERIFIED |
+| AI-005 | `backend/supabase/functions/` vs `supabase/functions/` | Architecture | Medium | Duplicate `ai-assistant/index.ts` copies needed by CI vs Supabase CLI | Added SHA-256 + security guard drift check script | `scripts/check_ai_function_sync.ps1` | FIXED AND VERIFIED |
+| MQTT-001 | `app/lib/features/devices/presentation/providers/device_mqtt_provider.dart`, `app/lib/config/env_config.dart` | Security / Bug | High | No MQTT username/password or TLS propagation | Added `EnvConfig.mqttUseTls`; validated & forwarded runtime credentials & TLS | `app/test/mqtt_lifecycle_test.dart` (6/6) | FIXED AND VERIFIED |
+| MQTT-002 | `app/lib/features/devices/presentation/providers/device_mqtt_provider.dart`, `app/lib/core/services/mqtt_service.dart` | Bug / Leak | High | Uncancelled `StreamSubscription`s causing leaks & duplicate ack handling | Tracked & cancelled `_updatesSubscription` and per-device ack subscriptions on reconnect/disconnect/dispose | `app/test/mqtt_lifecycle_test.dart` (6/6) | FIXED AND VERIFIED |
+| FMT-001 | `app/lib/features/dashboards/presentation/widgets/renderers/control_widgets.dart` | Style | Low | Unformatted Dart file | Ran `dart format` | `dart format --output=none --set-exit-if-changed .` (333 files, 0 changed) | FIXED AND VERIFIED |
+| DOC-001 | `README.md` | Docs | Low | Outdated badge links (`codeXsidd/nexloza`) | Updated to `codeXsidd/Nexloza-platform` | Diff review | FIXED AND VERIFIED |
+| GIT-001 | 3 branches + `00021`–`00023` migrations | Architecture | High | 3-way divergence (`main`, `origin/main`, `origin/codex/continuation-baseline`) with migration number collision | Verified prod has `00001`–`00029`; documented `00030`–`00032` plan | [MIGRATION_RECONCILIATION_PLAN.md](MIGRATION_RECONCILIATION_PLAN.md) | OPEN — RELEASE BLOCKER |
+| REL-001 | `app/android/` | Release / Security | High | No `key.properties` / release keystore; release builds fall back to debug signing | Documented honestly; keystore must be created by owner | Build artifact check | EXTERNAL DEPENDENCY |
+| IOT-001 | `app/lib/features/virtual_devices/data/telemetry_publisher.dart` | Bug / Data | Medium | Dual-write (publishes MQTT AND directly inserts into Supabase `telemetry`) | Documented for single-path E2E toggle | Code review | OPEN — NONBLOCKING |
+| ENV-001 | Local Docker Desktop | Test Env | High | Docker Desktop daemon not running; `MQTT_ADMIN_PASSWORD` unset in env | Reported exact blocker | `docker version`, `docker compose config` | EXTERNAL DEPENDENCY |
+| ENV-002 | Android Emulator (`Pixel_8`) | Test Env | High | AVD exists but did not attach to `adb` | Reported exact blocker | `adb.exe devices -l` | EXTERNAL DEPENDENCY |
+| WEB-001 | `vercel.json` | Deployment | Medium | Missing SPA rewrite config for Flutter Web | Documented for web deployment | File check | OPEN — NONBLOCKING |
+| EXT-001 | Physical ESP32/ESP8266, Alexa, Google Home | Hardware / Cert | Medium | No physical hardware or vendor certification | Marked untested / scaffolds only | Audit | EXTERNAL DEPENDENCY |

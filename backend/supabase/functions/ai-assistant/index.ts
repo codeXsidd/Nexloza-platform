@@ -203,7 +203,20 @@ serve(async (req) => {
       });
     }
 
-    const { message, conversation_id, project_id, provider } = await req.json();
+    const body = await req.json();
+    const message = typeof body?.message === "string" ? body.message.trim() : "";
+    const conversation_id =
+      typeof body?.conversation_id === "string" && body.conversation_id.trim()
+        ? body.conversation_id.trim()
+        : undefined;
+    const project_id =
+      typeof body?.project_id === "string" && body.project_id.trim()
+        ? body.project_id.trim()
+        : undefined;
+    const provider =
+      typeof body?.provider === "string" && body.provider.trim()
+        ? body.provider.trim().toLowerCase()
+        : undefined;
 
     if (!message) {
       return new Response(JSON.stringify({ error: "message required" }), {
@@ -212,15 +225,38 @@ serve(async (req) => {
       });
     }
 
-    const selectedProvider = provider || "claude";
+    if (message.length > 8000) {
+      return new Response(JSON.stringify({ error: "message exceeds maximum length" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const selectedProvider = provider || "grok";
+    if (selectedProvider !== "grok") {
+      return new Response(
+        JSON.stringify({ error: "Only the Grok runtime AI provider is enabled" }),
+        {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
 
     let projectContext = "";
     if (project_id) {
-      const { data: project } = await supabase
+      const { data: project, error: projectError } = await supabase
         .from("projects")
-        .select("name, category, description")
+        .select("id, name, category, description")
         .eq("id", project_id)
-        .single();
+        .maybeSingle();
+
+      if (projectError || !project) {
+        return new Response(JSON.stringify({ error: "Project not found or access denied" }), {
+          status: 403,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
 
       const { data: devices } = await supabase
         .from("devices")
@@ -228,9 +264,7 @@ serve(async (req) => {
         .eq("project_id", project_id)
         .limit(20);
 
-      if (project) {
-        projectContext = `\nUser's project: ${project.name} (${project.category}). ${project.description || ""}`;
-      }
+      projectContext = `\nUser's project: ${project.name} (${project.category}). ${project.description || ""}`;
       if (devices && devices.length > 0) {
         projectContext += `\nDevices: ${devices
           .map(
@@ -244,16 +278,36 @@ serve(async (req) => {
     const systemPrompt = SYSTEM_PROMPT + projectContext;
 
     let conversationMessages: { role: string; content: string }[] = [];
-    const serviceClient = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
-    );
+    let verifiedConvId: string | undefined;
 
     if (conversation_id) {
-      const { data: history } = await serviceClient
+      let convQuery = supabase
+        .from("ai_conversations")
+        .select("id, user_id, project_id")
+        .eq("id", conversation_id)
+        .eq("user_id", user.id);
+
+      if (project_id) {
+        convQuery = convQuery.eq("project_id", project_id);
+      }
+
+      const { data: existingConv, error: convError } = await convQuery.maybeSingle();
+      if (convError || !existingConv) {
+        return new Response(
+          JSON.stringify({ error: "Conversation not found or access denied" }),
+          {
+            status: 404,
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          }
+        );
+      }
+
+      verifiedConvId = existingConv.id;
+
+      const { data: history } = await supabase
         .from("ai_messages")
         .select("role, content")
-        .eq("conversation_id", conversation_id)
+        .eq("conversation_id", verifiedConvId)
         .order("created_at")
         .limit(20);
       if (history) {
@@ -266,33 +320,17 @@ serve(async (req) => {
     conversationMessages.push({ role: "user", content: message });
 
     let assistantContent: string;
-    let actualProvider = selectedProvider;
+    let actualProvider = "grok";
 
     try {
-      if (selectedProvider === "grok") {
-        assistantContent = await callGrok(conversationMessages, systemPrompt);
-      } else {
-        assistantContent = await callBedrock(conversationMessages, systemPrompt);
-      }
+      assistantContent = await callGrok(conversationMessages, systemPrompt);
     } catch (err: any) {
-      if (
-        err.message === "BEDROCK_NOT_CONFIGURED" ||
-        err.message === "GROK_NOT_CONFIGURED"
-      ) {
-        const providerName =
-          selectedProvider === "grok" ? "Grok (xAI)" : "Claude (Bedrock)";
-        assistantContent = `${providerName} is not configured yet. To enable AI responses:\n\n`;
-        if (selectedProvider === "grok") {
-          assistantContent +=
-            "1. Get an API key from the xAI console\n" +
-            "2. Set XAI_API_KEY in your Supabase Edge Function secrets\n" +
-            "3. Optionally set XAI_MODEL_ID (default: grok-3)";
-        } else {
-          assistantContent +=
-            "1. Configure AWS credentials: AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY\n" +
-            "2. Set BEDROCK_REGION (default: us-east-1)\n" +
-            "3. Set BEDROCK_MODEL_ID (default: claude-sonnet-4-20250514)";
-        }
+      if (err.message === "GROK_NOT_CONFIGURED") {
+        assistantContent =
+          "Grok (xAI) is not configured yet. To enable AI responses:\n\n" +
+          "1. Get an API key from the xAI console\n" +
+          "2. Set XAI_API_KEY in your Supabase Edge Function secrets\n" +
+          "3. Optionally set XAI_MODEL_ID (default: grok-3)";
         actualProvider = "fallback";
       } else {
         assistantContent = "Sorry, the AI service is temporarily unavailable. Please try again later.";
@@ -300,23 +338,23 @@ serve(async (req) => {
       }
     }
 
-    let convId = conversation_id;
+    let convId = verifiedConvId;
     if (!convId) {
-      const { data: conv } = await serviceClient
+      const { data: conv } = await supabase
         .from("ai_conversations")
         .insert({
           user_id: user.id,
-          project_id,
+          project_id: project_id ?? null,
           title: message.substring(0, 100),
           model_id: actualProvider,
         })
-        .select()
+        .select("id")
         .single();
       convId = conv?.id;
     }
 
     if (convId) {
-      await serviceClient.from("ai_messages").insert([
+      await supabase.from("ai_messages").insert([
         { conversation_id: convId, role: "user", content: message },
         { conversation_id: convId, role: "assistant", content: assistantContent },
       ]);

@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/codeXsidd/nexloza/actions"><img src="https://github.com/codeXsidd/nexloza/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-  <a href="https://github.com/codeXsidd/nexloza/blob/main/LICENSE"><img src="https://img.shields.io/github/license/codeXsidd/nexloza" alt="License" /></a>
+  <a href="https://github.com/codeXsidd/Nexloza-platform/actions"><img src="https://github.com/codeXsidd/Nexloza-platform/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/codeXsidd/Nexloza-platform/blob/main/LICENSE"><img src="https://img.shields.io/github/license/codeXsidd/Nexloza-platform" alt="License" /></a>
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.47+-02569B?logo=flutter" alt="Flutter" /></a>
   <a href="https://supabase.com"><img src="https://img.shields.io/badge/Supabase-Backend-3ECF8E?logo=supabase" alt="Supabase" /></a>
   <a href="https://nanomq.io"><img src="https://img.shields.io/badge/NanoMQ-MQTT-00B4D8" alt="MQTT" /></a>

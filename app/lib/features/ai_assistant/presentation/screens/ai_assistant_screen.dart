@@ -308,7 +308,7 @@ class _AiAssistantScreenState extends ConsumerState<AiAssistantScreen> {
                         leading: const Icon(Icons.chat_outlined),
                         title: Text(c.title ?? 'Untitled'),
                         subtitle: Text(
-                          c.modelId ?? 'claude',
+                          c.modelId ?? 'grok',
                           style: theme.textTheme.bodySmall,
                         ),
                         onTap: () {

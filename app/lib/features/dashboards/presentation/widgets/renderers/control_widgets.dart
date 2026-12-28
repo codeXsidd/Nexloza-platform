@@ -107,9 +107,8 @@ Widget buildButton(
     child: Center(
       child: FilledButton.icon(
         onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Executing: $label')),
-          );
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text('Executing: $label')));
         },
         icon: const Icon(Icons.play_arrow, size: 18),
         label: Text(label),

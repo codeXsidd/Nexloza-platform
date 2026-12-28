@@ -1,9 +1,25 @@
 # NexIoza — Final Release Audit
 
-**Date:** 2026-11-21  
-**Version:** 0.1.0+1  
-**Branch:** main  
-**Flutter:** 3.47.5 stable | Dart 3.13.4  
+**Date:** 2026-12-28 (updated from 2026-11-21)
+**Version (`app/pubspec.yaml`):** `0.2.0+2`
+**Branch:** `main` at `b7d04f8` (three-way divergence vs `origin/main` `5702ee7` and `origin/codex/continuation-baseline` `43edc1d`)
+**Flutter:** 3.47.5 stable | Dart 3.13.4
+**Release Decision:** **NO-GO** (pending Windows Application Control block on `gen_snapshot.EXE` / production signing keystore, 3-way branch/migration reconciliation, and live Android emulator + Docker/MQTT/RLS E2E verification)
+
+> [!IMPORTANT]
+> **2026-12-28 Final Audit Addendum**
+> - `dart format --output=none --set-exit-if-changed .`: **Exit 0 — 333 files formatted, 0 changed**
+> - `flutter analyze --no-fatal-infos`: **Exit 0 — 0 issues found** (7.5s)
+> - `flutter test`: **Exit 0 — 1,232 passed, 0 failed, 0 skipped** (1,226 existing + 6 new `mqtt_lifecycle_test.dart`)
+> - `scripts/check_ai_function_sync.ps1`: **Exit 0 — SHA-256 synchronized & Grok/security guards verified**
+> - `flutter build web --release`: **Exit 0 — Built `app/build/web`** (76.3s)
+> - `flutter build apk --debug`: **Exit 0 — Built `app/build/app/outputs/flutter-apk/app-debug.apk`** (166.04 MB, SHA-256 `E3520E764F44286F58A3E83BB55086C2281EFA228FFF007A724338ECB79C86EB`)
+> - `flutter build apk --release` & `flutter build appbundle --release`: **BLOCKED (exit 1)** — Windows Smart App Control / Application Control policy blocked `gen_snapshot.EXE` (see [RELEASE_BUILD_REPORT.md](RELEASE_BUILD_REPORT.md))
+> - `supabase migration list --linked`: Verified **all 29** migrations (`00001`–`00029`) are already applied on production `gwxaansxqdxkofrplfqx`
+> - **Signing:** No `app/android/key.properties` or release keystore exists
+> - **Open blockers:** 3-way Git divergence with migration collision on `00021`–`00023` (documented in [MIGRATION_RECONCILIATION_PLAN.md](MIGRATION_RECONCILIATION_PLAN.md)); Windows WDAC/SAC block on `gen_snapshot.EXE`; Docker daemon not running; `Pixel_8` emulator not attached to `adb`; `telemetry_publisher.dart` dual-write hazard; `vercel.json` missing for web SPA rewrites
+> - **Physical hardware / Alexa / Google Home:** Untested / uncertified (scaffolds only)
+> - See [REPOSITORY_AUDIT.md](REPOSITORY_AUDIT.md), [ISSUE_REGISTER.md](ISSUE_REGISTER.md), [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md), [RELEASE_BUILD_REPORT.md](RELEASE_BUILD_REPORT.md), [FLUTTER_TESTS.md](test-results/FLUTTER_TESTS.md), [DATABASE_SECURITY_TEST.md](test-results/DATABASE_SECURITY_TEST.md), [EMULATOR_LAUNCH_TEST.md](test-results/EMULATOR_LAUNCH_TEST.md), and [VIRTUAL_IOT_E2E_TEST.md](test-results/VIRTUAL_IOT_E2E_TEST.md).
 
 ---
 
