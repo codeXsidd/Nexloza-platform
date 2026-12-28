@@ -1,22 +1,18 @@
-# Virtual IoT End-to-End Test Report
+# Virtual IoT runtime results
 
-**Date:** 2026-12-28
-**Branch:** `main` (`b7d04f8`)
+| Check | Evidence |
+| --- | --- |
+| NanoMQ authentication and scoped ACL | Passed on the real 0.22.6 broker in Codex Cloud. Authenticated publish/subscribe and reconnect passed. Anonymous and wrong-password authentication were rejected. A permitted observer received its control message on a second project topic and did not receive the first project's attempted publish. |
+| Database migration and RLS | All 21 migrations applied on PostgreSQL 15 with a minimal Auth schema shim. The existing 14 fixture checks passed, plus real authenticated-role checks for project isolation, virtual-only writes, and duplicate batch handling. This check did not exercise Supabase Auth or the API gateway. |
+| Supabase stack in Codex Cloud | Blocked. The Supabase CLI's image pull from `public.ecr.aws` returned `Forbidden`. |
+| Disposable Supabase gateway and Edge Functions | Passed on GitHub Actions. The CLI started the gateway, applied all 21 migrations, and ran the existing SQL suite with the new authenticated-role checks. |
+| MQTT to Edge ingestion to Supabase | Passed on GitHub Actions. An authenticated fixture published temperature and humidity in an identified batch twice, then replayed it through the Edge Function. The project owner saw one row per sensor, with exact values and the same UTC timestamp and message UUID. Another signed-in user could not read the rows. Invalid device credentials and a mismatched device identity were rejected. |
+| Flutter regression | 881 passed and no failures reported. Locked dependencies, formatting, analysis, web release and debug APK passed. |
+| Flutter simulator on Windows | Unrun. Use [the local kit](../LOCAL_DEVELOPMENT_SETUP.md) to compare message ID, UTC timestamp, value, and sensor key in the UI and stored row. |
+| Windows emulator and local Docker Desktop | Blocked in the recorded environment: no emulator attached and Docker Desktop daemon unavailable. The [local kit](../LOCAL_DEVELOPMENT_SETUP.md) is now present for a follow-up run. |
+| Soil moisture, relay, LED, fan speed, command acknowledgements and online/offline transition | Unrun end to end. The current worker and broker fixture are scoped to telemetry for one device. No last-will or command round trip was verified. |
+| Physical hardware | Untested. |
 
-## Status: BLOCKED (Local Live E2E)
+The simulator's direct Supabase mode and MQTT mode are mutually exclusive per run. Both write a message UUID alongside each sensor key. A database constraint protects that tuple against retries. Historic clients may still submit readings without message IDs.
 
-| Layer | Status | Evidence |
-| --- | --- | --- |
-| Docker Desktop / NanoMQ broker | **BLOCKED** | Docker CLI `29.6.2` and Compose `v5.3.1` are installed, but the Docker Desktop daemon is **not running** (`//./pipe/dockerDesktopLinuxEngine` not found). |
-| Disposable IoT kit (`scripts/iot/Test-Iot.ps1`) | **Not on local `main`** | Present on `origin/main` and `origin/codex/continuation-baseline`, not on local `main`. |
-| Flutter MQTT lifecycle unit tests | **PASSED (6/6)** | [app/test/mqtt_lifecycle_test.dart](../../app/test/mqtt_lifecycle_test.dart) verified credentials/TLS forwarding, partial/empty credential rejection, reconnect deduplication, cross-project/device ack isolation, and disconnect subscription cleanup. |
-| Dual-write hazard check | **OPEN** | [telemetry_publisher.dart](../../app/lib/features/virtual_devices/data/telemetry_publisher.dart) publishes to MQTT when connected **and** also inserts directly into Supabase `telemetry`. Use a single ingestion path during live broker E2E runs to avoid duplicate writes. |
-| Live broker roundtrip (App → Backend → MQTT → Virtual Device → Ack → DB → App) | **NOT EXECUTED** | Blocked until Docker Desktop / NanoMQ and a disposable dev Supabase stack are started. |
-| Physical hardware (ESP32 / ESP8266) | **UNTESTED** | No physical hardware connected or flashed this session. |
-
-## Next Steps to Complete
-
-1. Start Docker Desktop manually and verify `docker info`.
-2. Reconcile/port `scripts/iot/` from `origin/codex/continuation-baseline` (without blindly merging).
-3. Start NanoMQ with scoped credentials + disposable dev Supabase stack (never production).
-4. Execute end-to-end telemetry ingestion, command acknowledgement, duplicate prevention, reconnect, and Last Will tests.
+[Passing hosted run 46151429807](https://github.com/codeXsidd/Nexloza-platform/actions/runs/46151429807) validated the Flutter and backend changes at `481c820`. Its broker publisher was the integration harness. The Flutter UI matching check requires the Windows emulator.

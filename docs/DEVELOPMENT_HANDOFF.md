@@ -82,9 +82,13 @@ All three refs share merge base `e486d66077a4cd452dd4fe72b669b2091504a2e4` (Phas
 ## Additional Fixes Completed in Sprint 2
 
 - Formatted `app/lib/features/dashboards/presentation/widgets/renderers/control_widgets.dart`.
-- Added `EnvConfig.mqttUseTls` (`MQTT_USE_TLS`, default `false`).
-- Fixed `app/lib/core/services/mqtt_service.dart`: credential pairing validation, tracked `_updatesSubscription` cancelled on reconnect/disconnect, and closed-controller guards.
+- Added `EnvConfig.mqttTls` (`MQTT_TLS`, default `true`, with `MQTT_USE_TLS` fallback).
+- Fixed `app/lib/core/services/mqtt_service.dart`: required non-empty MQTT credentials, tracked update-stream cancellation, safe client teardown, reconnect handling, and closed-controller guards.
 - Fixed `app/lib/features/devices/presentation/providers/device_mqtt_provider.dart`: runtime `host`/`port`/`username`/`password`/`useTls` propagation, scope & credential validation, per-device `StreamSubscription` tracking/cancellation, `dispose()`, and `ref.onDispose`.
 - Added 6 regression tests in [app/test/mqtt_lifecycle_test.dart](../app/test/mqtt_lifecycle_test.dart).
 - Added [scripts/check_ai_function_sync.ps1](../scripts/check_ai_function_sync.ps1) drift/security guard for both `ai-assistant/index.ts` copies.
 - Created [docs/MIGRATION_RECONCILIATION_PLAN.md](MIGRATION_RECONCILIATION_PLAN.md) and updated [docs/test-results/VIRTUAL_IOT_E2E_TEST.md](test-results/VIRTUAL_IOT_E2E_TEST.md).
+
+## Merged IoT validation
+
+The incoming continuation branch adds [the Windows IoT kit](LOCAL_DEVELOPMENT_SETUP.md) and hosted broker-to-database validation. Its recorded run at `481c820` passed the 881-test Flutter suite, formatting, analysis, web and APK builds, Supabase migrations/RLS checks, and authenticated temperature/humidity replay. See the [runtime report](test-results/VIRTUAL_IOT_E2E_TEST.md) for scope and the remaining unverified emulator, command, and hardware checks.

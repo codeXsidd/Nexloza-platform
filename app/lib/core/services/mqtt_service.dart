@@ -23,7 +23,7 @@ class NexlozaMqttMessage {
 
 class MqttService {
   MqttServerClient? _client;
-  StreamSubscription? _updatesSubscription;
+  StreamSubscription<List<MqttReceivedMessage<MqttMessage>>>? _updates;
   final _statusController = StreamController<MqttConnectionStatus>.broadcast();
   final _messageController = StreamController<NexlozaMqttMessage>.broadcast();
   MqttConnectionStatus _status = MqttConnectionStatus.disconnected;
@@ -38,34 +38,27 @@ class MqttService {
     required String clientId,
     String? username,
     String? password,
-    bool useTls = false,
+    bool useTls = true,
   }) async {
     if (_status == MqttConnectionStatus.connected) return true;
 
-    if ((username == null) != (password == null)) {
-      AppLogger.error(
-        'MQTT connection rejected: username and password must both be provided',
-      );
-      _updateStatus(MqttConnectionStatus.error);
-      return false;
-    }
-
     final trimmedUser = username?.trim();
-    final hasCredentials = trimmedUser != null && trimmedUser.isNotEmpty;
-    if (username != null && (!hasCredentials || password!.isEmpty)) {
+    if (trimmedUser == null ||
+        trimmedUser.isEmpty ||
+        password == null ||
+        password.isEmpty) {
       AppLogger.error(
-        'MQTT connection rejected: credentials must not be empty',
+        'MQTT connection rejected: non-empty credentials are required',
       );
       _updateStatus(MqttConnectionStatus.error);
       return false;
     }
 
-    await _updatesSubscription?.cancel();
-    _updatesSubscription = null;
+    disconnect();
 
     _updateStatus(MqttConnectionStatus.connecting);
 
-    _client = MqttServerClient(host, clientId)
+    final client = MqttServerClient(host, clientId)
       ..port = port
       ..keepAlivePeriod = MqttConstants.keepAliveSeconds
       ..autoReconnect = true
@@ -75,38 +68,32 @@ class MqttService {
       ..onAutoReconnect = _onAutoReconnect
       ..onAutoReconnected = _onAutoReconnected;
 
-    if (useTls) {
-      _client!.secure = true;
-    }
+    client.secure = useTls;
+    _client = client;
 
     final connMsg = MqttConnectMessage()
         .withClientIdentifier(clientId)
         .startClean()
         .withWillQos(MqttQos.atLeastOnce);
 
-    if (hasCredentials) {
-      connMsg.authenticateAs(trimmedUser, password!);
-    }
-
-    _client!.connectionMessage = connMsg;
+    connMsg.authenticateAs(trimmedUser, password);
+    client.connectionMessage = connMsg;
 
     try {
-      await _client!.connect(
-        hasCredentials ? trimmedUser : null,
-        hasCredentials ? password : null,
-      );
-      if (_client!.connectionStatus?.state == MqttConnectionState.connected) {
+      await client.connect(trimmedUser, password);
+      if (!identical(_client, client)) return false;
+      if (client.connectionStatus?.state == MqttConnectionState.connected) {
         _setupMessageListener();
         return true;
       }
-      _updateStatus(MqttConnectionStatus.error);
-      return false;
-    } catch (e) {
-      AppLogger.error('MQTT connection failed', error: e);
-      _updateStatus(MqttConnectionStatus.error);
-      _client?.disconnect();
-      return false;
+    } catch (_) {
+      AppLogger.warning('MQTT connection failed');
     }
+    if (identical(_client, client)) {
+      disconnect();
+      _updateStatus(MqttConnectionStatus.error);
+    }
+    return false;
   }
 
   void subscribe(String topic, {MqttQos qos = MqttQos.atLeastOnce}) {
@@ -122,7 +109,7 @@ class MqttService {
     _client?.unsubscribe(topic);
   }
 
-  void publish(
+  bool publish(
     String topic,
     String payload, {
     MqttQos qos = MqttQos.atLeastOnce,
@@ -130,17 +117,23 @@ class MqttService {
   }) {
     if (_client?.connectionStatus?.state != MqttConnectionState.connected) {
       AppLogger.warning('Cannot publish: not connected');
-      return;
+      return false;
     }
     final builder = MqttClientPayloadBuilder()..addString(payload);
     _client!.publishMessage(topic, qos, builder.payload!, retain: retain);
+    return true;
   }
 
   void disconnect() {
-    _updatesSubscription?.cancel();
-    _updatesSubscription = null;
-    _client?.disconnect();
+    unawaited(_updates?.cancel());
+    _updates = null;
+    final client = _client;
     _client = null;
+    client?.onConnected = null;
+    client?.onDisconnected = null;
+    client?.onAutoReconnect = null;
+    client?.onAutoReconnected = null;
+    client?.disconnect();
     _updateStatus(MqttConnectionStatus.disconnected);
   }
 
@@ -155,8 +148,8 @@ class MqttService {
   }
 
   void _setupMessageListener() {
-    _updatesSubscription?.cancel();
-    _updatesSubscription = _client!.updates?.listen((messages) {
+    unawaited(_updates?.cancel());
+    _updates = _client?.updates?.listen((messages) {
       if (_messageController.isClosed) return;
       for (final msg in messages) {
         final pubMsg = msg.payload as MqttPublishMessage;
@@ -190,6 +183,7 @@ class MqttService {
   }
 
   void _onAutoReconnected() {
+    _setupMessageListener();
     _updateStatus(MqttConnectionStatus.connected);
     AppLogger.info('MQTT auto-reconnected');
   }

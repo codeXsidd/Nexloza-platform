@@ -19,9 +19,9 @@ abstract final class EnvConfig {
     defaultValue: 1883,
   );
 
-  static const bool mqttUseTls = bool.fromEnvironment(
-    'MQTT_USE_TLS',
-    defaultValue: false,
+  static const bool mqttTls = bool.fromEnvironment(
+    'MQTT_TLS',
+    defaultValue: bool.fromEnvironment('MQTT_USE_TLS', defaultValue: true),
   );
 
   static const String bedrockRegion = String.fromEnvironment(

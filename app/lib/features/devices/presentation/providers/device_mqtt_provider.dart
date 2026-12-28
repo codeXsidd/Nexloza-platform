@@ -51,11 +51,10 @@ class DeviceMqttController {
       return false;
     }
 
-    if ((username == null) != (password == null)) {
-      return false;
-    }
-
-    if (username != null && (username.trim().isEmpty || password!.isEmpty)) {
+    if (username == null ||
+        password == null ||
+        username.trim().isEmpty ||
+        password.isEmpty) {
       return false;
     }
 
@@ -73,9 +72,9 @@ class DeviceMqttController {
       host: host ?? EnvConfig.mqttHost,
       port: port ?? EnvConfig.mqttPort,
       clientId: 'nexloza_app_$deviceId',
-      username: username?.trim(),
+      username: username.trim(),
       password: password,
-      useTls: useTls ?? EnvConfig.mqttUseTls,
+      useTls: useTls ?? EnvConfig.mqttTls,
     );
 
     if (connected) {
@@ -140,6 +139,8 @@ class DeviceMqttController {
     _mqtt.unsubscribe(
       MqttConstants.stateTopic(organizationId, projectId, deviceId),
     );
+    await dispose();
+    _mqtt.disconnect();
   }
 
   Future<void> dispose() async {
@@ -157,8 +158,6 @@ final deviceMqttControllerProvider = Provider<DeviceMqttController>((ref) {
     ref.watch(mqttServiceProvider),
     ref.watch(commandRepositoryProvider),
   );
-  ref.onDispose(() {
-    controller.dispose();
-  });
+  ref.onDispose(() => unawaited(controller.dispose()));
   return controller;
 });

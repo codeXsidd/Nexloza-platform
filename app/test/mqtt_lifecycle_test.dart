@@ -181,11 +181,15 @@ void main() {
       organizationId: 'org-1',
       projectId: 'proj-1',
       deviceId: 'dev-1',
+      username: 'device_user',
+      password: 'device_password',
     );
     await controller.connectForDevice(
       organizationId: 'org-1',
       projectId: 'proj-1',
       deviceId: 'dev-1',
+      username: 'device_user',
+      password: 'device_password',
     );
 
     expect(controller.activeSubscriptionCount, 1);
@@ -208,6 +212,8 @@ void main() {
       organizationId: 'org-1',
       projectId: 'proj-1',
       deviceId: 'dev-1',
+      username: 'device_user',
+      password: 'device_password',
     );
 
     final otherTopic = MqttConstants.commandAckTopic(
@@ -229,6 +235,8 @@ void main() {
       organizationId: 'org-1',
       projectId: 'proj-1',
       deviceId: 'dev-1',
+      username: 'device_user',
+      password: 'device_password',
     );
     await controller.disconnectFromDevice(
       organizationId: 'org-1',
