@@ -1,11 +1,6 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-api-key, x-api-secret, content-type",
-};
+import { corsHeaders } from "../_shared/cors.ts";
 
 const MAX_READINGS_PER_REQUEST = 100;
 const MAX_SENSOR_KEY_LENGTH = 128;

@@ -97,4 +97,47 @@ abstract final class RouteNames {
   static const String deviceTemplateDetail = 'deviceTemplateDetail';
   static const String firmware = 'firmware';
   static const String developerTools = 'developerTools';
+
+  // Phase 11: AI Intelligence
+  static const String aiSettings = 'aiSettings';
+  static const String ruleAiAssistant = 'ruleAiAssistant';
+
+  // Phase 12: Voice Control
+  static const String voiceCommand = 'voiceCommand';
+  static const String voiceSettings = 'voiceSettings';
+  static const String voiceIntegrations = 'voiceIntegrations';
+
+  // Phase 13: Fleet Management
+  static const String fleetDashboard = 'fleetDashboard';
+  static const String fleetGroupDetail = 'fleetGroupDetail';
+  static const String fleetMap = 'fleetMap';
+  static const String fleetDataExport = 'fleetDataExport';
+
+  // Phase 14: Audit, OTA, Real-Time
+  static const String auditLogs = 'auditLogs';
+  static const String otaDeployment = 'otaDeployment';
+  static const String realTimeDashboard = 'realTimeDashboard';
+
+  // Phase 15: Data Pipeline & Provisioning
+  static const String dataPipeline = 'dataPipeline';
+  static const String provisioning = 'provisioning';
+
+  // Phase 16: RBAC, Usage & Billing
+  static const String rbac = 'rbac';
+  static const String usageDashboard = 'usageDashboard';
+  static const String billing = 'billing';
+
+  // Phase 17: Push Notifications & Scheduling
+  static const String pushNotifications = 'pushNotifications';
+  static const String scheduling = 'scheduling';
+
+  // Phase 18: API Gateway & SDK Portal
+  static const String apiGateway = 'apiGateway';
+  static const String sdkPortal = 'sdkPortal';
+
+  // Phase 19: Security & GDPR
+  static const String security = 'security';
+
+  // Phase 20: App Health & Performance
+  static const String appHealth = 'appHealth';
 }

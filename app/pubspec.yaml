@@ -1,7 +1,7 @@
 name: nexloza
-description: "Nexloza — Universal IoT Platform. One app, unlimited IoT projects."
+description: "NexIoza — Universal IoT Platform. One app, unlimited IoT projects."
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ^3.13.4
@@ -36,6 +36,10 @@ dependencies:
   http: ^1.3.0
   timeago: ^3.7.0
   flutter_local_notifications: ^18.0.1
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.2.0
+  sqflite: ^2.4.1
+  path: ^1.9.1
 
 dev_dependencies:
   flutter_test:
@@ -47,6 +51,21 @@ dev_dependencies:
   freezed: ^2.5.7
   json_serializable: ^6.9.3
   mocktail: ^1.0.4
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/nexloza_icon.png"
+  adaptive_icon_background: "#0D0F2B"
+  adaptive_icon_foreground: "assets/icons/nexloza_icon.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/icons/nexloza_icon.png"
+  windows:
+    generate: true
+    image_path: "assets/icons/nexloza_icon.png"
 
 flutter:
   uses-material-design: true

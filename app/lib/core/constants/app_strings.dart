@@ -1,6 +1,6 @@
 abstract final class AppStrings {
   // General
-  static const String appName = 'Nexloza';
+  static const String appName = 'NexIoza';
   static const String ok = 'OK';
   static const String cancel = 'Cancel';
   static const String save = 'Save';

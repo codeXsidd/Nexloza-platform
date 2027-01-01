@@ -36,14 +36,24 @@ class MqttService {
     required String host,
     required int port,
     required String clientId,
-    required String username,
-    required String password,
+    String? username,
+    String? password,
     bool useTls = true,
   }) async {
-    if (username.isEmpty || password.isEmpty) {
+    if (_status == MqttConnectionStatus.connected) return true;
+
+    final trimmedUser = username?.trim();
+    if (trimmedUser == null ||
+        trimmedUser.isEmpty ||
+        password == null ||
+        password.isEmpty) {
+      AppLogger.error(
+        'MQTT connection rejected: non-empty credentials are required',
+      );
       _updateStatus(MqttConnectionStatus.error);
       return false;
     }
+
     disconnect();
 
     _updateStatus(MqttConnectionStatus.connecting);
@@ -66,11 +76,11 @@ class MqttService {
         .startClean()
         .withWillQos(MqttQos.atLeastOnce);
 
-    connMsg.authenticateAs(username, password);
+    connMsg.authenticateAs(trimmedUser, password);
     client.connectionMessage = connMsg;
 
     try {
-      await client.connect(username, password);
+      await client.connect(trimmedUser, password);
       if (!identical(_client, client)) return false;
       if (client.connectionStatus?.state == MqttConnectionState.connected) {
         _setupMessageListener();
@@ -129,13 +139,18 @@ class MqttService {
 
   void dispose() {
     disconnect();
-    _statusController.close();
-    _messageController.close();
+    if (!_statusController.isClosed) {
+      _statusController.close();
+    }
+    if (!_messageController.isClosed) {
+      _messageController.close();
+    }
   }
 
   void _setupMessageListener() {
     unawaited(_updates?.cancel());
     _updates = _client?.updates?.listen((messages) {
+      if (_messageController.isClosed) return;
       for (final msg in messages) {
         final pubMsg = msg.payload as MqttPublishMessage;
         final text = MqttPublishPayload.bytesToStringAsString(
@@ -175,7 +190,9 @@ class MqttService {
 
   void _updateStatus(MqttConnectionStatus newStatus) {
     _status = newStatus;
-    _statusController.add(newStatus);
+    if (!_statusController.isClosed) {
+      _statusController.add(newStatus);
+    }
   }
 }
 

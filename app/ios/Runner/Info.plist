@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Nexloza</string>
+	<string>NexIoza</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>nexloza</string>
+	<string>NexIoza</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -26,6 +26,16 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>NexIoza uses the microphone for voice commands to control your IoT devices.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>NexIoza uses speech recognition to process voice commands for device control.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>NexIoza uses the camera to capture profile photos and scan device QR codes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>NexIoza accesses your photo library to select profile and project images.</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>NexIoza uses the local network to discover and communicate with IoT devices.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

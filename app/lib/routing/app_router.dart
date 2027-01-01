@@ -24,6 +24,8 @@ import '../features/automations/presentation/screens/automations_screen.dart';
 import '../features/automations/presentation/screens/create_automation_screen.dart';
 import '../features/automations/presentation/screens/automation_detail_screen.dart';
 import '../features/ai_assistant/presentation/screens/ai_assistant_screen.dart';
+import '../features/ai_assistant/presentation/screens/ai_settings_screen.dart';
+import '../features/ai_assistant/presentation/screens/rule_ai_screen.dart';
 import '../features/notifications/presentation/screens/notifications_screen.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
 import '../features/settings/presentation/screens/profile_screen.dart';
@@ -63,6 +65,26 @@ import '../features/rule_engine/presentation/screens/rule_dry_run_screen.dart';
 import '../features/device_templates/presentation/screens/device_templates_screen.dart';
 import '../features/firmware/presentation/screens/firmware_screen.dart';
 import '../features/developer_tools/presentation/screens/developer_tools_screen.dart';
+import '../features/voice/presentation/screens/voice_control_screen.dart';
+import '../features/voice/presentation/screens/voice_settings_screen.dart';
+import '../features/voice/presentation/screens/voice_integrations_screen.dart';
+import '../features/fleet/presentation/screens/fleet_dashboard_screen.dart';
+import '../features/fleet/presentation/screens/fleet_group_detail_screen.dart';
+import '../features/fleet/presentation/screens/fleet_map_screen.dart';
+import '../features/fleet/presentation/screens/fleet_data_export_screen.dart';
+import '../features/audit/presentation/screens/audit_log_screen.dart';
+import '../features/realtime/presentation/screens/realtime_dashboard_screen.dart';
+import '../features/api_gateway/presentation/screens/api_gateway_screen.dart';
+import '../features/sdk_portal/presentation/screens/sdk_portal_screen.dart';
+import '../features/data_pipeline/presentation/screens/pipeline_screen.dart';
+import '../features/provisioning/presentation/screens/provisioning_screen.dart';
+import '../features/rbac/presentation/screens/rbac_screen.dart';
+import '../features/usage/presentation/screens/usage_dashboard_screen.dart';
+import '../features/billing/presentation/screens/billing_screen.dart';
+import '../features/push/presentation/screens/push_screen.dart';
+import '../features/scheduling/presentation/screens/schedule_screen.dart';
+import '../features/security/presentation/screens/security_screen.dart';
+import '../features/app_health/presentation/screens/app_health_screen.dart';
 import '../shared/widgets/app_scaffold.dart';
 import '../shared/widgets/not_found_screen.dart';
 import 'route_names.dart';
@@ -95,8 +117,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       final isAuthenticated = status == AuthStatus.authenticated;
 
-      if (!isAuthenticated && !isAuthRoute && !isSplash) return '/login';
-      if (isAuthenticated && (isAuthRoute || isSplash)) return '/home';
+      if (isSplash) return isAuthenticated ? '/home' : '/login';
+      if (!isAuthenticated && !isAuthRoute) return '/login';
+      if (isAuthenticated && isAuthRoute) return '/home';
       return null;
     },
     routes: [
@@ -572,6 +595,179 @@ final routerProvider = Provider<GoRouter>((ref) {
         name: RouteNames.developerTools,
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => const DeveloperToolsScreen(),
+      ),
+      // Phase 11: AI Intelligence routes
+      GoRoute(
+        path: '/ai-settings',
+        name: RouteNames.aiSettings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AiSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/rule-ai',
+        name: RouteNames.ruleAiAssistant,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            RuleAiScreen(projectId: state.uri.queryParameters['projectId']),
+      ),
+
+      // Phase 12: Voice Control routes
+      GoRoute(
+        path: '/voice-control',
+        name: RouteNames.voiceCommand,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => VoiceControlScreen(
+          projectId: state.uri.queryParameters['projectId'] ?? '',
+          userId: state.uri.queryParameters['userId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: '/voice-settings',
+        name: RouteNames.voiceSettings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const VoiceSettingsScreen(),
+      ),
+      GoRoute(
+        path: '/voice-integrations',
+        name: RouteNames.voiceIntegrations,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const VoiceIntegrationsScreen(),
+      ),
+
+      // Phase 14: Audit Trail
+      GoRoute(
+        path: '/audit/:projectId',
+        name: RouteNames.auditLogs,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            AuditLogScreen(projectId: state.pathParameters['projectId']!),
+      ),
+
+      // Phase 14: Real-Time Monitor
+      GoRoute(
+        path: '/realtime/:projectId',
+        name: RouteNames.realTimeDashboard,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => RealtimeDashboardScreen(
+          projectId: state.pathParameters['projectId']!,
+        ),
+      ),
+
+      // Phase 13: Fleet Management routes
+      GoRoute(
+        path: '/fleet/:projectId',
+        name: RouteNames.fleetDashboard,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            FleetDashboardScreen(projectId: state.pathParameters['projectId']!),
+        routes: [
+          GoRoute(
+            path: 'group/:groupId',
+            name: RouteNames.fleetGroupDetail,
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (context, state) => FleetGroupDetailScreen(
+              projectId: state.pathParameters['projectId']!,
+              groupId: state.pathParameters['groupId']!,
+            ),
+          ),
+          GoRoute(
+            path: 'map',
+            name: RouteNames.fleetMap,
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (context, state) =>
+                FleetMapScreen(projectId: state.pathParameters['projectId']!),
+          ),
+          GoRoute(
+            path: 'export',
+            name: RouteNames.fleetDataExport,
+            parentNavigatorKey: _rootNavigatorKey,
+            builder: (context, state) => FleetDataExportScreen(
+              projectId: state.pathParameters['projectId']!,
+            ),
+          ),
+        ],
+      ),
+
+      // Phase 15: Data Pipeline & Provisioning
+      GoRoute(
+        path: '/data-pipeline/:projectId',
+        name: RouteNames.dataPipeline,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            PipelineScreen(projectId: state.pathParameters['projectId']!),
+      ),
+      GoRoute(
+        path: '/provisioning/:projectId',
+        name: RouteNames.provisioning,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            ProvisioningScreen(projectId: state.pathParameters['projectId']!),
+      ),
+
+      // Phase 16: RBAC, Usage & Billing
+      GoRoute(
+        path: '/rbac',
+        name: RouteNames.rbac,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const RbacScreen(),
+      ),
+      GoRoute(
+        path: '/usage',
+        name: RouteNames.usageDashboard,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const UsageDashboardScreen(),
+      ),
+      GoRoute(
+        path: '/billing',
+        name: RouteNames.billing,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const BillingScreen(),
+      ),
+
+      // Phase 17: Push Notifications & Scheduling
+      GoRoute(
+        path: '/push/:projectId',
+        name: RouteNames.pushNotifications,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            PushScreen(projectId: state.pathParameters['projectId']!),
+      ),
+      GoRoute(
+        path: '/scheduling/:projectId',
+        name: RouteNames.scheduling,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) =>
+            ScheduleScreen(projectId: state.pathParameters['projectId']!),
+      ),
+
+      // Phase 18: API Gateway & SDK Portal
+      GoRoute(
+        path: '/api-gateway',
+        name: RouteNames.apiGateway,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const ApiGatewayScreen(),
+      ),
+      GoRoute(
+        path: '/sdk-portal',
+        name: RouteNames.sdkPortal,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SdkPortalScreen(),
+      ),
+
+      // Phase 19: Security & GDPR
+      GoRoute(
+        path: '/security',
+        name: RouteNames.security,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const SecurityScreen(),
+      ),
+
+      // Phase 20: App Health & Performance
+      GoRoute(
+        path: '/app-health',
+        name: RouteNames.appHealth,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const AppHealthScreen(),
       ),
     ],
   );

@@ -21,7 +21,7 @@ import 'package:nexloza/routing/route_names.dart';
 void main() {
   group('AppConstants', () {
     test('has correct app name', () {
-      expect(AppConstants.appName, 'Nexloza');
+      expect(AppConstants.appName, 'NexIoza');
     });
 
     test('has valid limits', () {

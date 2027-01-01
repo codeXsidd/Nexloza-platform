@@ -72,6 +72,62 @@ class QuickActionsWidget extends StatelessWidget {
                   label: 'Alarms',
                   onTap: () => context.pushNamed(RouteNames.alarms),
                 ),
+                _ActionChip(
+                  icon: Icons.devices_other,
+                  label: 'Fleet',
+                  onTap: () => context.pushNamed(
+                    RouteNames.fleetDashboard,
+                    pathParameters: {'projectId': ''},
+                  ),
+                ),
+                _ActionChip(
+                  icon: Icons.mic,
+                  label: 'Voice',
+                  onTap: () => context.pushNamed(RouteNames.voiceCommand),
+                ),
+                _ActionChip(
+                  icon: Icons.system_update,
+                  label: 'Firmware',
+                  onTap: () => context.pushNamed(RouteNames.firmware),
+                ),
+                _ActionChip(
+                  icon: Icons.history,
+                  label: 'Audit Log',
+                  onTap: () => context.pushNamed(
+                    RouteNames.auditLogs,
+                    pathParameters: {'projectId': ''},
+                  ),
+                ),
+                _ActionChip(
+                  icon: Icons.api,
+                  label: 'API Gateway',
+                  onTap: () => context.pushNamed(RouteNames.apiGateway),
+                ),
+                _ActionChip(
+                  icon: Icons.code,
+                  label: 'SDK Portal',
+                  onTap: () => context.pushNamed(RouteNames.sdkPortal),
+                ),
+                _ActionChip(
+                  icon: Icons.security,
+                  label: 'Security',
+                  onTap: () => context.pushNamed(RouteNames.security),
+                ),
+                _ActionChip(
+                  icon: Icons.monitor_heart,
+                  label: 'App Health',
+                  onTap: () => context.pushNamed(RouteNames.appHealth),
+                ),
+                _ActionChip(
+                  icon: Icons.receipt_long,
+                  label: 'Billing',
+                  onTap: () => context.pushNamed(RouteNames.billing),
+                ),
+                _ActionChip(
+                  icon: Icons.admin_panel_settings,
+                  label: 'RBAC',
+                  onTap: () => context.pushNamed(RouteNames.rbac),
+                ),
               ],
             ),
           ],

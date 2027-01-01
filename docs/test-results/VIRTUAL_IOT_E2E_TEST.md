@@ -9,6 +9,7 @@
 | MQTT to Edge ingestion to Supabase | Passed on GitHub Actions. An authenticated fixture published temperature and humidity in an identified batch twice, then replayed it through the Edge Function. The project owner saw one row per sensor, with exact values and the same UTC timestamp and message UUID. Another signed-in user could not read the rows. Invalid device credentials and a mismatched device identity were rejected. |
 | Flutter regression | 881 passed and no failures reported. Locked dependencies, formatting, analysis, web release and debug APK passed. |
 | Flutter simulator on Windows | Unrun. Use [the local kit](../LOCAL_DEVELOPMENT_SETUP.md) to compare message ID, UTC timestamp, value, and sensor key in the UI and stored row. |
+| Windows emulator and local Docker Desktop | Blocked in the recorded environment: no emulator attached and Docker Desktop daemon unavailable. The [local kit](../LOCAL_DEVELOPMENT_SETUP.md) is now present for a follow-up run. |
 | Soil moisture, relay, LED, fan speed, command acknowledgements and online/offline transition | Unrun end to end. The current worker and broker fixture are scoped to telemetry for one device. No last-will or command round trip was verified. |
 | Physical hardware | Untested. |
 

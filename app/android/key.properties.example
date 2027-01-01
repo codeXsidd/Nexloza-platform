@@ -1,0 +1,15 @@
+# Android Release Signing Configuration
+# Copy this file to key.properties and fill in your values.
+# NEVER commit key.properties — it is gitignored.
+#
+# To generate a keystore:
+#   keytool -genkey -v -keystore nexloza-release.keystore \
+#     -keyalg RSA -keysize 2048 -validity 10000 \
+#     -alias nexloza
+#
+# Store the keystore file OUTSIDE the repository.
+
+storePassword=your-keystore-password
+keyPassword=your-key-password
+keyAlias=nexloza
+storeFile=../nexloza-release.keystore

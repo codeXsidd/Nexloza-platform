@@ -188,7 +188,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             leading: const Icon(Icons.info_outlined),
             title: const Text('About NexIoza'),
-            subtitle: const Text('Version 0.1.0'),
+            subtitle: const Text('Version 0.2.0'),
           ),
           ListTile(
             leading: const Icon(Icons.shield_outlined),
@@ -201,7 +201,7 @@ class SettingsScreen extends ConsumerWidget {
             onTap: () => showLicensePage(
               context: context,
               applicationName: 'NexIoza',
-              applicationVersion: '0.1.0',
+              applicationVersion: '0.2.0',
             ),
           ),
           const Divider(),
